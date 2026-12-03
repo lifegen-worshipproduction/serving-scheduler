@@ -102,7 +102,7 @@ function generate(){const cnt={},last={},out={};members.forEach(m=>cnt[m.id]=0);
 function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+(e.v?" ("+e.v+")":"")+(e.r?"\nRehearsal: "+e.r+(e.rdate?" "+e.rdate:"")+(e.rt?" "+e.rt:""):"")+(e.r2?"\nViolin/Drums rehearsal: "+e.r2:"")+"\n"+ROLES.map(r=>{const n=slotsOf(e.d,r).map(id=>(mem(id)||{}).name).filter(Boolean);return n.length?r+": "+n.join(", "):""}).filter(Boolean).join("\n")).join("\n\n")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function render(){
- const E=evs();document.getElementById("sub").textContent=db?(E.length?E.length+" services · "+lab(E[0].d)+" to "+lab(E[E.length-1].d)+(cfg.deadline?" · Unavailable dates due "+cfg.deadline:""):"No services added yet."):(failed?"Could not connect to the database. Check firebase-config.js.":"Loading…");
+ const E=evs();document.getElementById("sub").textContent=db?(E.length?E.length+" services · "+lab(E[0].d)+" to "+lab(E[E.length-1].d)+(cfg.closeD?" · Unavailable dates "+(winState()==="closed"?"closed ":"due ")+dl(cfg.closeD):""):"No services added yet."):(failed?"Could not connect to the database. Check firebase-config.js.":"Loading…");
  const tabs=[["home","My serving"],["roster","Full roster"],["mine","Unavailable dates"]];if(admin)tabs.push(["setup","Setup & generate"]);
  document.getElementById("tabs").innerHTML=tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
  document.getElementById("view").innerHTML=!db?"":tab==="home"?vHome():tab==="roster"?vRoster():tab==="mine"?vMine():vSetup()}
@@ -127,9 +127,9 @@ function vMine(){const E=evs();
  let h=`<div class="card"><div class="row"><b>I am:</b><select id="me"><option value="">Select your name…</option>${members.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${m.id}" ${m.id===me?"selected":""}>${esc(m.name)}</option>`).join("")}</select></div>`;
  if(!me||!mem(me))return h+`<p class="sub">Choose your name, then tap the services you can’t serve.</p></div>`;
  const b=(blocks[me]||{}).dates||[];
- h+=`<p>Tap the services you <b>cannot</b> serve (red = unavailable). Saves automatically.</p><div class="chips">${E.filter(e=>!noRos(e)).map(e=>`<button class="chip ${b.includes(e.d)?"x":""}" data-blk="${e.d}">${lab(e.d)}<br><small>${esc(e.n)}</small></button>`).join("")}</div>
- <div class="row">Away from <input type="date" id="rf"> to <input type="date" id="rt"> <button data-range="1">Mark range unavailable</button></div>
- <p class="${blocks[me]?"ok":"sub"}">${blocks[me]?"✓ Submitted — "+b.length+" unavailable":"Not submitted yet. If you’re free for everything, tap Submit."}</p><button class="pri" data-submit="1">${blocks[me]?"Resubmit":"Submit"}</button></div>`;
+ h+=`<p class="${canEdit()?"sub":"warn"}"><b>${esc(winMsg())}</b>${admin&&winState()!=="open"?" (You can still edit as admin.)":""}</p><p>Tap the services you <b>cannot</b> serve (red = unavailable). Saves automatically.</p><div class="chips">${E.filter(e=>!noRos(e)).map(e=>`<button class="chip ${b.includes(e.d)?"x":""}" data-blk="${e.d}" ${canEdit()?"":"disabled"}>${lab(e.d)}<br><small>${esc(e.n)}</small></button>`).join("")}</div>
+ <div class="row">Away from <input type="date" id="rf"> to <input type="date" id="rt"> <button data-range="1" ${canEdit()?"":"disabled"}>Mark range unavailable</button></div>
+ <p class="${blocks[me]?"ok":"sub"}">${blocks[me]?"✓ Submitted — "+b.length+" unavailable":"Not submitted yet. If you’re free for everything, tap Submit."}</p><button class="pri" data-submit="1" ${canEdit()?"":"disabled"}>${blocks[me]?"Resubmit":"Submit"}</button></div>`;
  const mine=E.filter(e=>ROLES.some(r=>slotsOf(e.d,r).includes(me)));
  return h+`<div class="card"><b>My serving dates</b>${mine.length?mine.map(e=>`<div>${lab(e.d)} (${esc(e.n)}) — ${ROLES.find(r=>slotsOf(e.d,r).includes(me))}${(["Violin","Drums","Drum Tech"].includes(ROLES.find(r=>slotsOf(e.d,r).includes(me)))&&e.r2)?" · Rehearsal: "+esc(e.r2):(e.r?" · Rehearsal: "+esc(e.r+(e.rt?" "+e.rt:"")):"")}</div>`).join(""):`<p class="sub">Nothing assigned yet.</p>`}</div>`}
 function vSetup(){const E=evs();
@@ -137,7 +137,7 @@ function vSetup(){const E=evs();
  <div class="row">Add Sundays from <input type="date" id="rf"> to <input type="date" id="rt"> <button data-sun="1">Add all Sundays as LGS</button></div>
  <div class="row">Other event: <input type="date" id="ed"> <input type="text" id="en" placeholder="e.g. Good Friday"> <input type="text" id="er" placeholder="Rehearsal day e.g. THURS" style="width:150px"> <input type="text" id="edt" placeholder="Rehearsal date e.g. 5/11/26" style="width:160px"> <input type="text" id="et" placeholder="Time e.g. 7PM" style="width:110px"> <input type="text" id="ev" placeholder="Venue e.g. SMCC" style="width:130px"> <label><input type="checkbox" id="eb"> Big event</label> <button data-addev="1">Add</button></div>
  ${E.map(e=>`<div class="row"><b>${lab(e.d)}</b> <input type="text" data-evn="${e.d}" value="${esc(e.n)}"> <label><input type="checkbox" data-evb="${e.d}" ${e.big?"checked":""}> Big</label> <input type="text" data-evr="${e.d}" value="${esc(e.r)}" placeholder="Rehearsal day" style="width:130px"> <input type="text" data-evd="${e.d}" value="${esc(e.rdate)}" placeholder="Rehearsal date" style="width:120px"> <input type="text" data-evt="${e.d}" value="${esc(e.rt)}" placeholder="Time" style="width:90px"> <input type="text" data-evv="${e.d}" value="${esc(e.v)}" placeholder="Venue" style="width:110px"> <input type="text" data-evq="${e.d}" value="${esc(e.r2)}" placeholder="Violin/Drums rehearsal"> <button class="del" data-evdel="${e.d}">Remove</button></div>`).join("")}</div>
- <div class="card"><h2>Rules</h2><div class="row">Due-date note <input type="text" id="cd" value="${esc(cfg.deadline)}" placeholder="e.g. 20 Dec"></div>
+ <div class="card"><h2>Rules</h2><div class="row"><b>Unavailable-dates window</b></div><div class="row">Opens <input type="date" id="wo" value="${cfg.openD||""}"> Closes (end of day) <input type="date" id="wc" value="${cfg.closeD||""}"> <button data-wclear="1">No limit</button></div><p class="sub">Outside this window the team can see their dates but not change them. You can always edit as admin. Now: <b>${winState()==="open"?"OPEN":winState()==="closed"?"CLOSED":"NOT OPEN YET"}</b></p>
  <div class="row">${ROLES.map(r=>`${r} <input type="number" min="0" max="8" data-slotn="${r}" value="${cfg.slots[r]}" style="width:52px">`).join(" · ")}</div></div>
  <div class="card"><h2>Unavailable dates received</h2>${members.map(m=>`<span style="margin-right:12px">${blocks[m.id]?"✓":"…"} ${esc(m.name)}${blocks[m.id]?"":" <span class='warn'>not yet</span>"}</span>`).join("")||"<span class='sub'>Add members first.</span>"}</div>
  <div class="card"><div class="row"><button class="pri" data-gen="1">Auto-generate roster</button><span class="sub">Replaces the draft roster. Respects unavailable dates, rotates fairly and keeps weaker musicians to one per instrument. Nothing reaches the team until you click Publish in the Roster tab.</span></div>
@@ -146,15 +146,20 @@ function vSetup(){const E=evs();
  <div class="card"><h2>Team members (${members.length})</h2><div class="row"><input type="text" id="nn" placeholder="Name"><button data-add="1">Add member</button></div>`;
  members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem"><b>${esc(m.name)}</b> <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <button class="del" data-del="${m.id}">Remove</button>${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
  return h+"</div>"}
-function toggleBlk(ds){const b=((blocks[me]||{}).dates||[]).slice();ds.forEach(d=>{const i=b.indexOf(d);i>=0?b.splice(i,1):b.push(d)});blocks[me]={dates:b};render();wr("blocks/"+me,{dates:b,name:(mem(me)||{}).name})}
+function toggleBlk(ds){if(!canEdit())return;const b=((blocks[me]||{}).dates||[]).slice();ds.forEach(d=>{const i=b.indexOf(d);i>=0?b.splice(i,1):b.push(d)});blocks[me]={dates:b};render();wr("blocks/"+me,{dates:b,name:(mem(me)||{}).name})}
 const g=id=>document.getElementById(id);
+const dl=d=>dobj(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+function winState(){const n=Date.now(),o=cfg.openAt||0,c=cfg.closeAt||0;return c&&n>c?"closed":o&&n<o?"notyet":"open"}
+const canEdit=()=>admin||winState()==="open";
+function winMsg(){const w=winState();return w==="closed"?`Unavailable dates closed on ${dl(cfg.closeD)}. Please message Cynthia if you need a change.`:w==="notyet"?`Unavailable dates open on ${dl(cfg.openD)}.`:cfg.closeD?`Open until ${dl(cfg.closeD)}.`:""}
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const D=t.dataset;
  if(D.tab){tab=D.tab;render()}
  else if(D.blk)toggleBlk([D.blk]);
  else if(D.range){const f=g("rf").value,to=g("rt").value;if(f&&to){const b=(blocks[me]||{}).dates||[];toggleBlk(evs().filter(x=>x.d>=f&&x.d<=to&&!b.includes(x.d)).map(x=>x.d))}}
- else if(D.submit){const b=(blocks[me]||{}).dates||[];blocks[me]={dates:b};render();wr("blocks/"+me,{dates:b,name:(mem(me)||{}).name})}
+ else if(D.submit){if(!canEdit())return;const b=(blocks[me]||{}).dates||[];blocks[me]={dates:b};render();wr("blocks/"+me,{dates:b,name:(mem(me)||{}).name})}
  else if(D.ics)downloadIcs(D.ics);
  else if(D.forget){me=null;try{localStorage.removeItem("me")}catch(x){}stop(mineS);blocks={};render()}
+ else if(D.wclear)setWin("","");
  else if(D.gen)generate();
  else if(D.publish)publish();
  else if(D.unpublish)unpublish();
@@ -181,9 +186,11 @@ document.addEventListener("change",e=>{const t=e.target,D=t.dataset;
  else if(D.evq){cfg.events.find(x=>x.d===D.evq).r2=t.value;saveCfg()}
  else if(D.evb){cfg.events.find(x=>x.d===D.evb).big=t.checked;saveCfg();render()}
  else if(t.id==="imp"){importFile(t.files[0]).then(()=>{t.value=""})}
- else if(t.id==="cd"){cfg.deadline=t.value;saveCfg()}
+ else if(t.id==="wo"||t.id==="wc"){setWin(g("wo").value,g("wc").value)}
  else if(t.id==="cw"){cfg.maxWeak=+t.value;saveCfg();render()}});
 
+// ---------- submission window ----------
+function setWin(o,c){cfg.openD=o||"";cfg.closeD=c||"";cfg.openAt=o?dobj(o).getTime():0;cfg.closeAt=c?dobj(c).getTime()+MS-1:0;cfg.deadline=c?dl(c):"";saveCfg();render()}
 // ---------- member home ----------
 const MS=864e5,today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 const rolesOf=(d,id)=>ROLES.filter(r=>slotsOf(d,r).includes(id));
@@ -205,7 +212,7 @@ function vHome(){
  else{const n=up[0];h+=`<div class="hero"><small>YOUR NEXT SERVICE</small><div class="big">${lab(n.e.d)}</div><span class="when">${rel(n.e.d)}</span><div><b>${esc(cap(n.e.n))}</b>${n.e.v?" · "+esc(n.e.v):""}</div><div>You’re on: <b>${n.rs.map(esc).join(", ")}</b></div>${rehOf(n.e,n.rs)?`<div>Rehearsal: ${esc(rehOf(n.e,n.rs))}</div>`:""}${team(n.e,me).length?`<details style="margin-top:8px"><summary style="cursor:pointer">Who else is serving</summary><div style="opacity:.9;font-size:13px;margin-top:4px">${team(n.e,me).join("<br>")}</div></details>`:""}<button data-ics="${n.e.d}">📅 Add to calendar</button></div>`;
   h+=`<div class="card"><div class="row"><b>Coming up (${up.length-1})</b><button data-ics="all" class="pri">📅 Add all to calendar</button></div><p class="sub">Calendar reminders go off the day before, and 2 hours before rehearsal.</p>${up.slice(1).map(x=>`<div class="item"><b>${lab(x.e.d)}</b> <span class="tm">${rel(x.e.d)}</span><br>${esc(cap(x.e.n))} — ${x.rs.map(esc).join(", ")}${rehOf(x.e,x.rs)?`<div class="tm">Rehearsal: ${esc(rehOf(x.e,x.rs))}</div>`:""}</div>`).join("")||`<p class="sub">No more after that.</p>`}</div>`}
  const sub=!!blocks[me];
- h+=`<div class="card"><b>Unavailable dates</b><p class="${sub?"ok":"warn"}" style="margin:4px 0">${sub?"✓ Submitted — "+((blocks[me].dates||[]).length)+" date(s) marked":"Not submitted yet"+(cfg.deadline?" — due "+cfg.deadline:"")}</p><button data-tab="mine" class="${sub?"":"pri"}">${sub?"Update my dates":"Set my unavailable dates"}</button></div>`;
+ h+=`<div class="card"><b>Unavailable dates</b><p class="${sub?"ok":"warn"}" style="margin:4px 0">${sub?"✓ Submitted — "+((blocks[me].dates||[]).length)+" date(s) marked":(winState()==="open"?"Not submitted yet":"You didn’t submit any dates")}</p><p class="sub" style="margin:2px 0 6px">${esc(winMsg())}</p><button data-tab="mine" class="${sub||!canEdit()?"":"pri"}">${canEdit()?(sub?"Update my dates":"Set my unavailable dates"):"View my dates"}</button></div>`;
  if(past.length)h+=`<div class="card"><b>Served recently</b>${past.slice(-3).reverse().map(x=>`<div class="item past">${lab(x.e.d)} — ${esc(cap(x.e.n))} (${x.rs.map(esc).join(", ")})</div>`).join("")}</div>`;
  return h}
 
@@ -248,7 +255,7 @@ async function importFile(f){
  if(!f)return;
  try{const o=JSON.parse(await f.text());if(!Array.isArray(o.members))throw new Error("This file has no team list");
   await Promise.all(o.members.flatMap(m=>[wr("members/"+m.id,{name:m.name}),wr("people/"+m.id,{level:+m.level||2,roles:m.roles||[],weak:m.weak||[],core:!!m.core})]));
-  if(o.settings)await wr("config/main",{events:o.settings.events||[],slots:Object.assign(DEF().slots,o.settings.slots||{}),deadline:o.settings.deadline||"",maxWeak:1});
+  if(o.settings)await wr("config/main",{events:o.settings.events||[],slots:Object.assign(DEF().slots,o.settings.slots||{}),deadline:o.settings.deadline||"",openD:cfg.openD||"",closeD:cfg.closeD||"",openAt:cfg.openAt||0,closeAt:cfg.closeAt||0,maxWeak:1});
   if(o.draft&&Object.keys(o.draft).length)await wr("drafts/roster",{assign:o.draft});
   alert("Imported "+o.members.length+" people"+(o.settings?" and "+(o.settings.events||[]).length+" services":"")+".")}
  catch(e){alert("Could not import: "+(e.message||e))}}
