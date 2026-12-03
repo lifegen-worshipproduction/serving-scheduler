@@ -54,6 +54,7 @@ button.pri,.hero button{background:var(--card);color:var(--ink);border:2px solid
 .sec{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:6px 0 14px;margin-top:30px}.sec h3{margin:0;font-size:22px;font-weight:900;letter-spacing:-.01em;text-transform:uppercase}.sec span{font-weight:700}.sec+.body{padding:14px 4px 6px;color:var(--ink)}
 .rowi{display:flex;gap:16px;padding:12px 4px;border-bottom:1px solid var(--line);align-items:baseline;flex-wrap:wrap}.rowi:last-child{border:0}.rowi .dt{width:150px;font-weight:800}.rowi .tt{flex:1;min-width:180px}.rowi .m{color:var(--mut);font-size:14px}
 .chip.x{color:#fff}.hero{display:none}
+html.xmas,html.xmas body,html.xmas main{cursor:var(--cur-def) 15 1,auto}html.xmas button,html.xmas a,html.xmas select,html.xmas label,html.xmas summary,html.xmas [data-tab],html.xmas input[type=checkbox],html.xmas input[type=file],html.xmas input[type=date]{cursor:var(--cur-ptr) 16 16,pointer}html.xmas input[type=text],html.xmas input[type=email],html.xmas input[type=password],html.xmas textarea{cursor:text}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}#snow i{position:absolute;top:-10px;border-radius:50%;background:#9db9e6;opacity:.7;animation:fall linear infinite}@keyframes fall{to{transform:translate(30px,105vh)}}
 #foot a{color:var(--mut)}
 #foot a{color:var(--acc)}#foot{margin-top:28px}
@@ -143,6 +144,11 @@ let snowOff=false;try{snowOff=localStorage.getItem("snowoff")==="1"}catch(e){}
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("theme",t)}catch(e){}const m=document.getElementById("mn");if(m)m.textContent=t==="dark"?"☀️":"🌙"}
 function snow(){const el=document.getElementById("snow");if(!el)return;el.innerHTML="";if(!xm()||snowOff||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  for(let i=0;i<42;i++){const d=document.createElement("i"),z=2+Math.random()*5;d.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*14}s`;el.appendChild(d)}}
+function festiveCursor(){
+ const tree="<svg xmlns='http://www.w3.org/2000/svg' width='30' height='34' viewBox='0 0 30 34'><polygon points='15,4 25,17 5,17' fill='#2f9e44'/><polygon points='15,11 27,26 3,26' fill='#2f9e44' stroke='#1b6b2c' stroke-width='1'/><rect x='13' y='26' width='4' height='6' fill='#8b5a2b'/><polygon points='15,0 16.6,3.4 20.2,3.8 17.5,6.2 18.3,9.8 15,8 11.7,9.8 12.5,6.2 9.8,3.8 13.4,3.4' fill='#ffd43b' stroke='#e8a200' stroke-width='.6'/><circle cx='11' cy='20' r='1.8' fill='#e03131'/><circle cx='19.5' cy='17' r='1.6' fill='#e03131'/><circle cx='16' cy='24' r='1.8' fill='#ffd43b'/><circle cx='9' cy='24' r='1.5' fill='#74c0fc'/><circle cx='22' cy='23.5' r='1.5' fill='#74c0fc'/></svg>";
+ const star="<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><polygon points='16,2 19.6,11.6 29.8,12 21.8,18.4 24.6,28.2 16,22.6 7.4,28.2 10.2,18.4 2.2,12 12.4,11.6' fill='#ffd43b' stroke='#e03131' stroke-width='2' stroke-linejoin='round'/></svg>";
+ const u=x=>'url("data:image/svg+xml,'+encodeURIComponent(x)+'")';
+ const r=document.documentElement;r.style.setProperty("--cur-def",u(tree));r.style.setProperty("--cur-ptr",u(star));r.classList.toggle("xmas",xm())}
 function chrome(gate){const a=document.getElementById("av");if(a){a.style.display=gate?"none":"";a.textContent=me&&mem(me)?mem(me).name.trim()[0].toUpperCase():"?";a.title=me&&mem(me)?mem(me).name+" — tap if that's not you":"Pick your name"}
  const L=document.getElementById("lights");if(L)L.style.display=xm()?"":"none"}
 function xmasBanner(){if(!xm())return"";const n=new Date(),dd=Math.ceil((new Date(n.getFullYear(),11,25)-today0())/MS);return `<div class="banner"><div><b>Merry Christmas, LifeGen! 🎄</b><div>${dd>0?dd+" days to Christmas. ":"It’s Christmas! "}Thank you for serving this season!</div></div><div style="font-size:30px">🎁 ⭐ ❄️</div><button data-snow="1">❄️ ${snowOff?"Start":"Stop"} the snow</button></div>`}
@@ -154,6 +160,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(t.dataset.snow){snowOff=!snowOff;try{localStorage.setItem("snowoff",snowOff?"1":"0")}catch(x){}snow();render()}});
 function forgetMe(){me=null;try{localStorage.removeItem("me")}catch(x){}stop(mineS);blocks={};tab="home";render()}
 try{setTheme(localStorage.getItem("theme")==="dark"?"dark":"light")}catch(e){setTheme("light")}
+try{festiveCursor()}catch(e){}
 function vRosterTable(){const E=evs();if(!E.length||!members.length)return`<div class="card">${admin?"Add your team and service dates in Setup.":"The roster isn’t ready yet."}</div>`;
  const C1=E.length+1,mo=x=>dobj(x).toLocaleDateString("en-GB",{month:"short"}).toUpperCase();
  const hr=(t,f)=>`<tr class="hd"><td><b>${t}</b></td>${E.map((e,i)=>`<td class="${evc(e)}">`+f(e,i)+"</td>").join("")}</tr>`;
