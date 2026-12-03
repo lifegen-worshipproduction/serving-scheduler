@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#3b5bdb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Serving">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b0b0b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Serving">
 <title>Serving Team Scheduler</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf8f5;--card:#fff;--ink:#222;--mut:#777;--line:#e4dfd7;--acc:#3b5bdb;--ok:#2f9e44;--mid:#d9930d;--low:#e8590c;--bad:#c92a2a}
@@ -33,9 +33,18 @@ tr.hd td.c-lgs{background:var(--c-lgs)}tr.hd td.c-sp{background:var(--c-sp)}tr.h
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) td.c-black,:root:not([data-theme="light"]) tr.hd td.c-black{background:#4a4a4f;color:#eee}}
 :root[data-theme="dark"] td.c-black,:root[data-theme="dark"] tr.hd td.c-black{background:#4a4a4f;color:#eee}
 .sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 4px 0 12px;vertical-align:middle;border:1px solid var(--line)}
+html[data-theme=dark]{--bg:#0b0b0b;--card:#141414;--ink:#f5f5f5;--mut:#8e8e93;--line:#262626;--acc:#f5f5f5;--ok:#4cd964;--bad:#ff6961}
+body{letter-spacing:-.005em}main{max-width:1100px}
+header.top{display:flex;align-items:baseline;gap:10px;padding:6px 0 14px}.brand{font-weight:800;letter-spacing:.14em;font-size:15px}.brand+span{color:var(--mut);font-size:14px}
+#sub{display:none}
+.tabs{gap:22px;margin:0 0 20px;border-bottom:1px solid var(--line)}.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 0;color:var(--mut);font-weight:500}.tabs button.on{background:none;color:#fff;border-bottom-color:#fff}
+button{border-radius:10px;background:#1c1c1e;border-color:#2c2c2e}button.pri{background:#f5f5f5;color:#0b0b0b;border-color:#f5f5f5;font-weight:600}button.del{background:none}
+.card{border-radius:14px}.eyebrow{margin:0;color:var(--mut);text-transform:uppercase;letter-spacing:.12em;font-size:12px}.hello{font-size:34px;line-height:1.1;margin:2px 0 16px;font-weight:700}
+.hero{background:var(--card);border:1px solid var(--line);color:var(--ink)}.hero .when{background:#262626;color:#f5f5f5}.hero small{letter-spacing:.12em;color:var(--mut)}.hero .big{font-size:32px}.hero button{background:#f5f5f5;color:#0b0b0b;border-color:#f5f5f5}
+.chip.x{color:#0b0b0b}
 #foot a{color:var(--acc)}#foot{margin-top:28px}
 </style></head><body><main>
-<h1>Serving Team Scheduler</h1>
+<header class="top"><span class="brand">LIFEGEN</span><span>Serving</span></header>
 <p class="sub" id="sub">Loading…</p>
 <div id="modebar"></div>
 <div class="tabs" id="tabs"></div>
@@ -203,10 +212,10 @@ function nameBox(){return `<div class="card"><div class="row"><b>I am:</b><selec
 function myServices(){return evs().filter(e=>!noRos(e)).map(e=>({e,rs:rolesOf(e.d,me)})).filter(x=>x.rs.length)}
 function vHome(){
  if(!members.length)return `<div class="card">${admin?"Add your team and services in Setup & generate.":"Nothing here yet. Check back soon."}</div>`;
- if(!me||!mem(me))return `<div class="hero"><div class="big">Welcome 👋</div><div>Pick your name to see when you’re serving. Your phone will remember you.</div></div>${nameBox()}`;
+ if(!me||!mem(me))return `<p class="eyebrow">Welcome</p><h2 class="hello">Which name is yours?</h2><p class="sub">Pick your name once. Your phone will remember you.</p>${nameBox()}`;
  const first=mem(me).name.split(" ")[0],all=myServices(),t0=fmt(today0()),up=all.filter(x=>x.e.d>=t0),past=all.filter(x=>x.e.d<t0);
  const pubd=Object.keys(published.assign||{}).length||admin;
- let h=`<p style="margin:0 0 10px;font-size:18px"><b>Hi ${esc(first)}</b> <button data-forget="1" class="del" style="font-size:12px;padding:2px 8px">Not you?</button></p>`;
+ let h=`<p class="eyebrow">This week</p><h2 class="hello">Hello, ${esc(first)} <button data-forget="1" class="del" style="font-size:12px;padding:2px 8px;vertical-align:middle">That’s not me</button></h2>`;
  if(!pubd)h+=`<div class="card">The roster hasn’t been published yet. You’ll see your dates here as soon as it is.</div>`;
  else if(!up.length)h+=`<div class="card">You’re not rostered on any upcoming service. Thank you for serving! 🙏</div>`;
  else{const n=up[0];h+=`<div class="hero"><small>YOUR NEXT SERVICE</small><div class="big">${lab(n.e.d)}</div><span class="when">${rel(n.e.d)}</span><div><b>${esc(cap(n.e.n))}</b>${n.e.v?" · "+esc(n.e.v):""}</div><div>You’re on: <b>${n.rs.map(esc).join(", ")}</b></div>${rehOf(n.e,n.rs)?`<div>Rehearsal: ${esc(rehOf(n.e,n.rs))}</div>`:""}${team(n.e,me).length?`<details style="margin-top:8px"><summary style="cursor:pointer">Who else is serving</summary><div style="opacity:.9;font-size:13px;margin-top:4px">${team(n.e,me).join("<br>")}</div></details>`:""}<button data-ics="${n.e.d}">📅 Add to calendar</button></div>`;
