@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#3b5bdb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Serving">
+<title>Serving Team Scheduler</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf8f5;--card:#fff;--ink:#222;--mut:#777;--line:#e4dfd7;--acc:#3b5bdb;--ok:#2f9e44;--mid:#d9930d;--low:#e8590c;--bad:#c92a2a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b1e;--card:#25252a;--ink:#eee;--mut:#9a9aa3;--line:#38383f;--acc:#748ffc;--ok:#51cf66;--mid:#fcc419;--low:#ff922b;--bad:#ff6b6b}}
+:root[data-theme="dark"]{--bg:#1b1b1e;--card:#25252a;--ink:#eee;--mut:#9a9aa3;--line:#38383f;--acc:#748ffc;--ok:#51cf66;--mid:#fcc419;--low:#ff922b;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 12px}.tabs{display:flex;gap:6px;margin:12px 0}
+button,select,input{font:inherit;color:inherit}button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button.on,button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}button.del{color:var(--bad)}
+select,input[type=text],input[type=date],input[type=number],input[type=email],input[type=password]{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:5px;text-align:left;vertical-align:top;font-size:13px;min-width:112px}
+th{font-size:12px;color:var(--mut);font-weight:600}th:first-child,td:first-child{position:sticky;left:0;background:var(--card);min-width:130px;z-index:1}
+td select{width:100%;margin-bottom:3px}tr.grp td{background:var(--bg);font-weight:700;color:var(--acc)}
+.hero{background:var(--acc);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}.hero small{opacity:.85}.hero .big{font-size:26px;font-weight:700;line-height:1.15;margin:2px 0 6px}.hero .when{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;padding:2px 10px;font-size:13px;margin-bottom:6px}.hero button{margin:8px 8px 0 0}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item.past{opacity:.5}.tm{color:var(--mut);font-size:13px}.tabs{overflow-x:auto}.tabs button{white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:8px 12px;border-radius:20px}.chip.x{background:var(--bad);color:#fff;border-color:var(--bad)}
+.d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.l3{background:var(--ok)}.l2{background:var(--mid)}.l1{background:var(--low)}
+.warn{color:var(--bad);font-size:12px}.ok{color:var(--ok)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.mem{border-top:1px solid var(--line);padding:8px 0}.mem label{margin-right:10px;white-space:nowrap;font-size:13px}textarea{width:100%;min-height:140px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+tr.hd td{background:var(--bg);font-size:12px}tr.hd td:first-child{background:var(--bg)}tr.hd td:not(:first-child){text-align:center}tr.hd td{font-weight:700}tr.hd td:not(:first-child){border:1px solid var(--mut)}table td:not(:first-child){border:1px solid var(--mut)}
+.c-lgs{background:var(--c-lgs)}.c-sp{background:var(--c-sp)}.c-pr{background:var(--c-pr)}.c-ctm{background:var(--c-ctm)}
+:root{--c-lgs:#fbd3e4;--c-sp:#d3f0d6;--c-pr:#fff5b8;--c-ctm:#d2e5fa}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-lgs:#5c2b41;--c-sp:#274a2e;--c-pr:#54491c;--c-ctm:#26405f}}
+:root[data-theme="dark"]{--c-lgs:#5c2b41;--c-sp:#274a2e;--c-pr:#54491c;--c-ctm:#26405f}
+tr.hd td.c-lgs{background:var(--c-lgs)}tr.hd td.c-sp{background:var(--c-sp)}tr.hd td.c-pr{background:var(--c-pr)}tr.hd td.c-ctm{background:var(--c-ctm)}td.c-black,tr.hd td.c-black{background:#c9c9c9;color:#222}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) td.c-black,:root:not([data-theme="light"]) tr.hd td.c-black{background:#4a4a4f;color:#eee}}
+:root[data-theme="dark"] td.c-black,:root[data-theme="dark"] tr.hd td.c-black{background:#4a4a4f;color:#eee}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 4px 0 12px;vertical-align:middle;border:1px solid var(--line)}
+#foot a{color:var(--acc)}#foot{margin-top:28px}
+</style></head><body><main>
+<h1>Serving Team Scheduler</h1>
+<p class="sub" id="sub">Loading…</p>
+<div id="modebar"></div>
+<div class="tabs" id="tabs"></div>
+<div id="view"></div>
+<p class="sub" id="foot"></p>
+</main>
+<script type="module">
+const ROLES=["Worship Leader","Co-Worship Leader","Singer","Music Director","MD Trainee","Electric Guitar","Acoustic Guitar","Piano","Keys","Violin","Bass","Drums","Drum Tech","FOH Sound","IEM Sound","Broadcast Sound","Lights PIC","Lights Trainer","Projection Service","Projection Sermon","Show D","FOH Trainee","IEM Trainee","Broadcast Trainee","Lights Trainee"];
+const LAB={"Worship Leader":"Worship Leader","Co-Worship Leader":"Co-Worship Leader","Singer":"Singers","Music Director":"Music Director","MD Trainee":"MD Trainee","Electric Guitar":"Electric Guitarist","Acoustic Guitar":"Acoustic Guitarist","Piano":"Piano","Keys":"Keys","Violin":"Violin","Bass":"Bass","Drums":"Drums","Drum Tech":"Drum Tech / Percussion","FOH Sound":"FOH Sound","FOH Trainee":"FOH Sound Trainee / Trainer","IEM Sound":"IEM Sound","IEM Trainee":"IEM Sound Trainee / Trainer","Broadcast Sound":"Broadcast Sound","Broadcast Trainee":"Broadcast Sound Trainee / Trainer","Lights PIC":"Lights PIC","Lights Trainer":"Lights Trainer","Lights Trainee":"Lights Trainee(s)","Projection Service":"Projection - Service PIC","Projection Sermon":"Projection - Sermon PIC","Show D":"Show D"};
+const WO=["Worship Leader","Co-Worship Leader","Singer","Music Director","MD Trainee","Electric Guitar","Acoustic Guitar","Piano","Keys","Violin","Bass","Drums","Drum Tech"];
+const PO=["FOH Sound","FOH Trainee","IEM Sound","IEM Trainee","Broadcast Sound","Broadcast Trainee","Lights PIC","Lights Trainer","Lights Trainee","Projection Service","Projection Sermon","Show D"];
+const MUS=ROLES.slice(3,13),OPT=["MD Trainee","Violin"].concat(ROLES.slice(21)),LV=["","Weak","Moderate","Strong"];
+const pad=n=>String(n).padStart(2,"0");
+const fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const dobj=s=>new Date(s+"T00:00");
+const lab=s=>dobj(s).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const DEF=()=>({events:[],maxWeak:1,deadline:"",slots:{"Worship Leader":1,"Co-Worship Leader":1,Singer:4,"Music Director":1,"MD Trainee":1,"Electric Guitar":2,"Acoustic Guitar":1,Piano:1,Keys:1,Violin:1,Bass:1,Drums:1,"Drum Tech":1,"FOH Sound":1,"IEM Sound":1,"Broadcast Sound":1,"Lights PIC":1,"Lights Trainer":1,"Projection Service":1,"Projection Sermon":1,"Show D":1,"FOH Trainee":0,"IEM Trainee":0,"Broadcast Trainee":0,"Lights Trainee":0}});
+let db=null,auth=null,mode="",failed=false,admin=false,adminEmail="",showLogin=false,tab="home",cfg=DEF(),pubM=[],people={},members=[],blocks={},draft={},published={},roster={},me=null,wa="";
+const pubS=[],admS=[],mineS=[];
+try{me=localStorage.getItem("me")}catch(e){}
+const dm=s=>dobj(s).toLocaleDateString("en-GB",{day:"numeric",month:"short"}),dow=s=>dobj(s).toLocaleDateString("en-GB",{weekday:"short"}).toUpperCase();
+const noRos=e=>/CNY ONLINE/i.test(e.n||"");
+const evc=e=>{const n=(e.n||"").toUpperCase();if(noRos(e))return"c-black";return /CTM/.test(n)?"c-ctm":/PRAYER/.test(n)?"c-pr":n==="LGS"?"c-lgs":"c-sp"};
+const evs=()=>(cfg.events||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
+const mem=id=>members.find(m=>m.id===id);
+const isBlk=(id,d)=>!!(blocks[id]&&(blocks[id].dates||[]).includes(d));
+const FAM={"Drums":"Drums","Drum Tech":"Drums","MD Trainee":"Music Director"};
+const famOf=r=>FAM[r]||r;
+const SOUND=["FOH Sound","IEM Sound","Broadcast Sound","FOH Trainee","IEM Trainee","Broadcast Trainee"];
+const TR={"FOH Trainee":"FOH Sound","IEM Trainee":"IEM Sound","Broadcast Trainee":"Broadcast Sound","Lights Trainee":"Lights Trainer"};
+const isWeak=(m,r)=>MUS.includes(r)&&(r==="MD Trainee"||m.level<3||(m.weak||[]).includes(r));
+const can=(m,r,ev)=>{if(r==="Lights Trainer"&&m.level!==3)return false;if(r==="Projection Sermon"&&m.level<2)return false;return (m.roles||[]).includes(r)||(r==="Singer"&&ev.big&&(m.roles||[]).includes("Worship Leader"))};
+const slotsOf=(d,r)=>{const n=+cfg.slots[r]||0,a=((roster[d]||{})[r]||[]).slice(0,n);while(a.length<n)a.push("");return a};
+function check(d){const ev0=evs().find(x=>x.d===d);if(ev0&&noRos(ev0))return[];const w=[];let weak=0,sv=0,sc=0,core=false,snd=false;const seen={},wf={},hold={};
+ ROLES.forEach(r=>slotsOf(d,r).forEach(id=>{if(!id){if(!OPT.includes(r))w.push("Empty "+r);return}const m=mem(id);if(!m)return;
+  if(isBlk(id,d))w.push(m.name+" unavailable");if(seen[id])w.push(m.name+" double-booked");seen[id]=1;
+  hold[r]=hold[r]||m;if(SOUND.includes(r)){snd=true;if(m.core)core=true}
+  if(r==="Projection Sermon"&&m.level<2)w.push(m.name+" is a weak projectionist (sermon)");
+  if(isWeak(m,r)){weak++;wf[famOf(r)]=(wf[famOf(r)]||0)+1}if(r==="Singer"){sc++;if(m.level===3)sv++}}));
+ Object.keys(wf).forEach(f=>{if(wf[f]>1)w.push(wf[f]+" weaker musicians on "+f+" (max 1)")});
+ if(snd&&!core)w.push("No sound core member");
+ Object.keys(TR).forEach(t=>slotsOf(d,t).forEach(id=>{const m=mem(id);if(m&&m.level<3){const h=hold[TR[t]];if(!h||h.level<3)w.push(m.name+" (trainee) has no strong trainer on "+TR[t])}}));
+ if(sc>1&&!sv)w.push("No strong singer");return w}
+const wr=(p,d,m)=>db.doc(p)[m||"set"](d).catch(e=>alert("Could not save: "+(e.message||e)));
+const save=()=>wr("drafts/roster",{assign:roster});
+const saveCfg=()=>wr("config/main",cfg);
+const ORDER=ROLES.map(r=>r==="Projection Service"?"Projection Sermon":r==="Projection Sermon"?"Projection Service":r);
+function generate(){const cnt={},last={},out={};members.forEach(m=>cnt[m.id]=0);
+ evs().forEach((ev,di)=>{const d=ev.d;out[d]={};if(noRos(ev))return;const used=new Set();let weak=0;const sl=[];
+  let coreHas=false;const wfam={};
+  ORDER.forEach(r=>{out[d][r]=[];const n=+cfg.slots[r]||0;
+   for(let i=0;i<n;i++){let best=null,bs=1e9;
+    members.filter(m=>can(m,r,ev)&&!used.has(m.id)&&!isBlk(m.id,d)).forEach(m=>{
+     let s=cnt[m.id]*10+(last[m.id]===di-1?6:0)+Math.random()*3;
+     if(isWeak(m,r)&&(wfam[famOf(r)]||0)>=1)s+=1000;
+     if(["FOH Sound","IEM Sound","Broadcast Sound"].includes(r)&&!coreHas&&m.core)s-=500;
+     if(r==="Lights PIC"&&m.level===3)s+=8;
+     if(TR[r]){const h=mem((out[d][TR[r]]||[])[0]);if(m.level<3&&(!h||h.level<3))s+=1000}
+     if(r==="Singer"&&i===n-1&&!sl.includes(3)&&m.level!==3)s+=40;
+     if(s<bs){bs=s;best=m}});
+    if(best&&OPT.includes(r)&&bs>=1000)best=null;
+    if(best){used.add(best.id);cnt[best.id]++;last[best.id]=di;out[d][r].push(best.id);if(isWeak(best,r)){weak++;wfam[famOf(r)]=(wfam[famOf(r)]||0)+1}if(best.core&&SOUND.includes(r))coreHas=true;if(r==="Singer")sl.push(best.level)}else out[d][r].push("")}})});
+ roster=out;draft=out;save();render()}
+function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+(e.v?" ("+e.v+")":"")+(e.r?"\nRehearsal: "+e.r+(e.rdate?" "+e.rdate:"")+(e.rt?" "+e.rt:""):"")+(e.r2?"\nViolin/Drums rehearsal: "+e.r2:"")+"\n"+ROLES.map(r=>{const n=slotsOf(e.d,r).map(id=>(mem(id)||{}).name).filter(Boolean);return n.length?r+": "+n.join(", "):""}).filter(Boolean).join("\n")).join("\n\n")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(){
+ const E=evs();document.getElementById("sub").textContent=db?(E.length?E.length+" services · "+lab(E[0].d)+" to "+lab(E[E.length-1].d)+(cfg.deadline?" · Unavailable dates due "+cfg.deadline:""):"No services added yet."):(failed?"Could not connect to the database. Check firebase-config.js.":"Loading…");
+ const tabs=[["home","My serving"],["roster","Full roster"],["mine","Unavailable dates"]];if(admin)tabs.push(["setup","Setup & generate"]);
+ document.getElementById("tabs").innerHTML=tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
+ document.getElementById("view").innerHTML=!db?"":tab==="home"?vHome():tab==="roster"?vRoster():tab==="mine"?vMine():vSetup()}
+function vRosterTable(){const E=evs();if(!E.length||!members.length)return`<div class="card">${admin?"Add your team and service dates in Setup.":"The roster isn’t ready yet."}</div>`;
+ const C1=E.length+1,mo=x=>dobj(x).toLocaleDateString("en-GB",{month:"short"}).toUpperCase();
+ const hr=(t,f)=>`<tr class="hd"><td><b>${t}</b></td>${E.map((e,i)=>`<td class="${evc(e)}">`+f(e,i)+"</td>").join("")}</tr>`;
+ const dateRows=()=>hr("DATE",e=>"<b>"+mo(e.d)+"</b>")+hr("",e=>"<b>"+dobj(e.d).getDate()+"</b>")+hr("DAY",e=>dow(e.d))+hr("EVENT",e=>esc(e.n).toUpperCase()+(e.big?" ★":""));
+ const refRows=()=>hr("REHEARSAL DAY / TIME",e=>esc(e.r||""))+hr("",e=>esc(e.rdate||""))+hr("",e=>esc(e.rt||""))+hr("VENUE",e=>esc(e.v||""))+(E.some(e=>e.r2)?hr("VIOLIN / DRUMS REHEARSAL",e=>esc(e.r2||"")):"");
+ const rows=list=>list.map(r=>{const ns=+cfg.slots[r]||0,n=Math.max(1,ns);let o="";
+  for(let i=0;i<n;i++){const lb=r==="Singer"?(i?"":LAB[r]):(n>1?LAB[r]+" "+(i+1):LAB[r]);
+   o+=`<tr><td>${lb}</td>`+E.map(e=>{const id=ns?(slotsOf(e.d,r)[i]||""):"",m=mem(id);
+    if(!ns||noRos(e))return`<td class="${evc(e)}"></td>`;
+    if(!admin)return`<td class="${evc(e)}">${m?esc(m.name):""}</td>`;
+    const op=members.filter(x=>can(x,r,e)||x.id===id).map(x=>`<option value="${x.id}" ${x.id===id?"selected":""}>${isBlk(x.id,e.d)?"✗ ":""}${esc(x.name)}</option>`).join("");
+    return`<td class="${evc(e)}"><select data-slot="1" data-d="${e.d}" data-r="${r}" data-i="${i}"><option value="">—</option>${op}</select></td>`}).join("")+"</tr>"}
+  return o}).join("");
+ const rng=mo(E[0].d)+(mo(E[0].d)===mo(E[E.length-1].d)?"":" - "+mo(E[E.length-1].d))+" "+dobj(E[E.length-1].d).getFullYear();
+ let h=`<div class="wrap card"><table><tr class="grp"><td colspan="${C1}">LIFEGEN WORSHIP TEAM SCHEDULE ${rng}</td></tr>`+dateRows()+refRows()+rows(WO)+`<tr class="grp"><td colspan="${C1}">PRODUCTION TEAM SCHEDULE ${rng}</td></tr>`+dateRows()+rows(PO);
+ if(admin)h+=`<tr><td>Warnings</td>${E.map(e=>`<td class="warn">${noRos(e)?"":check(e.d).join("<br>")||"<span class='ok'>✓</span>"}</td>`).join("")}</tr>`;
+ return h+`</table></div><p class="sub"><b>Colours:</b><span class="sw c-lgs"></span>LGS<span class="sw c-sp"></span>Special events<span class="sw c-pr"></span>Prayer<span class="sw c-ctm"></span>CTM</p><p class="sub">★ = big event (worship leaders can also take singer slots). Trainee rows stay empty until you give them a slot count in Setup. ${admin?"✗ = marked unavailable.":""}</p>`}
+function vMine(){const E=evs();
+ let h=`<div class="card"><div class="row"><b>I am:</b><select id="me"><option value="">Select your name…</option>${members.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${m.id}" ${m.id===me?"selected":""}>${esc(m.name)}</option>`).join("")}</select></div>`;
+ if(!me||!mem(me))return h+`<p class="sub">Choose your name, then tap the services you can’t serve.</p></div>`;
+ const b=(blocks[me]||{}).dates||[];
+ h+=`<p>Tap the services you <b>cannot</b> serve (red = unavailable). Saves automatically.</p><div class="chips">${E.filter(e=>!noRos(e)).map(e=>`<button class="chip ${b.includes(e.d)?"x":""}" data-blk="${e.d}">${lab(e.d)}<br><small>${esc(e.n)}</small></button>`).join("")}</div>
+ <div class="row">Away from <input type="date" id="rf"> to <input type="date" id="rt"> <button data-range="1">Mark range unavailable</button></div>
+ <p class="${blocks[me]?"ok":"sub"}">${blocks[me]?"✓ Submitted — "+b.length+" unavailable":"Not submitted yet. If you’re free for everything, tap Submit."}</p><button class="pri" data-submit="1">${blocks[me]?"Resubmit":"Submit"}</button></div>`;
+ const mine=E.filter(e=>ROLES.some(r=>slotsOf(e.d,r).includes(me)));
+ return h+`<div class="card"><b>My serving dates</b>${mine.length?mine.map(e=>`<div>${lab(e.d)} (${esc(e.n)}) — ${ROLES.find(r=>slotsOf(e.d,r).includes(me))}${(["Violin","Drums","Drum Tech"].includes(ROLES.find(r=>slotsOf(e.d,r).includes(me)))&&e.r2)?" · Rehearsal: "+esc(e.r2):(e.r?" · Rehearsal: "+esc(e.r+(e.rt?" "+e.rt:"")):"")}</div>`).join(""):`<p class="sub">Nothing assigned yet.</p>`}</div>`}
+function vSetup(){const E=evs();
+ let h=`<div class="card"><h2>Services this quarter (${E.length})</h2>
+ <div class="row">Add Sundays from <input type="date" id="rf"> to <input type="date" id="rt"> <button data-sun="1">Add all Sundays as LGS</button></div>
+ <div class="row">Other event: <input type="date" id="ed"> <input type="text" id="en" placeholder="e.g. Good Friday"> <input type="text" id="er" placeholder="Rehearsal day e.g. THURS" style="width:150px"> <input type="text" id="edt" placeholder="Rehearsal date e.g. 5/11/26" style="width:160px"> <input type="text" id="et" placeholder="Time e.g. 7PM" style="width:110px"> <input type="text" id="ev" placeholder="Venue e.g. SMCC" style="width:130px"> <label><input type="checkbox" id="eb"> Big event</label> <button data-addev="1">Add</button></div>
+ ${E.map(e=>`<div class="row"><b>${lab(e.d)}</b> <input type="text" data-evn="${e.d}" value="${esc(e.n)}"> <label><input type="checkbox" data-evb="${e.d}" ${e.big?"checked":""}> Big</label> <input type="text" data-evr="${e.d}" value="${esc(e.r)}" placeholder="Rehearsal day" style="width:130px"> <input type="text" data-evd="${e.d}" value="${esc(e.rdate)}" placeholder="Rehearsal date" style="width:120px"> <input type="text" data-evt="${e.d}" value="${esc(e.rt)}" placeholder="Time" style="width:90px"> <input type="text" data-evv="${e.d}" value="${esc(e.v)}" placeholder="Venue" style="width:110px"> <input type="text" data-evq="${e.d}" value="${esc(e.r2)}" placeholder="Violin/Drums rehearsal"> <button class="del" data-evdel="${e.d}">Remove</button></div>`).join("")}</div>
+ <div class="card"><h2>Rules</h2><div class="row">Due-date note <input type="text" id="cd" value="${esc(cfg.deadline)}" placeholder="e.g. 20 Dec"></div>
+ <div class="row">${ROLES.map(r=>`${r} <input type="number" min="0" max="8" data-slotn="${r}" value="${cfg.slots[r]}" style="width:52px">`).join(" · ")}</div></div>
+ <div class="card"><h2>Unavailable dates received</h2>${members.map(m=>`<span style="margin-right:12px">${blocks[m.id]?"✓":"…"} ${esc(m.name)}${blocks[m.id]?"":" <span class='warn'>not yet</span>"}</span>`).join("")||"<span class='sub'>Add members first.</span>"}</div>
+ <div class="card"><div class="row"><button class="pri" data-gen="1">Auto-generate roster</button><span class="sub">Replaces the draft roster. Respects unavailable dates, rotates fairly and keeps weaker musicians to one per instrument. Nothing reaches the team until you click Publish in the Roster tab.</span></div>
+ <div class="row"><button data-wa="1">Make WhatsApp text</button></div>${wa?`<textarea id="wa">${esc(wa)}</textarea><button data-copy="1">Copy</button>`:""}</div>
+ <div class="card"><h2>Import / backup</h2><div class="row"><label>Import team &amp; services file: <input type="file" id="imp" accept=".json"></label></div><div class="row"><button data-exp="1">Download backup</button><span class="sub">Saves the team, services, roster and unavailable dates to your computer.</span></div></div>
+ <div class="card"><h2>Team members (${members.length})</h2><div class="row"><input type="text" id="nn" placeholder="Name"><button data-add="1">Add member</button></div>`;
+ members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem"><b>${esc(m.name)}</b> <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <button class="del" data-del="${m.id}">Remove</button>${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
+ return h+"</div>"}
+function toggleBlk(ds){const b=((blocks[me]||{}).dates||[]).slice();ds.forEach(d=>{const i=b.indexOf(d);i>=0?b.splice(i,1):b.push(d)});blocks[me]={dates:b};render();wr("blocks/"+me,{dates:b,name:(mem(me)||{}).name})}
+const g=id=>document.getElementById(id);
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const D=t.dataset;
+ if(D.tab){tab=D.tab;render()}
+ else if(D.blk)toggleBlk([D.blk]);
+ else if(D.range){const f=g("rf").value,to=g("rt").value;if(f&&to){const b=(blocks[me]||{}).dates||[];toggleBlk(evs().filter(x=>x.d>=f&&x.d<=to&&!b.includes(x.d)).map(x=>x.d))}}
+ else if(D.submit){const b=(blocks[me]||{}).dates||[];blocks[me]={dates:b};render();wr("blocks/"+me,{dates:b,name:(mem(me)||{}).name})}
+ else if(D.ics)downloadIcs(D.ics);
+ else if(D.forget){me=null;try{localStorage.removeItem("me")}catch(x){}stop(mineS);blocks={};render()}
+ else if(D.gen)generate();
+ else if(D.publish)publish();
+ else if(D.unpublish)unpublish();
+ else if(D.exp)exportAll();
+ else if(D.wa){wa=waText();render()}
+ else if(D.copy){const ta=g("wa");ta.select();try{navigator.clipboard.writeText(ta.value)}catch(x){document.execCommand("copy")}t.textContent="Copied ✓"}
+ else if(D.add){const n=g("nn").value.trim();if(n){const id="m"+Date.now().toString(36);wr("members/"+id,{name:n});wr("people/"+id,{level:2,roles:[],weak:[],core:false})}}
+ else if(D.del){if(confirm("Remove this person from the team list?")){db.doc("members/"+D.del).delete();db.doc("people/"+D.del).delete()}}
+ else if(D.sun){const f=g("rf").value,to=g("rt").value;if(!f||!to)return;const have=new Set(evs().map(x=>x.d)),ev=(cfg.events||[]).slice();for(let d=dobj(f),end=dobj(to);d<=end;d.setDate(d.getDate()+1))if(d.getDay()===0&&!have.has(fmt(d)))ev.push({d:fmt(d),n:"LGS",big:false});cfg.events=ev;saveCfg();render()}
+ else if(D.addev){const d=g("ed").value;if(d&&!evs().some(x=>x.d===d)){cfg.events=(cfg.events||[]).concat({d,n:(g("en").value.trim()||"Event").toUpperCase(),big:g("eb").checked,r:g("er").value.trim(),rdate:g("edt").value.trim(),rt:g("et").value.trim(),v:g("ev").value.trim()});saveCfg();render()}}
+ else if(D.evdel){cfg.events=cfg.events.filter(x=>x.d!==D.evdel);saveCfg();render()}});
+document.addEventListener("change",e=>{const t=e.target,D=t.dataset;
+ if(t.id==="me"){me=t.value;try{localStorage.setItem("me",me)}catch(x){}watchMine();render()}
+ else if(D.slot){const a=slotsOf(D.d,D.r);a[+D.i]=t.value;(roster[D.d]=roster[D.d]||{})[D.r]=a;save();render()}
+ else if(D.lv)wr("people/"+D.lv,{level:+t.value},"update");
+ else if(D.core)wr("people/"+D.core,{core:t.checked},"update");
+ else if(D.role||D.weak){const k=D.role?"roles":"weak",[id,r]=(D.role||D.weak).split("|"),m=mem(id),s=new Set(m[k]||[]);t.checked?s.add(r):s.delete(r);wr("people/"+id,{[k]:[...s]},"update")}
+ else if(D.slotn){cfg.slots[D.slotn]=+t.value;saveCfg();render()}
+ else if(D.evn){cfg.events.find(x=>x.d===D.evn).n=t.value;saveCfg()}
+ else if(D.evr){cfg.events.find(x=>x.d===D.evr).r=t.value;saveCfg()}
+ else if(D.evd){cfg.events.find(x=>x.d===D.evd).rdate=t.value;saveCfg()}
+ else if(D.evt){cfg.events.find(x=>x.d===D.evt).rt=t.value;saveCfg()}
+ else if(D.evv){cfg.events.find(x=>x.d===D.evv).v=t.value;saveCfg()}
+ else if(D.evq){cfg.events.find(x=>x.d===D.evq).r2=t.value;saveCfg()}
+ else if(D.evb){cfg.events.find(x=>x.d===D.evb).big=t.checked;saveCfg();render()}
+ else if(t.id==="imp"){importFile(t.files[0]).then(()=>{t.value=""})}
+ else if(t.id==="cd"){cfg.deadline=t.value;saveCfg()}
+ else if(t.id==="cw"){cfg.maxWeak=+t.value;saveCfg();render()}});
+
+// ---------- member home ----------
+const MS=864e5,today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const rolesOf=(d,id)=>ROLES.filter(r=>slotsOf(d,r).includes(id));
+const rdl=e=>{const m=String(e.rdate||"").match(/^(\d+)\/(\d+)\/(\d+)$/);return m?lab(`20${m[3]}-${pad(m[2])}-${pad(m[1])}`):(e.r||"")};
+const rehOf=(e,rs)=>{const two=rs.some(r=>["Violin","Drums","Drum Tech"].includes(r))&&e.r2;return two?e.r2:(e.r?[/^TBC$/i.test(e.r)?"TBC":rdl(e),/^TBC$/i.test(e.r)?"":e.rt,e.v].filter(Boolean).join(" · "):"")};
+const rel=d=>{const n=Math.round((dobj(d)-today0())/MS);return n<0?"Past":n===0?"Today":n===1?"Tomorrow":n<7?"In "+n+" days":n<14?"Next week":"In "+Math.round(n/7)+" weeks"};
+const team=(e,id)=>ROLES.map(r=>{const ns=slotsOf(e.d,r).filter(x=>x&&x!==id).map(x=>(mem(x)||{}).name).filter(Boolean);return ns.length?`${r}: ${ns.map(esc).join(", ")}`:""}).filter(Boolean);
+const cap=s=>String(s||"");
+function nameBox(){return `<div class="card"><div class="row"><b>I am:</b><select id="me"><option value="">Select your name…</option>${members.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${m.id}" ${m.id===me?"selected":""}>${esc(m.name)}</option>`).join("")}</select></div></div>`}
+function myServices(){return evs().filter(e=>!noRos(e)).map(e=>({e,rs:rolesOf(e.d,me)})).filter(x=>x.rs.length)}
+function vHome(){
+ if(!members.length)return `<div class="card">${admin?"Add your team and services in Setup & generate.":"Nothing here yet. Check back soon."}</div>`;
+ if(!me||!mem(me))return `<div class="hero"><div class="big">Welcome 👋</div><div>Pick your name to see when you’re serving. Your phone will remember you.</div></div>${nameBox()}`;
+ const first=mem(me).name.split(" ")[0],all=myServices(),t0=fmt(today0()),up=all.filter(x=>x.e.d>=t0),past=all.filter(x=>x.e.d<t0);
+ const pubd=Object.keys(published.assign||{}).length||admin;
+ let h=`<p style="margin:0 0 10px;font-size:18px"><b>Hi ${esc(first)}</b> <button data-forget="1" class="del" style="font-size:12px;padding:2px 8px">Not you?</button></p>`;
+ if(!pubd)h+=`<div class="card">The roster hasn’t been published yet. You’ll see your dates here as soon as it is.</div>`;
+ else if(!up.length)h+=`<div class="card">You’re not rostered on any upcoming service. Thank you for serving! 🙏</div>`;
+ else{const n=up[0];h+=`<div class="hero"><small>YOUR NEXT SERVICE</small><div class="big">${lab(n.e.d)}</div><span class="when">${rel(n.e.d)}</span><div><b>${esc(cap(n.e.n))}</b>${n.e.v?" · "+esc(n.e.v):""}</div><div>You’re on: <b>${n.rs.map(esc).join(", ")}</b></div>${rehOf(n.e,n.rs)?`<div>Rehearsal: ${esc(rehOf(n.e,n.rs))}</div>`:""}${team(n.e,me).length?`<details style="margin-top:8px"><summary style="cursor:pointer">Who else is serving</summary><div style="opacity:.9;font-size:13px;margin-top:4px">${team(n.e,me).join("<br>")}</div></details>`:""}<button data-ics="${n.e.d}">📅 Add to calendar</button></div>`;
+  h+=`<div class="card"><div class="row"><b>Coming up (${up.length-1})</b><button data-ics="all" class="pri">📅 Add all to calendar</button></div><p class="sub">Calendar reminders go off the day before, and 2 hours before rehearsal.</p>${up.slice(1).map(x=>`<div class="item"><b>${lab(x.e.d)}</b> <span class="tm">${rel(x.e.d)}</span><br>${esc(cap(x.e.n))} — ${x.rs.map(esc).join(", ")}${rehOf(x.e,x.rs)?`<div class="tm">Rehearsal: ${esc(rehOf(x.e,x.rs))}</div>`:""}</div>`).join("")||`<p class="sub">No more after that.</p>`}</div>`}
+ const sub=!!blocks[me];
+ h+=`<div class="card"><b>Unavailable dates</b><p class="${sub?"ok":"warn"}" style="margin:4px 0">${sub?"✓ Submitted — "+((blocks[me].dates||[]).length)+" date(s) marked":"Not submitted yet"+(cfg.deadline?" — due "+cfg.deadline:"")}</p><button data-tab="mine" class="${sub?"":"pri"}">${sub?"Update my dates":"Set my unavailable dates"}</button></div>`;
+ if(past.length)h+=`<div class="card"><b>Served recently</b>${past.slice(-3).reverse().map(x=>`<div class="item past">${lab(x.e.d)} — ${esc(cap(x.e.n))} (${x.rs.map(esc).join(", ")})</div>`).join("")}</div>`;
+ return h}
+
+// ---------- calendar (.ics, with reminders) ----------
+const icsT=x=>String(x).replace(/[\;,]/g,"\\$&").replace(/\n/g,"\\n");
+const ymd=d=>d.replace(/-/g,"");
+function parseReh(e){const m=String(e.rdate||"").match(/^(\d+)\/(\d+)\/(\d+)$/),t=String(e.rt||"").match(/^(\d+)(?::(\d+))?\s*(AM|PM)$/i);if(!m||!t)return null;let h=+t[1]%12+(/pm/i.test(t[3])?12:0);return{d:`20${m[3]}${pad(m[2])}${pad(m[1])}`,t:pad(h)+pad(t[2]||0)+"00",h}}
+function icsFor(list){
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Serving Team//EN","CALSCALE:GREGORIAN"],stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+ const ev=(uid,start,end,sum,desc,loc,alarm)=>L.push("BEGIN:VEVENT","UID:"+uid+"@serving","DTSTAMP:"+stamp,start,end,"SUMMARY:"+icsT(sum),"DESCRIPTION:"+icsT(desc),...(loc?["LOCATION:"+icsT(loc)]:[]),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsT(sum),"TRIGGER:"+alarm,"END:VALARM","END:VEVENT");
+ list.forEach(({e,rs})=>{
+  const d=ymd(e.d),nx=ymd(fmt(new Date(dobj(e.d).getTime()+MS+3.6e6)));
+  ev("svc"+d+me,"DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+nx,"Serving: "+rs.join(", ")+" ("+cap(e.n)+")","You are serving as "+rs.join(", ")+".",e.v,"-PT15H");
+  const r=parseReh(e);
+  if(r&&!(rs.some(x=>["Violin","Drums","Drum Tech"].includes(x))&&e.r2)){const eh=pad(r.h+2)+r.t.slice(2);ev("reh"+d+me,"DTSTART:"+r.d+"T"+r.t,"DTEND:"+r.d+"T"+eh,"Rehearsal: "+cap(e.n)+" ("+rs.join(", ")+")","Rehearsal for "+lab(e.d),e.v,"-PT2H")}});
+ L.push("END:VCALENDAR");return L.join("\r\n")}
+function downloadIcs(which){
+ const list=myServices().filter(x=>x.e.d>=fmt(today0())&&(which==="all"||x.e.d===which));if(!list.length)return;
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([icsFor(list)],{type:"text/calendar"}));a.download=which==="all"?"my-serving-dates.ics":"serving-"+which+".ics";document.body.appendChild(a);a.click();a.remove()}
+
+// ---------- public / admin roster wrapper ----------
+const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+const when=t=>t?new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+function pubBar(){
+ const pa=published.assign||{},has=Object.keys(pa).length>0,at=when(published.at);
+ if(!admin)return has&&at?`<p class="sub">Last updated ${at}</p>`:"";
+ const same=stab(draft)===stab(pa);
+ return `<div class="card"><b>Draft roster</b> — only you can see this until you publish. ${has?(same?`<span class="ok">The team is seeing this version (published ${at}).</span>`:`<span class="warn">You have changes the team can’t see yet (last published ${at}).</span>`):`<span class="warn">Not published yet — the team sees nothing.</span>`}<div class="row"><button class="pri" data-publish="1">Publish to team</button>${has?`<button data-unpublish="1">Unpublish</button>`:""}</div></div>`}
+function vRoster(){
+ if(!admin&&!Object.keys(roster).length)return `<div class="card">The roster has not been published yet. Check back soon.</div>`;
+ return pubBar()+vRosterTable()}
+async function publish(){if(!confirm("Publish this roster so the whole team can see it?"))return;await wr("published/roster",{assign:roster,at:Date.now()})}
+async function unpublish(){if(!confirm("Hide the roster from the team?"))return;await wr("published/roster",{assign:{},at:Date.now()})}
+
+// ---------- export / import ----------
+function exportAll(){
+ const o={members:members.map(m=>({id:m.id,name:m.name,level:m.level,roles:m.roles||[],weak:m.weak||[],core:!!m.core})),settings:{events:cfg.events||[],slots:cfg.slots,deadline:cfg.deadline||""},draft:roster,published:published.assign||{},unavailable:blocks};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download="scheduler-backup-"+fmt(new Date())+".json";a.click()}
+async function importFile(f){
+ if(!f)return;
+ try{const o=JSON.parse(await f.text());if(!Array.isArray(o.members))throw new Error("This file has no team list");
+  await Promise.all(o.members.flatMap(m=>[wr("members/"+m.id,{name:m.name}),wr("people/"+m.id,{level:+m.level||2,roles:m.roles||[],weak:m.weak||[],core:!!m.core})]));
+  if(o.settings)await wr("config/main",{events:o.settings.events||[],slots:Object.assign(DEF().slots,o.settings.slots||{}),deadline:o.settings.deadline||"",maxWeak:1});
+  if(o.draft&&Object.keys(o.draft).length)await wr("drafts/roster",{assign:o.draft});
+  alert("Imported "+o.members.length+" people"+(o.settings?" and "+(o.settings.events||[]).length+" services":"")+".")}
+ catch(e){alert("Could not import: "+(e.message||e))}}
+
+// ---------- data adapters ----------
+async function useFirebase(conf){
+ const B="https://www.gstatic.com/firebasejs/10.12.2/";
+ const [A,F,U]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js"),import(B+"firebase-auth.js")]);
+ const app=A.initializeApp(conf),fs=F.getFirestore(app),au=U.getAuth(app);
+ return{mode:"firebase",
+  db:{doc:p=>{const r=F.doc(fs,p);return{set:d=>F.setDoc(r,d),update:d=>F.updateDoc(r,d),delete:()=>F.deleteDoc(r),onSnapshot:(n,e)=>F.onSnapshot(r,s=>n({exists:s.exists(),data:()=>s.data()}),e)}},
+      collection:p=>{const c=F.collection(fs,p);return{onSnapshot:(n,e)=>F.onSnapshot(c,s=>n({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),e)}}},
+  auth:{signIn:(e,p)=>U.signInWithEmailAndPassword(au,e,p),signOut:()=>U.signOut(au),onChange:cb=>U.onAuthStateChanged(au,u=>cb(u?u.email:null))}}}
+function useLocal(){
+ let store={};try{store=JSON.parse(localStorage.getItem("ss_preview_v1")||"{}")}catch(e){}
+ const subs=[],cbs=[];let adm=null;
+ const persist=()=>{try{localStorage.setItem("ss_preview_v1",JSON.stringify(store))}catch(e){}};
+ const emit=()=>subs.slice().forEach(f=>f());
+ const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+ const denied=p=>!adm&&(/^people/.test(p)||/^drafts/.test(p)||p==="blocks");
+ const watch=(p,make,n,e)=>{if(denied(p)){setTimeout(()=>e&&e({code:"permission-denied"}));return()=>{}}const f=()=>n(make());subs.push(f);setTimeout(f);return()=>{const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}};
+ return{mode:"local",
+  db:{doc:p=>({set:async d=>{store[p]=clone(d);persist();emit()},update:async d=>{if(!store[p])throw new Error("No such document");store[p]=Object.assign({},store[p],clone(d));persist();emit()},delete:async()=>{delete store[p];persist();emit()},
+      onSnapshot:(n,e)=>watch(p,()=>({exists:!!store[p],data:()=>clone(store[p])}),n,e)}),
+      collection:p=>({onSnapshot:(n,e)=>watch(p,()=>({docs:Object.keys(store).filter(k=>k.startsWith(p+"/")&&k.split("/").length===p.split("/").length+1).map(k=>({id:k.split("/").pop(),data:()=>clone(store[k])}))}),n,e)})},
+  auth:{signIn:async(e,p)=>{if(p!=="demo")throw new Error("bad password");adm=e||"preview@local";cbs.forEach(c=>c(adm))},signOut:async()=>{adm=null;cbs.forEach(c=>c(null))},onChange:cb=>{cbs.push(cb);setTimeout(()=>cb(adm))}}}}
+
+// ---------- live data ----------
+const stop=a=>a.splice(0).forEach(u=>{try{u()}catch(e){}});
+const R=()=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.type==="text")return;render()};
+const bad=n=>e=>console.warn(n,e&&e.code||e);
+const merge=()=>{members=pubM.map(p=>Object.assign({level:2,roles:[],weak:[],core:false},people[p.id]||{},{id:p.id,name:p.name}))};
+const setRoster=()=>{roster=admin?draft:(published.assign||{})};
+function startPub(){
+ pubS.push(db.doc("config/main").onSnapshot(s=>{const o=s.exists?s.data():{};cfg=Object.assign(DEF(),o);cfg.slots=Object.assign(DEF().slots,o.slots||{});cfg.events=o.events||[];R()},bad("config")));
+ pubS.push(db.collection("members").onSnapshot(s=>{pubM=s.docs.map(d=>Object.assign({id:d.id},d.data()));merge();R()},bad("members")));
+ pubS.push(db.doc("published/roster").onSnapshot(s=>{published=s.exists?s.data():{};setRoster();R()},bad("published")))}
+function startAdm(){
+ admS.push(db.collection("people").onSnapshot(s=>{people={};s.docs.forEach(d=>people[d.id]=d.data());merge();R()},bad("people")));
+ admS.push(db.doc("drafts/roster").onSnapshot(s=>{draft=s.exists?(s.data().assign||{}):{};setRoster();R()},bad("drafts")));
+ admS.push(db.collection("blocks").onSnapshot(s=>{blocks={};s.docs.forEach(d=>blocks[d.id]=d.data());R()},bad("blocks")))}
+function watchMine(){stop(mineS);if(admin||!me)return;mineS.push(db.doc("blocks/"+me).onSnapshot(s=>{blocks=s.exists?{[me]:s.data()}:{};R()},bad("mine")))}
+
+// ---------- sign in ----------
+function renderFoot(){
+ const f=g("foot"),mb=g("modebar");
+ mb.innerHTML=mode==="local"?`<div class="card" style="border-color:var(--mid)"><b>Preview mode.</b> Data is saved only in this browser. Fill in <code>firebase-config.js</code> to go live. Admin password here: <code>demo</code></div>`:"";
+ if(!db){f.innerHTML="";return}
+ f.innerHTML=admin?`Signed in as ${esc(adminEmail)} · <a href="#" data-so="1">Sign out</a>`:showLogin?`<form id="lf" class="row"><input type="email" id="le" placeholder="Admin email" autocomplete="username"><input type="password" id="lp" placeholder="Password" autocomplete="current-password"><button class="pri" type="submit">Sign in</button><span id="lm" class="warn"></span></form>`:`<a href="#" data-si="1">Admin sign in</a>`}
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-si],a[data-so]");if(!a)return;e.preventDefault();if(a.hasAttribute("data-si")){showLogin=true;renderFoot();const x=g("le");if(x)x.focus()}else auth.signOut()});
+document.addEventListener("submit",async e=>{if(e.target.id!=="lf")return;e.preventDefault();const m=g("lm");m.textContent="";try{await auth.signIn(g("le").value.trim(),g("lp").value);showLogin=false}catch(err){m.textContent="Could not sign in. Check the email and password."}});
+
+// ---------- start ----------
+(async()=>{
+ render();renderFoot();
+ try{if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js")}catch(e){}
+ let conf=null;try{conf=(await import("./firebase-config.js")).firebaseConfig}catch(e){}
+ const live=!!(conf&&conf.apiKey&&!/YOUR/i.test(conf.apiKey));
+ let A=null;try{A=live?await useFirebase(conf):useLocal()}catch(e){console.error(e)}
+ if(!A){failed=true;render();return}
+ db=A.db;auth=A.auth;mode=A.mode;
+ startPub();
+ auth.onChange(email=>{admin=!!email;adminEmail=email||"";stop(admS);stop(mineS);
+  if(admin){startAdm()}else{draft={};people={};blocks={};merge();if(tab==="setup")tab="home";watchMine()}
+  setRoster();renderFoot();render()});
+ renderFoot();render()})();
+</script></body></html>
