@@ -83,7 +83,7 @@ let db=null,auth=null,mode="",failed=false,admin=false,adminEmail="",showLogin=f
 const pubS=[],admS=[],mineS=[],selfS=[];
 let user="",listed=null,allowedAll={},editor=false;
 const canR=()=>admin||editor;
-const NOTE0="Hi team! 👋 We’re now planning the schedule for next quarter. As usual, please do your best to keep your unavailable dates to a minimum, and submit them here before the deadline.\n\nTry to avoid dates close to big events, as we need as many of you as possible on those days.\n\nThank you for serving! 🙏";
+const NOTE0="Hi team! 👋 We’re now planning the schedule for next quarter. As usual, please do your best to keep your unavailable dates to a minimum, and submit them here before the deadline.\n\nTry to avoid dates close to big events.\n\nThank you for serving! 🙏";
 const noteTxt=()=>(cfg.note!=null&&cfg.note!==""?cfg.note:NOTE0);
 const isSub=id=>{const b=blocks[id];return !!(b&&((b.periods||[]).length||b.free))};
 const emailOf=()=>{const o={};Object.keys(allowedAll).forEach(e=>{const m=allowedAll[e].memberId;if(m)o[m]=e});return o};
