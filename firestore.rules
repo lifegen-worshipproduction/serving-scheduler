@@ -1,16 +1,37 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() { return request.auth != null && request.auth.token.email == 'cksingwell007@gmail.com'; }
-    match /members/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /people/{id} { allow read, write: if isAdmin(); }
-    match /config/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /published/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /drafts/{id} { allow read, write: if isAdmin(); }
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function mail() { return request.auth.token.email.lower(); }
+    function isAdmin() {
+      return signedIn() && mail() == 'cksingwell007@gmail.com'
+        && (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'password');
+    }
+    function listed() {
+      return signedIn() && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/allowed/$(mail()));
+    }
+    function myMemberId() { return get(/databases/$(database)/documents/allowed/$(mail())).data.memberId; }
+    function windowOpen() {
+      let c = get(/databases/$(database)/documents/config/main).data;
+      return c.get('closeAt', 0) == 0
+        || (request.time.toMillis() >= c.get('openAt', 0) && request.time.toMillis() <= c.closeAt);
+    }
+
+    match /allowed/{email} {
+      allow get: if isAdmin() || (signedIn() && request.auth.token.email_verified == true && mail() == email);
+      allow list, write: if isAdmin();
+    }
+    match /members/{id}   { allow read: if isAdmin() || listed(); allow write: if isAdmin(); }
+    match /config/{id}    { allow read: if isAdmin() || listed(); allow write: if isAdmin(); }
+    match /published/{id} { allow read: if isAdmin() || listed(); allow write: if isAdmin(); }
+    match /people/{id}    { allow read, write: if isAdmin(); }
+    match /drafts/{id}    { allow read, write: if isAdmin(); }
     match /blocks/{id} {
-      allow get: if true;
+      allow get: if isAdmin() || (listed() && myMemberId() == id);
       allow list, delete: if isAdmin();
-      allow create, update: if isAdmin() || (request.resource.data.keys().hasOnly(['dates','name'])
+      allow create, update: if isAdmin() || (listed() && myMemberId() == id && windowOpen()
+        && request.resource.data.keys().hasOnly(['dates','name'])
         && request.resource.data.dates is list && request.resource.data.dates.size() <= 100);
     }
   }
