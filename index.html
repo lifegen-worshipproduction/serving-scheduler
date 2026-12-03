@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b0b0b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Serving">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Serving">
 <title>Serving Team Scheduler</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf8f5;--card:#fff;--ink:#222;--mut:#777;--line:#e4dfd7;--acc:#3b5bdb;--ok:#2f9e44;--mid:#d9930d;--low:#e8590c;--bad:#c92a2a}
@@ -33,21 +33,36 @@ tr.hd td.c-lgs{background:var(--c-lgs)}tr.hd td.c-sp{background:var(--c-sp)}tr.h
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) td.c-black,:root:not([data-theme="light"]) tr.hd td.c-black{background:#4a4a4f;color:#eee}}
 :root[data-theme="dark"] td.c-black,:root[data-theme="dark"] tr.hd td.c-black{background:#4a4a4f;color:#eee}
 .sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 4px 0 12px;vertical-align:middle;border:1px solid var(--line)}
-html[data-theme=dark]{--bg:#0b0b0b;--card:#141414;--ink:#f5f5f5;--mut:#8e8e93;--line:#262626;--acc:#f5f5f5;--ok:#4cd964;--bad:#ff6961}
-body{letter-spacing:-.005em}main{max-width:1100px}
-header.top{display:flex;align-items:baseline;gap:10px;padding:6px 0 14px}.brand{font-weight:800;letter-spacing:.14em;font-size:15px}.brand+span{color:var(--mut);font-size:14px}
-#sub{display:none}
-.tabs{gap:22px;margin:0 0 20px;border-bottom:1px solid var(--line)}.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 0;color:var(--mut);font-weight:500}.tabs button.on{background:none;color:#fff;border-bottom-color:#fff}
-button{border-radius:10px;background:#1c1c1e;border-color:#2c2c2e}button.pri{background:#f5f5f5;color:#0b0b0b;border-color:#f5f5f5;font-weight:600}button.del{background:none}
-.card{border-radius:14px}.eyebrow{margin:0;color:var(--mut);text-transform:uppercase;letter-spacing:.12em;font-size:12px}.hello{font-size:34px;line-height:1.1;margin:2px 0 16px;font-weight:700}
-.hero{background:var(--card);border:1px solid var(--line);color:var(--ink)}.hero .when{background:#262626;color:#f5f5f5}.hero small{letter-spacing:.12em;color:var(--mut)}.hero .big{font-size:32px}.hero button{background:#f5f5f5;color:#0b0b0b;border-color:#f5f5f5}
-.chip.x{color:#0b0b0b}
+html{--bg:#fff;--card:#fff;--ink:#0b0b0b;--mut:#6b6b6b;--line:#e4e4e4;--acc:#0b0b0b;--ok:#2f9e44;--bad:#c92a2a;--pink:#f8dedb;--pinkl:#efc4c0;--pinkt:#3a1212}
+html[data-theme=dark]{--bg:#0b0b0b;--card:#141414;--ink:#f5f5f5;--mut:#8e8e93;--line:#2a2a2a;--acc:#f5f5f5;--ok:#4cd964;--bad:#ff6961;--pink:#3a1f1f;--pinkl:#5a2e2e;--pinkt:#ffe3e0}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:120px 120px;background-position:-1px -1px;position:relative}
+body:before{content:"";position:fixed;inset:0;background:var(--bg);opacity:.93;pointer-events:none;z-index:0}
+main{max-width:1240px;padding:22px 24px 40px;position:relative;z-index:1}#sub{display:none}
+header.top{display:flex;align-items:center;gap:10px;padding:4px 0 18px}.brand{font-weight:900;letter-spacing:.5em;font-size:26px;flex:1}
+.ib{width:44px;height:44px;border-radius:10px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:17px}.av{border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;border-color:var(--ink)}
+.tabs{gap:6px;margin:0 0 4px;border:0;flex-wrap:wrap;overflow:visible}.tabs button{background:none;border:2px solid transparent;border-radius:10px;padding:10px 14px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:13px}.tabs button.on{color:var(--ink);border-color:var(--ink)}.tabs button.on:before{content:"●";font-size:8px;margin-right:8px;vertical-align:middle}
+.lights{height:26px;margin:0 -24px 16px;background:linear-gradient(var(--line),var(--line)) 0 8px/100% 1px no-repeat,radial-gradient(circle at 14px 12px,#ef6a6a 5px,transparent 6px) 0 0/140px 26px,radial-gradient(circle at 42px 12px,#f6e3a0 5px,transparent 6px) 0 0/140px 26px,radial-gradient(circle at 70px 12px,#9bd8a4 5px,transparent 6px) 0 0/140px 26px,radial-gradient(circle at 98px 12px,#6fb4f5 5px,transparent 6px) 0 0/140px 26px;opacity:.9}
+button{border-radius:10px;background:var(--card);border:1px solid var(--line)}
+button.pri,.hero button{background:var(--card);color:var(--ink);border:2px solid var(--ink);font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:12px}button.del{background:none}
+.card{border-radius:16px;background:var(--card)}
+.banner{border-radius:16px;padding:22px 26px;margin-bottom:26px;color:#fff;background:linear-gradient(90deg,#6e1a24,#a22d33 45%,#3b6d3e);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}.banner b{font-size:22px;letter-spacing:-.02em}.banner button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;border-radius:24px}
+.eyebrow{display:flex;align-items:center;gap:14px;margin:0;color:var(--mut);text-transform:uppercase;letter-spacing:.2em;font-size:13px;font-weight:600}.eyebrow:before{content:"";width:42px;height:2px;background:var(--ink)}
+.hello{font-size:clamp(44px,9vw,96px);line-height:1;margin:8px 0 26px;font-weight:900;letter-spacing:-.045em}
+.soon{background:var(--pink);border:1px solid var(--pinkl);color:var(--pinkt);border-radius:16px;padding:22px;margin-bottom:26px}.soon .ttl{letter-spacing:.2em;font-size:13px;font-weight:800;text-transform:uppercase;margin-bottom:10px}
+.ag{display:flex;gap:18px;align-items:center;padding:12px 6px}.ag .dt{width:92px;flex:none}.ag .dt b{font-size:19px;display:block}.ag .dt span{opacity:.7;font-size:15px}.ag .tt{flex:1;font-weight:700;font-size:18px}.badge{background:rgba(255,255,255,.75);color:#7a4a00;border-radius:20px;padding:5px 12px;font-size:14px;font-weight:600}.badge:before{content:"● ";font-size:9px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:36px}.stat{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--card)}.stat .k{letter-spacing:.2em;font-size:13px;color:var(--mut);font-weight:700;text-transform:uppercase}.stat .n{font-size:40px;font-weight:900;letter-spacing:-.04em;margin:12px 0 4px;line-height:1}.stat .s{color:var(--mut);font-size:16px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:6px 0 14px;margin-top:30px}.sec h3{margin:0;font-size:22px;font-weight:900;letter-spacing:-.01em;text-transform:uppercase}.sec span{font-weight:700}.sec+.body{padding:14px 4px 6px;color:var(--ink)}
+.rowi{display:flex;gap:16px;padding:12px 4px;border-bottom:1px solid var(--line);align-items:baseline;flex-wrap:wrap}.rowi:last-child{border:0}.rowi .dt{width:150px;font-weight:800}.rowi .tt{flex:1;min-width:180px}.rowi .m{color:var(--mut);font-size:14px}
+.chip.x{color:#fff}.hero{display:none}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}#snow i{position:absolute;top:-10px;border-radius:50%;background:#9db9e6;opacity:.7;animation:fall linear infinite}@keyframes fall{to{transform:translate(30px,105vh)}}
+#foot a{color:var(--mut)}
 #foot a{color:var(--acc)}#foot{margin-top:28px}
 </style></head><body><main>
-<header class="top"><span class="brand">LIFEGEN</span><span>Serving</span></header>
+<div id="snow"></div><header class="top"><span class="brand">LIFEGEN</span><button class="ib" id="mn" title="Dark / light" aria-label="Dark or light mode">🌙</button><button class="ib av" id="av" title="Who am I?">?</button></header>
 <p class="sub" id="sub">Loading…</p>
 <div id="modebar"></div>
 <div class="tabs" id="tabs"></div>
+<div class="lights" id="lights"></div>
 <div id="view"></div>
 <p class="sub" id="foot"></p>
 </main>
@@ -114,7 +129,23 @@ function render(){
  const E=evs();document.getElementById("sub").textContent=db?(E.length?E.length+" services · "+lab(E[0].d)+" to "+lab(E[E.length-1].d)+(cfg.closeD?" · Unavailable dates "+(winState()==="closed"?"closed ":"due ")+dl(cfg.closeD):""):"No services added yet."):(failed?"Could not connect to the database. Check firebase-config.js.":"Loading…");
  const tabs=[["home","My serving"],["roster","Full roster"],["mine","Unavailable dates"]];if(admin)tabs.push(["setup","Setup & generate"]);
  document.getElementById("tabs").innerHTML=tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
+ chrome();
  document.getElementById("view").innerHTML=!db?"":tab==="home"?vHome():tab==="roster"?vRoster():tab==="mine"?vMine():vSetup()}
+// ---------- look & feel ----------
+const xm=()=>{const n=new Date();return n.getMonth()===11&&n.getDate()<=25};
+let snowOff=false;try{snowOff=localStorage.getItem("snowoff")==="1"}catch(e){}
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("theme",t)}catch(e){}const m=document.getElementById("mn");if(m)m.textContent=t==="dark"?"☀️":"🌙"}
+function snow(){const el=document.getElementById("snow");if(!el)return;el.innerHTML="";if(!xm()||snowOff||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ for(let i=0;i<42;i++){const d=document.createElement("i"),z=2+Math.random()*5;d.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*14}s`;el.appendChild(d)}}
+function chrome(){const a=document.getElementById("av");if(a){a.textContent=me&&mem(me)?mem(me).name.trim()[0].toUpperCase():"?";a.title=me&&mem(me)?mem(me).name+" — tap if that's not you":"Pick your name"}
+ const L=document.getElementById("lights");if(L)L.style.display=xm()?"":"none"}
+function xmasBanner(){if(!xm())return"";const n=new Date(),dd=Math.ceil((new Date(n.getFullYear(),11,25)-today0())/MS);return `<div class="banner"><div><b>Merry Christmas, LifeGen! 🎄</b><div>${dd>0?dd+" days to Christmas. ":"It’s Christmas! "}Thank you for serving this season!</div></div><div style="font-size:30px">🎁 ⭐ ❄️</div><button data-snow="1">❄️ ${snowOff?"Start":"Stop"} the snow</button></div>`}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.id==="mn")setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+ else if(t.id==="av"){if(me&&mem(me)){if(confirm("Not "+mem(me).name+"? Switch to a different name."))forgetMe()}else{tab="home";render()}}
+ else if(t.dataset.snow){snowOff=!snowOff;try{localStorage.setItem("snowoff",snowOff?"1":"0")}catch(x){}snow();render()}});
+function forgetMe(){me=null;try{localStorage.removeItem("me")}catch(x){}stop(mineS);blocks={};tab="home";render()}
+try{setTheme(localStorage.getItem("theme")==="dark"?"dark":"light")}catch(e){setTheme("light")}
 function vRosterTable(){const E=evs();if(!E.length||!members.length)return`<div class="card">${admin?"Add your team and service dates in Setup.":"The roster isn’t ready yet."}</div>`;
  const C1=E.length+1,mo=x=>dobj(x).toLocaleDateString("en-GB",{month:"short"}).toUpperCase();
  const hr=(t,f)=>`<tr class="hd"><td><b>${t}</b></td>${E.map((e,i)=>`<td class="${evc(e)}">`+f(e,i)+"</td>").join("")}</tr>`;
@@ -167,7 +198,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(D.range){const f=g("rf").value,to=g("rt").value;if(f&&to){const b=(blocks[me]||{}).dates||[];toggleBlk(evs().filter(x=>x.d>=f&&x.d<=to&&!b.includes(x.d)).map(x=>x.d))}}
  else if(D.submit){if(!canEdit())return;const b=(blocks[me]||{}).dates||[];blocks[me]={dates:b};render();wr("blocks/"+me,{dates:b,name:(mem(me)||{}).name})}
  else if(D.ics)downloadIcs(D.ics);
- else if(D.forget){me=null;try{localStorage.removeItem("me")}catch(x){}stop(mineS);blocks={};render()}
+ else if(D.forget)forgetMe();
  else if(D.wclear)setWin("","");
  else if(D.gen)generate();
  else if(D.publish)publish();
@@ -211,19 +242,26 @@ const cap=s=>String(s||"");
 function nameBox(){return `<div class="card"><div class="row"><b>I am:</b><select id="me"><option value="">Select your name…</option>${members.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${m.id}" ${m.id===me?"selected":""}>${esc(m.name)}</option>`).join("")}</select></div></div>`}
 function myServices(){return evs().filter(e=>!noRos(e)).map(e=>({e,rs:rolesOf(e.d,me)})).filter(x=>x.rs.length)}
 function vHome(){
+ const wk=(()=>{const t=today0(),d=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())),dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);const y0=new Date(Date.UTC(d.getUTCFullYear(),0,1)),w=Math.ceil(((d-y0)/MS+1)/7),mo=new Date(t);mo.setDate(t.getDate()-((t.getDay()+6)%7));const su=new Date(mo);su.setDate(mo.getDate()+6);const f=x=>x.toLocaleDateString("en-GB",{day:"numeric",month:"short"}).toUpperCase();return{w,txt:f(mo)+" – "+f(su),mo:fmt(mo),su:fmt(su)}})();
  if(!members.length)return `<div class="card">${admin?"Add your team and services in Setup & generate.":"Nothing here yet. Check back soon."}</div>`;
  if(!me||!mem(me))return `<p class="eyebrow">Welcome</p><h2 class="hello">Which name is yours?</h2><p class="sub">Pick your name once. Your phone will remember you.</p>${nameBox()}`;
  const first=mem(me).name.split(" ")[0],all=myServices(),t0=fmt(today0()),up=all.filter(x=>x.e.d>=t0),past=all.filter(x=>x.e.d<t0);
- const pubd=Object.keys(published.assign||{}).length||admin;
- let h=`<p class="eyebrow">This week</p><h2 class="hello">Hello, ${esc(first)} <button data-forget="1" class="del" style="font-size:12px;padding:2px 8px;vertical-align:middle">That’s not me</button></h2>`;
- if(!pubd)h+=`<div class="card">The roster hasn’t been published yet. You’ll see your dates here as soon as it is.</div>`;
- else if(!up.length)h+=`<div class="card">You’re not rostered on any upcoming service. Thank you for serving! 🙏</div>`;
- else{const n=up[0];h+=`<div class="hero"><small>YOUR NEXT SERVICE</small><div class="big">${lab(n.e.d)}</div><span class="when">${rel(n.e.d)}</span><div><b>${esc(cap(n.e.n))}</b>${n.e.v?" · "+esc(n.e.v):""}</div><div>You’re on: <b>${n.rs.map(esc).join(", ")}</b></div>${rehOf(n.e,n.rs)?`<div>Rehearsal: ${esc(rehOf(n.e,n.rs))}</div>`:""}${team(n.e,me).length?`<details style="margin-top:8px"><summary style="cursor:pointer">Who else is serving</summary><div style="opacity:.9;font-size:13px;margin-top:4px">${team(n.e,me).join("<br>")}</div></details>`:""}<button data-ics="${n.e.d}">📅 Add to calendar</button></div>`;
-  h+=`<div class="card"><div class="row"><b>Coming up (${up.length-1})</b><button data-ics="all" class="pri">📅 Add all to calendar</button></div><p class="sub">Calendar reminders go off the day before, and 2 hours before rehearsal.</p>${up.slice(1).map(x=>`<div class="item"><b>${lab(x.e.d)}</b> <span class="tm">${rel(x.e.d)}</span><br>${esc(cap(x.e.n))} — ${x.rs.map(esc).join(", ")}${rehOf(x.e,x.rs)?`<div class="tm">Rehearsal: ${esc(rehOf(x.e,x.rs))}</div>`:""}</div>`).join("")||`<p class="sub">No more after that.</p>`}</div>`}
- const sub=!!blocks[me];
- h+=`<div class="card"><b>Unavailable dates</b><p class="${sub?"ok":"warn"}" style="margin:4px 0">${sub?"✓ Submitted — "+((blocks[me].dates||[]).length)+" date(s) marked":(winState()==="open"?"Not submitted yet":"You didn’t submit any dates")}</p><p class="sub" style="margin:2px 0 6px">${esc(winMsg())}</p><button data-tab="mine" class="${sub||!canEdit()?"":"pri"}">${canEdit()?(sub?"Update my dates":"Set my unavailable dates"):"View my dates"}</button></div>`;
- if(past.length)h+=`<div class="card"><b>Served recently</b>${past.slice(-3).reverse().map(x=>`<div class="item past">${lab(x.e.d)} — ${esc(cap(x.e.n))} (${x.rs.map(esc).join(", ")})</div>`).join("")}</div>`;
+ const pubd=Object.keys(published.assign||{}).length||admin,sub=!!blocks[me];
+ let h=xmasBanner()+`<p class="eyebrow">Week ${wk.w} · ${wk.txt}</p><h2 class="hello">Hello, ${esc(first)}</h2>`;
+ if(!pubd)return h+`<div class="card">The roster hasn’t been published yet. You’ll see your dates here as soon as it is.</div>`+unavail(sub);
+ const ag=[];all.forEach(x=>{ag.push({d:x.e.d,t:cap(x.e.n)+" — "+x.rs.join(", "),b:"Serving"});const r=parseReh(x.e);if(r&&!(x.rs.some(q=>["Violin","Drums","Drum Tech"].includes(q))&&x.e.r2))ag.push({d:`${r.d.slice(0,4)}-${r.d.slice(4,6)}-${r.d.slice(6)}`,t:"Rehearsal — "+cap(x.e.n)+(x.e.rt?" · "+x.e.rt:"")+(x.e.v?" · "+x.e.v:""),b:"Rehearsal"})});
+ ag.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+ const wkAg=ag.filter(a=>a.d>=wk.mo&&a.d<=wk.su&&a.d>=t0);
+ h+=wkAg.length?`<div class="soon"><div class="ttl">Coming up this week</div>${wkAg.map(a=>`<div class="ag"><div class="dt"><b>${dobj(a.d).getDate()} ${dobj(a.d).toLocaleDateString("en-GB",{month:"short"})}</b><span>${rel(a.d)}</span></div><div class="tt">${esc(a.t)}</div><span class="badge">${a.b}</span></div>`).join("")}</div>`:`<div class="card" style="margin-bottom:26px"><b>Nothing for you this week.</b> <span class="sub">Enjoy the rest.</span></div>`;
+ const nx=up[0],dd=nx?Math.round((dobj(nx.e.d)-today0())/MS):null;
+ h+=`<div class="stats"><div class="stat"><div class="k">Next serving</div><div class="n">${nx?(dd===0?"Today":dd+"d"):"—"}</div><div class="s">${nx?lab(nx.e.d):"nothing rostered"}</div></div><div class="stat"><div class="k">Upcoming</div><div class="n">${up.length}</div><div class="s">services this quarter</div></div><div class="stat"><div class="k">Served</div><div class="n">${past.length}</div><div class="s">so far</div></div><div class="stat"><div class="k">Unavailable</div><div class="n">${sub?(blocks[me].dates||[]).length:"—"}</div><div class="s">${sub?"dates submitted":"not submitted yet"}</div></div></div>`;
+ if(!nx)h+=`<div class="card">You’re not rostered on any upcoming service. Thank you for serving! 🙏</div>`;
+ else{h+=`<div class="sec"><h3>Next service</h3><span>${lab(nx.e.d)}</span></div><div class="body"><p style="margin:0 0 6px;font-size:20px"><b>${esc(cap(nx.e.n))}</b>${nx.e.v?" · "+esc(nx.e.v):""}</p><p style="margin:0 0 6px">You’re on: <b>${nx.rs.map(esc).join(", ")}</b></p>${rehOf(nx.e,nx.rs)?`<p class="m" style="margin:0 0 10px;color:var(--mut)">Rehearsal: ${esc(rehOf(nx.e,nx.rs))}</p>`:""}${team(nx.e,me).length?`<details style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:600">Who else is serving</summary><div class="m" style="color:var(--mut);margin-top:6px;line-height:1.7">${team(nx.e,me).join("<br>")}</div></details>`:""}<button data-ics="${nx.e.d}">📅 Add to calendar</button></div>`;
+  h+=`<div class="sec"><h3>Coming up</h3><span>${Math.max(up.length-1,0)}</span></div><div class="body">${up.length>1?`<p class="m" style="margin:0 0 6px;color:var(--mut)">Calendar reminders go off the day before, and 2 hours before rehearsal.</p>`+up.slice(1).map(x=>`<div class="rowi"><div class="dt">${lab(x.e.d)}<div class="m">${rel(x.e.d)}</div></div><div class="tt">${esc(cap(x.e.n))} — ${x.rs.map(esc).join(", ")}${rehOf(x.e,x.rs)?`<div class="m">Rehearsal: ${esc(rehOf(x.e,x.rs))}</div>`:""}</div></div>`).join("")+`<p><button data-ics="all" class="pri">📅 Add all to calendar</button></p>`:`<p class="sub">No more after that.</p>`}</div>`}
+ h+=unavail(sub);
+ if(past.length)h+=`<div class="sec"><h3>Served recently</h3><span>${past.length}</span></div><div class="body">${past.slice(-3).reverse().map(x=>`<div class="rowi" style="opacity:.6"><div class="dt">${lab(x.e.d)}</div><div class="tt">${esc(cap(x.e.n))} (${x.rs.map(esc).join(", ")})</div></div>`).join("")}</div>`;
  return h}
+function unavail(sub){return `<div class="sec"><h3>Unavailable dates</h3><span class="${sub?"ok":""}">${sub?"✓ Submitted":"Not submitted"}</span></div><div class="body"><p class="m" style="margin:0 0 10px;color:var(--mut)">${esc(winMsg())||"Tell us the services you can’t serve."}</p><button data-tab="mine" class="${sub||!canEdit()?"":"pri"}">${canEdit()?(sub?"Update my dates":"Set my unavailable dates"):"View my dates"}</button></div>`}
 
 // ---------- calendar (.ics, with reminders) ----------
 const icsT=x=>String(x).replace(/[\;,]/g,"\\$&").replace(/\n/g,"\\n");
@@ -319,7 +357,7 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="lf")return;e.prev
 
 // ---------- start ----------
 (async()=>{
- render();renderFoot();
+ render();renderFoot();snow();
  try{if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js")}catch(e){}
  let conf=null;try{conf=(await import("./firebase-config.js")).firebaseConfig}catch(e){}
  const live=!!(conf&&conf.apiKey&&!/YOUR/i.test(conf.apiKey));
