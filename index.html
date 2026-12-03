@@ -79,7 +79,8 @@ const lab=s=>dobj(s).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",m
 const DEF=()=>({events:[],maxWeak:1,deadline:"",slots:{"Worship Leader":1,"Co-Worship Leader":1,Singer:4,"Music Director":1,"MD Trainee":1,"Electric Guitar":2,"Acoustic Guitar":1,Piano:1,Keys:1,Violin:1,Bass:1,Drums:1,"Drum Tech":1,"FOH Sound":1,"IEM Sound":1,"Broadcast Sound":1,"Lights PIC":1,"Lights Trainer":1,"Projection Service":1,"Projection Sermon":1,"Show D":1,"FOH Trainee":0,"IEM Trainee":0,"Broadcast Trainee":0,"Lights Trainee":0}});
 let db=null,auth=null,mode="",failed=false,admin=false,adminEmail="",showLogin=false,tab="home",cfg=DEF(),pubM=[],people={},members=[],blocks={},draft={},published={},roster={},me=null,wa="";
 const pubS=[],admS=[],mineS=[],selfS=[];
-let user="",listed=null,allowedAll={};
+let user="",listed=null,allowedAll={},editor=false;
+const canR=()=>admin||editor;
 const emailOf=()=>{const o={};Object.keys(allowedAll).forEach(e=>{const m=allowedAll[e].memberId;if(m)o[m]=e});return o};
 try{me=localStorage.getItem("me")}catch(e){}
 const dm=s=>dobj(s).toLocaleDateString("en-GB",{day:"numeric",month:"short"}),dow=s=>dobj(s).toLocaleDateString("en-GB",{weekday:"short"}).toUpperCase();
@@ -129,7 +130,7 @@ function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function render(){
  const E=evs(),gate=!user?"login":(!admin&&listed===false)?"nolist":(!admin&&listed===null)?"wait":"";
- const tabs=[["home","My serving"],["roster","Full roster"],["mine","Unavailable dates"]];if(admin)tabs.push(["setup","Setup & generate"]);
+ const tabs=[["home","My serving"],["roster","Full roster"],["mine","Unavailable dates"]];if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
  document.getElementById("tabs").innerHTML=gate?"":tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
  chrome(gate);
  document.getElementById("view").innerHTML=!db?(failed?`<div class="card">Could not connect to the database. Check firebase-config.js.</div>`:`<p class="sub">Loading…</p>`):gate==="login"?vLogin():gate==="nolist"?vNoList():gate==="wait"?`<p class="sub">Loading…</p>`:tab==="home"?vHome():tab==="roster"?vRoster():tab==="mine"?vMine():vSetup()}
@@ -161,13 +162,13 @@ function vRosterTable(){const E=evs();if(!E.length||!members.length)return`<div 
   for(let i=0;i<n;i++){const lb=r==="Singer"?(i?"":LAB[r]):(n>1?LAB[r]+" "+(i+1):LAB[r]);
    o+=`<tr><td>${lb}</td>`+E.map(e=>{const id=ns?(slotsOf(e.d,r)[i]||""):"",m=mem(id);
     if(!ns||noRos(e))return`<td class="${evc(e)}"></td>`;
-    if(!admin)return`<td class="${evc(e)}">${m?esc(m.name):""}</td>`;
+    if(!canR())return`<td class="${evc(e)}">${m?esc(m.name):""}</td>`;
     const op=members.filter(x=>can(x,r,e)||x.id===id).map(x=>`<option value="${x.id}" ${x.id===id?"selected":""}>${isBlk(x.id,e.d)?"✗ ":""}${esc(x.name)}</option>`).join("");
     return`<td class="${evc(e)}"><select data-slot="1" data-d="${e.d}" data-r="${r}" data-i="${i}"><option value="">—</option>${op}</select></td>`}).join("")+"</tr>"}
   return o}).join("");
  const rng=mo(E[0].d)+(mo(E[0].d)===mo(E[E.length-1].d)?"":" - "+mo(E[E.length-1].d))+" "+dobj(E[E.length-1].d).getFullYear();
  let h=`<div class="wrap card"><table><tr class="grp"><td colspan="${C1}">LIFEGEN WORSHIP TEAM SCHEDULE ${rng}</td></tr>`+dateRows()+refRows()+rows(WO)+`<tr class="grp"><td colspan="${C1}">PRODUCTION TEAM SCHEDULE ${rng}</td></tr>`+dateRows()+rows(PO);
- if(admin)h+=`<tr><td>Warnings</td>${E.map(e=>`<td class="warn">${noRos(e)?"":check(e.d).join("<br>")||"<span class='ok'>✓</span>"}</td>`).join("")}</tr>`;
+ if(canR())h+=`<tr><td>Warnings</td>${E.map(e=>`<td class="warn">${noRos(e)?"":check(e.d).join("<br>")||"<span class='ok'>✓</span>"}</td>`).join("")}</tr>`;
  return h+`</table></div><p class="sub"><b>Colours:</b><span class="sw c-lgs"></span>LGS<span class="sw c-sp"></span>Special events<span class="sw c-pr"></span>Prayer<span class="sw c-ctm"></span>CTM</p><p class="sub">★ = big event (worship leaders can also take singer slots). Trainee rows stay empty until you give them a slot count in Setup. ${admin?"✗ = marked unavailable.":""}</p>`}
 function vMine(){const E=evs();
  let h=`<div class="card">${admin?`<div class="row"><b>I am:</b><select id="me"><option value="">Select your name…</option>${members.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${m.id}" ${m.id===me?"selected":""}>${esc(m.name)}</option>`).join("")}</select></div>`:`<div class="row"><b>${esc((mem(me)||{}).name||"")}</b></div>`}`;
@@ -190,10 +191,12 @@ function vSetup(){const E=evs();
  <div class="card"><div class="row"><button class="pri" data-gen="1">Auto-generate roster</button><span class="sub">Replaces the draft roster. Respects unavailable dates, rotates fairly and keeps weaker musicians to one per instrument. Nothing reaches the team until you click Publish in the Roster tab.</span></div>
  <div class="row"><button data-wa="1">Make WhatsApp text</button></div>${wa?`<textarea id="wa">${esc(wa)}</textarea><button data-copy="1">Copy</button>`:""}</div>
  <div class="card"><h2>Import / backup</h2><div class="row"><label>Import team &amp; services file: <input type="file" id="imp" accept=".json"></label></div><div class="row"><button data-exp="1">Download backup</button><span class="sub">Saves the team, services, roster and unavailable dates to your computer.</span></div></div>
- <div class="card"><h2>Who can sign in</h2><p class="sub">Only people whose email is on this list can open the app. ${Object.keys(emailOf()).filter(id=>mem(id)).length} of ${members.length} have an email.</p><textarea id="bulk" placeholder="Paste one per line:\nJane Tan, jane@email.com\nJohn Lee, john@email.com"></textarea><div class="row"><button class="pri" data-bulk="1">Add these emails</button><span class="sub">Names must match the team list. You can also type each email next to a name below.</span></div></div>
+ <div class="card"><h2>Who can sign in</h2><p class="sub">Only people whose email is on this list can open the app. Tick <b>Editor</b> next to a name to let them edit the draft roster (they can’t publish). ${Object.keys(emailOf()).filter(id=>mem(id)).length} of ${members.length} have an email.</p><textarea id="bulk" placeholder="Paste one per line:\nJane Tan, jane@email.com\nJohn Lee, john@email.com"></textarea><div class="row"><button class="pri" data-bulk="1">Add these emails</button><span class="sub">Names must match the team list. You can also type each email next to a name below.</span></div></div>
  <div class="card"><h2>Team members (${members.length})</h2><div class="row"><input type="text" id="nn" placeholder="Name"><button data-add="1">Add member</button></div>`;
- members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem"><b>${esc(m.name)}</b> <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <input type="email" data-em="${m.id}" value="${esc(emailOf()[m.id]||"")}" placeholder="email" style="width:190px"> <button class="del" data-del="${m.id}">Remove</button>${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
- return h+"</div>"}
+ members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem"><b>${esc(m.name)}</b> <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <input type="email" data-em="${m.id}" value="${esc(emailOf()[m.id]||"")}" placeholder="email" style="width:190px"> <label title="Can edit the draft roster"><input type="checkbox" data-ed="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).role==="editor"?"checked":""}> Editor</label> <button class="del" data-del="${m.id}">Remove</button>${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
+h+="</div>";
+ if(!admin){const keep=h.split('<div class="card">').filter(p=>p.includes("Unavailable dates received")||p.includes("data-gen"));return keep.map(p=>'<div class="card">'+p).join("")}
+ return h}
 function savePeriods(per){if(!canEdit())return;per=per.slice().sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0);const dates=[...new Set(per.flatMap(p=>evs().filter(e=>!noRos(e)&&e.d>=p.f&&e.d<=p.t).map(e=>e.d)))];const name=(mem(me)||{}).name||"";blocks[me]={dates,periods:per,name};render();wr("blocks/"+me,{dates,periods:per,name})}
 const g=id=>document.getElementById(id);
 const dl=d=>dobj(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
@@ -226,6 +229,7 @@ document.addEventListener("change",e=>{const t=e.target,D=t.dataset;
  if(t.id==="me"){me=t.value;try{localStorage.setItem("me",me)}catch(x){}watchMine();render()}
  else if(D.slot){const a=slotsOf(D.d,D.r);a[+D.i]=t.value;(roster[D.d]=roster[D.d]||{})[D.r]=a;save();render()}
  else if(D.em)setEmail(D.em,t.value);
+ else if(D.ed)setEditor(D.ed,t.checked);
  else if(D.lv)wr("people/"+D.lv,{level:+t.value},"update");
  else if(D.core)wr("people/"+D.core,{core:t.checked},"update");
  else if(D.role||D.weak){const k=D.role?"roles":"weak",[id,r]=(D.role||D.weak).split("|"),m=mem(id),s=new Set(m[k]||[]);t.checked?s.add(r):s.delete(r);wr("people/"+id,{[k]:[...s]},"update")}
@@ -244,7 +248,8 @@ document.addEventListener("change",e=>{const t=e.target,D=t.dataset;
 // ---------- who can sign in ----------
 const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 async function setEmail(id,val){const v=val.trim().toLowerCase(),old=emailOf()[id];if(v&&!okEmail(v)){alert("That doesn’t look like an email.");return}
- if(old&&old!==v)await db.doc("allowed/"+old).delete();if(v)await db.doc("allowed/"+v).set({memberId:id,name:(mem(id)||{}).name||""})}
+ if(old&&old!==v)await db.doc("allowed/"+old).delete();if(v){const role=(allowedAll[old]||allowedAll[v]||{}).role;await db.doc("allowed/"+v).set(Object.assign({memberId:id,name:(mem(id)||{}).name||""},role?{role}:{}))}}
+async function setEditor(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await db.doc("allowed/"+em).set(Object.assign({memberId:id,name:(mem(id)||{}).name||""},on?{role:"editor"}:{}))}
 async function bulkEmails(){const ta=g("bulk"),miss=[];let n=0;
  for(const line of ta.value.split(/\n/)){const t=line.trim();if(!t)continue;const parts=t.split(/[,\t;]/).map(x=>x.trim()).filter(Boolean),em=(parts.find(x=>x.includes("@"))||"").toLowerCase(),nm=(parts.find(x=>!x.includes("@"))||"").toLowerCase();
   const m=members.find(x=>x.name.toLowerCase()===nm);if(!m||!okEmail(em)){miss.push(t);continue}await setEmail(m.id,em);n++}
@@ -266,7 +271,7 @@ function vHome(){
  if(!members.length)return `<div class="card">${admin?"Add your team and services in Setup & generate.":"Nothing here yet. Check back soon."}</div>`;
  if(!me||!mem(me))return `<p class="eyebrow">Welcome</p><h2 class="hello">${admin?"Which name?":"Not linked yet"}</h2><p class="sub">${admin?"Pick a name to preview their view.":"Your email isn’t linked to a name yet. Ask Cynthia."}</p>${admin?nameBox():""}`;
  const first=mem(me).name.split(" ")[0],all=myServices(),t0=fmt(today0()),up=all.filter(x=>x.e.d>=t0),past=all.filter(x=>x.e.d<t0);
- const pubd=Object.keys(published.assign||{}).length||admin,sub=!!blocks[me];
+ const pubd=Object.keys(published.assign||{}).length||canR(),sub=!!blocks[me];
  let h=xmasBanner()+`<p class="eyebrow">Week ${wk.w} · ${wk.txt}</p><h2 class="hello">Hello, ${esc(first)}</h2>`;
  if(!pubd)return h+`<div class="card">The roster hasn’t been published yet. You’ll see your dates here as soon as it is.</div>`+unavail(sub);
  const ag=[];all.forEach(x=>{ag.push({d:x.e.d,t:cap(x.e.n)+" — "+x.rs.join(", "),b:"Serving"});const r=parseReh(x.e);if(r&&!(x.rs.some(q=>["Violin","Drums","Drum Tech"].includes(q))&&x.e.r2))ag.push({d:`${r.d.slice(0,4)}-${r.d.slice(4,6)}-${r.d.slice(6)}`,t:"Rehearsal — "+cap(x.e.n)+(x.e.rt?" · "+x.e.rt:"")+(x.e.v?" · "+x.e.v:""),b:"Rehearsal"})});
@@ -305,11 +310,11 @@ const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?
 const when=t=>t?new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
 function pubBar(){
  const pa=published.assign||{},has=Object.keys(pa).length>0,at=when(published.at);
- if(!admin)return has&&at?`<p class="sub">Last updated ${at}</p>`:"";
+ if(!canR())return has&&at?`<p class="sub">Last updated ${at}</p>`:"";
  const same=stab(draft)===stab(pa);
- return `<div class="card"><b>Draft roster</b> — only you can see this until you publish. ${has?(same?`<span class="ok">The team is seeing this version (published ${at}).</span>`:`<span class="warn">You have changes the team can’t see yet (last published ${at}).</span>`):`<span class="warn">Not published yet — the team sees nothing.</span>`}<div class="row"><button class="pri" data-publish="1">Publish to team</button>${has?`<button data-unpublish="1">Unpublish</button>`:""}</div></div>`}
+ return `<div class="card"><b>Draft roster</b> — ${admin?"only you and your editors can see this until you publish.":"only you and Cynthia can see this. Cynthia publishes it to the team."} ${has?(same?`<span class="ok">The team is seeing this version (published ${at}).</span>`:`<span class="warn">You have changes the team can’t see yet (last published ${at}).</span>`):`<span class="warn">Not published yet — the team sees nothing.</span>`}${admin?`<div class="row"><button class="pri" data-publish="1">Publish to team</button>${has?`<button data-unpublish="1">Unpublish</button>`:""}</div>`:""}</div>`}
 function vRoster(){
- if(!admin&&!Object.keys(roster).length)return `<div class="card">The roster has not been published yet. Check back soon.</div>`;
+ if(!canR()&&!Object.keys(roster).length)return `<div class="card">The roster has not been published yet. Check back soon.</div>`;
  return pubBar()+vRosterTable()}
 async function publish(){if(!confirm("Publish this roster so the whole team can see it?"))return;await wr("published/roster",{assign:roster,at:Date.now()})}
 async function unpublish(){if(!confirm("Hide the roster from the team?"))return;await wr("published/roster",{assign:{},at:Date.now()})}
@@ -344,7 +349,7 @@ function useLocal(){
  const persist=()=>{try{localStorage.setItem("ss_preview_v1",JSON.stringify(store))}catch(e){}};
  const emit=()=>subs.slice().forEach(f=>f());
  const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
- const denied=p=>!cur||(!cur.admin&&(/^people/.test(p)||/^drafts/.test(p)||p==="blocks"||p==="allowed"||(/^allowed\//.test(p)&&p!=="allowed/"+cur.email.toLowerCase())||(/^(members|config|published)/.test(p)&&!store["allowed/"+cur.email.toLowerCase()])));
+ const denied=p=>!cur||(!cur.admin&&((!(store["allowed/"+cur.email.toLowerCase()]||{}).role)&&(/^people/.test(p)||/^drafts/.test(p)||p==="blocks")||p==="allowed"||(/^allowed\//.test(p)&&p!=="allowed/"+cur.email.toLowerCase())||(/^(members|config|published)/.test(p)&&!store["allowed/"+cur.email.toLowerCase()])));
  const watch=(p,make,n,e)=>{if(denied(p)){setTimeout(()=>e&&e({code:"permission-denied"}));return()=>{}}const f=()=>n(make());subs.push(f);setTimeout(f);return()=>{const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}};
  return{mode:"local",
   db:{doc:p=>({set:async d=>{store[p]=clone(d);persist();emit()},update:async d=>{if(!store[p])throw new Error("No such document");store[p]=Object.assign({},store[p],clone(d));persist();emit()},delete:async()=>{delete store[p];persist();emit()},
@@ -357,17 +362,17 @@ const stop=a=>a.splice(0).forEach(u=>{try{u()}catch(e){}});
 const R=()=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.type==="text")return;render()};
 const bad=n=>e=>console.warn(n,e&&e.code||e);
 const merge=()=>{members=pubM.map(p=>Object.assign({level:2,roles:[],weak:[],core:false},people[p.id]||{},{id:p.id,name:p.name}))};
-const setRoster=()=>{roster=admin?draft:(published.assign||{})};
+const setRoster=()=>{roster=canR()?draft:(published.assign||{})};
 function startPub(){
  pubS.push(db.doc("config/main").onSnapshot(s=>{const o=s.exists?s.data():{};cfg=Object.assign(DEF(),o);cfg.slots=Object.assign(DEF().slots,o.slots||{});cfg.events=o.events||[];R()},bad("config")));
  pubS.push(db.collection("members").onSnapshot(s=>{pubM=s.docs.map(d=>Object.assign({id:d.id},d.data()));merge();R()},bad("members")));
  pubS.push(db.doc("published/roster").onSnapshot(s=>{published=s.exists?s.data():{};setRoster();R()},bad("published")))}
 function startAdm(){
+ if(admin)admS.push(db.collection("allowed").onSnapshot(s=>{allowedAll={};s.docs.forEach(d=>allowedAll[d.id]=d.data());R()},bad("allowed")));
  admS.push(db.collection("people").onSnapshot(s=>{people={};s.docs.forEach(d=>people[d.id]=d.data());merge();R()},bad("people")));
  admS.push(db.doc("drafts/roster").onSnapshot(s=>{draft=s.exists?(s.data().assign||{}):{};setRoster();R()},bad("drafts")));
- admS.push(db.collection("allowed").onSnapshot(s=>{allowedAll={};s.docs.forEach(d=>allowedAll[d.id]=d.data());R()},bad("allowed")));
  admS.push(db.collection("blocks").onSnapshot(s=>{blocks={};s.docs.forEach(d=>blocks[d.id]=d.data());R()},bad("blocks")))}
-function watchMine(){stop(mineS);if(admin||!me)return;mineS.push(db.doc("blocks/"+me).onSnapshot(s=>{blocks=s.exists?{[me]:s.data()}:{};R()},bad("mine")))}
+function watchMine(){stop(mineS);if(canR()||!me)return;mineS.push(db.doc("blocks/"+me).onSnapshot(s=>{blocks=s.exists?{[me]:s.data()}:{};R()},bad("mine")))}
 
 // ---------- sign in ----------
 function renderFoot(){
@@ -390,13 +395,13 @@ document.addEventListener("submit",async e=>{if(e.target.id==="ef"){e.preventDef
  db=A.db;auth=A.auth;mode=A.mode;
  auth.onChange(u=>{
   stop(pubS);stop(admS);stop(mineS);stop(selfS);
-  user=u?u.email:"";admin=!!(u&&u.admin);adminEmail=user;listed=null;
+  user=u?u.email:"";admin=!!(u&&u.admin);editor=false;adminEmail=user;listed=null;
   draft={};people={};blocks={};published={};pubM=[];members=[];allowedAll={};cfg=DEF();me=null;setRoster();
   if(u){
    if(admin){try{me=localStorage.getItem("me")}catch(x){}}
-   selfS.push(db.doc("allowed/"+user.toLowerCase()).onSnapshot(s=>{listed=s.exists;if(s.exists&&s.data().memberId)me=s.data().memberId;watchMine();R()},()=>{listed=false;R()}));
+   selfS.push(db.doc("allowed/"+user.toLowerCase()).onSnapshot(s=>{listed=s.exists;if(s.exists&&s.data().memberId)me=s.data().memberId;const was=editor;editor=!admin&&s.exists&&s.data().role==="editor";if(editor!==was){stop(admS);if(editor)startAdm();setRoster()}watchMine();R()},()=>{listed=false;R()}));
    startPub();if(admin)startAdm();
-   if(tab==="setup"&&!admin)tab="home"}
+   if(tab==="setup"&&!canR())tab="home"}
   renderFoot();render()});
  renderFoot();render()})();
 </script></body></html>

@@ -11,6 +11,10 @@ service cloud.firestore {
       return signedIn() && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/allowed/$(mail()));
     }
+    function isEditor() {
+      return listed() && get(/databases/$(database)/documents/allowed/$(mail())).data.get('role', '') == 'editor';
+    }
+    function staff() { return isAdmin() || isEditor(); }
     function myMemberId() { return get(/databases/$(database)/documents/allowed/$(mail())).data.memberId; }
     function windowOpen() {
       let c = get(/databases/$(database)/documents/config/main).data;
@@ -25,11 +29,12 @@ service cloud.firestore {
     match /members/{id}   { allow read: if isAdmin() || listed(); allow write: if isAdmin(); }
     match /config/{id}    { allow read: if isAdmin() || listed(); allow write: if isAdmin(); }
     match /published/{id} { allow read: if isAdmin() || listed(); allow write: if isAdmin(); }
-    match /people/{id}    { allow read, write: if isAdmin(); }
-    match /drafts/{id}    { allow read, write: if isAdmin(); }
+    match /people/{id}    { allow read: if staff(); allow write: if isAdmin(); }
+    match /drafts/{id}    { allow read, write: if staff(); }
     match /blocks/{id} {
-      allow get: if isAdmin() || (listed() && myMemberId() == id);
-      allow list, delete: if isAdmin();
+      allow get: if staff() || (listed() && myMemberId() == id);
+      allow list: if staff();
+      allow delete: if isAdmin();
       allow create, update: if isAdmin() || (listed() && myMemberId() == id && windowOpen()
         && request.resource.data.keys().hasOnly(['dates','periods','name'])
         && request.resource.data.dates is list && request.resource.data.dates.size() <= 100
