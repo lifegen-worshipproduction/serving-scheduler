@@ -55,6 +55,7 @@ button.pri,.hero button{background:var(--card);color:var(--ink);border:2px solid
 .rowi{display:flex;gap:16px;padding:12px 4px;border-bottom:1px solid var(--line);align-items:baseline;flex-wrap:wrap}.rowi:last-child{border:0}.rowi .dt{width:150px;font-weight:800}.rowi .tt{flex:1;min-width:180px}.rowi .m{color:var(--mut);font-size:14px}
 .chip.x{color:#fff}.hero{display:none}
 html.xmas,html.xmas body,html.xmas main{cursor:var(--cur-def) 15 1,auto}html.xmas button,html.xmas a,html.xmas select,html.xmas label,html.xmas summary,html.xmas [data-tab],html.xmas input[type=checkbox],html.xmas input[type=file],html.xmas input[type=date]{cursor:var(--cur-ptr) 16 16,pointer}html.xmas input[type=text],html.xmas input[type=email],html.xmas input[type=password],html.xmas textarea{cursor:text}
+#pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}.popc{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:26px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}.popc .pi{font-size:44px}.popc h3{margin:8px 0;font-size:22px;letter-spacing:-.02em}.popc p{color:var(--mut);margin:0 0 18px;line-height:1.5}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}#snow i{position:absolute;top:-10px;border-radius:50%;background:#9db9e6;opacity:.7;animation:fall linear infinite}@keyframes fall{to{transform:translate(30px,105vh)}}
 #foot a{color:var(--mut)}
 #foot a{color:var(--acc)}#foot{margin-top:28px}
@@ -135,6 +136,7 @@ function render(){
  const tabs=[["home","My serving"],["roster","Full roster"],["mine","Unavailable dates"]];if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
  document.getElementById("tabs").innerHTML=gate?"":tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
  chrome(gate);
+if(!gate&&db&&!popDone)maybePop();
  document.getElementById("view").innerHTML=!db?(failed?`<div class="card">Could not connect to the database. Check firebase-config.js.</div>`:`<p class="sub">Loading…</p>`):gate==="login"?vLogin():gate==="nolist"?vNoList():gate==="wait"?`<p class="sub">Loading…</p>`:tab==="home"?vHome():tab==="roster"?vRoster():tab==="mine"?vMine():vSetup()}
 function vLogin(){return `<p class="eyebrow">Welcome</p><h2 class="hello">Sign in</h2><p class="sub">Use the email address you gave Cynthia. Only people on her list can get in.</p><div class="card">${mode==="firebase"?`<p><button class="pri" data-google="1">Continue with Google</button></p><p class="sub" style="margin:0 0 8px">No Google account? We’ll email you a one-tap sign-in link:</p>`:""}<form id="ef" class="row"><input type="email" id="ee" placeholder="you@email.com" autocomplete="email" style="min-width:230px"><button type="submit" class="pri">${mode==="firebase"?"Email me a link":"Sign in (preview)"}</button></form><p id="em2" class="sub"></p></div>`}
 function vNoList(){return `<p class="eyebrow">Almost there</p><h2 class="hello">You’re not on the list</h2><p class="sub">${esc(user)} isn’t on the team list yet. Ask Cynthia to add this email, then refresh.</p><p><button data-so2="1">Sign out</button></p>`}
@@ -193,7 +195,8 @@ function vSetup(){const E=evs();
  <div class="row">Add Sundays from <input type="date" id="rf"> to <input type="date" id="rt"> <button data-sun="1">Add all Sundays as LGS</button></div>
  <div class="row">Other event: <input type="date" id="ed"> <input type="text" id="en" placeholder="e.g. Good Friday"> <input type="text" id="er" placeholder="Rehearsal day e.g. THURS" style="width:150px"> <input type="text" id="edt" placeholder="Rehearsal date e.g. 5/11/26" style="width:160px"> <input type="text" id="et" placeholder="Time e.g. 7PM" style="width:110px"> <input type="text" id="ev" placeholder="Venue e.g. SMCC" style="width:130px"> <label><input type="checkbox" id="eb"> Big event</label> <button data-addev="1">Add</button></div>
  ${E.map(e=>`<div class="row"><b>${lab(e.d)}</b> <input type="text" data-evn="${e.d}" value="${esc(e.n)}"> <label><input type="checkbox" data-evb="${e.d}" ${e.big?"checked":""}> Big</label> <input type="text" data-evr="${e.d}" value="${esc(e.r)}" placeholder="Rehearsal day" style="width:130px"> <input type="text" data-evd="${e.d}" value="${esc(e.rdate)}" placeholder="Rehearsal date" style="width:120px"> <input type="text" data-evt="${e.d}" value="${esc(e.rt)}" placeholder="Time" style="width:90px"> <input type="text" data-evv="${e.d}" value="${esc(e.v)}" placeholder="Venue" style="width:110px"> <input type="text" data-evq="${e.d}" value="${esc(e.r2)}" placeholder="Violin/Drums rehearsal"> <button class="del" data-evdel="${e.d}">Remove</button></div>`).join("")}</div>
- <div class="card"><h2>Rules</h2><div class="row"><b>Unavailable-dates window</b></div><div class="row">Opens <input type="date" id="wo" value="${cfg.openD||""}"> Closes (end of day) <input type="date" id="wc" value="${cfg.closeD||""}"> <button data-wclear="1">No limit</button></div><p class="sub">Outside this window the team can see their dates but not change them. You can always edit as admin. Now: <b>${winState()==="open"?"OPEN":winState()==="closed"?"CLOSED":"NOT OPEN YET"}</b></p>
+ <div class="card"><h2>Rules</h2><div class="row"><b>Pop-up message to everyone</b></div><div class="row"><textarea id="ann" maxlength="300" placeholder="e.g. Please submit your dates by Sunday! (leave empty for none)" style="flex:1;min-width:240px">${esc(cfg.ann||"")}</textarea><button data-annsave="1">Show to everyone</button></div><p class="sub">Each person sees it once, the next time they open the app.</p>
+ <div class="row"><b>Unavailable-dates window</b></div><div class="row">Opens <input type="date" id="wo" value="${cfg.openD||""}"> Closes (end of day) <input type="date" id="wc" value="${cfg.closeD||""}"> <button data-wclear="1">No limit</button></div><p class="sub">Outside this window the team can see their dates but not change them. You can always edit as admin. Now: <b>${winState()==="open"?"OPEN":winState()==="closed"?"CLOSED":"NOT OPEN YET"}</b></p>
  <div class="row">${ROLES.map(r=>`${r} <input type="number" min="0" max="8" data-slotn="${r}" value="${cfg.slots[r]}" style="width:52px">`).join(" · ")}</div></div>
  <div class="card"><h2>Unavailable dates received</h2>${members.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>{const b=blocks[m.id];return `<div class="rowi"><div class="dt" style="width:190px">${isSub(m.id)?"✓":"…"} ${esc(m.name)}</div><div class="tt">${isSub(m.id)?((b.periods||[]).map(p=>`<div>${p.f===p.t?dl(p.f):dl(p.f)+" – "+dl(p.t)} — ${esc(p.r)}</div>`).join("")||`<span class="sub">Free for everything</span>`):`<span class="warn">not yet</span>`}</div></div>`}).join("")||"<span class='sub'>Add members first.</span>"}</div>
  <div class="card"><div class="row"><button class="pri" data-gen="1">Auto-generate roster</button><span class="sub">Replaces the draft roster. Respects unavailable dates, rotates fairly and keeps weaker musicians to one per instrument. Nothing reaches the team until you click Publish in the Roster tab.</span></div>
@@ -222,6 +225,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(D.ics)downloadIcs(D.ics);
  else if(D.forget)forgetMe();
  else if(D.wclear)setWin("","");
+ else if(D.annsave){cfg.ann=g("ann").value.trim();cfg.annAt=Date.now();saveCfg();alert(cfg.ann?"Saved. Everyone will see it next time they open the app.":"Pop-up message cleared.")}
  else if(D.bulk)bulkEmails();
  else if(D.gen)generate();
  else if(D.publish)publish();
@@ -263,6 +267,27 @@ async function bulkEmails(){const ta=g("bulk"),miss=[];let n=0;
  for(const line of ta.value.split(/\n/)){const t=line.trim();if(!t)continue;const parts=t.split(/[,\t;]/).map(x=>x.trim()).filter(Boolean),em=(parts.find(x=>x.includes("@"))||"").toLowerCase(),nm=(parts.find(x=>!x.includes("@"))||"").toLowerCase();
   const m=members.find(x=>x.name.toLowerCase()===nm);if(!m||!okEmail(em)){miss.push(t);continue}await setEmail(m.id,em);n++}
  alert("Added "+n+" email"+(n===1?"":"s")+"."+(miss.length?"\n\nCould not match:\n"+miss.join("\n"):""));if(!miss.length)ta.value=""}
+// ---------- reminder pop-ups ----------
+let popDone=false;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const hsh=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return String(h)};
+function popQueue(){
+ const q=[],td=fmt(today0());
+ if(cfg.ann&&lsGet("pop_ann_"+hsh(cfg.ann+(cfg.annAt||"")))!=="1")q.push({k:"pop_ann_"+hsh(cfg.ann+(cfg.annAt||"")),once:true,icon:"📣",title:"Message from Cynthia",text:cfg.ann});
+ if(me&&mem(me)){
+  if(winState()==="open"&&cfg.closeD&&!isSub(me)&&lsGet("pop_dates_"+td)!=="1")q.push({k:"pop_dates_"+td,icon:"🗓️",title:"Please submit your unavailable dates",text:"Tell us the dates you can’t serve, with a reason for each. It closes on "+dl(cfg.closeD)+".",go:"mine",goLabel:"Set my dates"});
+  const nx=myServices().find(x=>x.e.d>=td);
+  if(nx){const dd=Math.round((dobj(nx.e.d)-today0())/MS);
+   if(dd<=7&&lsGet("pop_serve_"+nx.e.d+"_"+td)!=="1")q.push({k:"pop_serve_"+nx.e.d+"_"+td,icon:"🎶",title:dd===0?"You’re serving today!":dd===1?"You’re serving tomorrow":"You’re serving on "+lab(nx.e.d),text:cap(nx.e.n)+" — "+nx.rs.join(", ")+(rehOf(nx.e,nx.rs)?". Rehearsal: "+rehOf(nx.e,nx.rs):"")+".",go:"home",goLabel:"See details"})}}
+ return q}
+function showPop(q){
+ if(!q.length)return;const p=q[0];document.getElementById("pop")?.remove();
+ const d=document.createElement("div");d.id="pop";d.innerHTML=`<div class="popc" role="dialog" aria-modal="true"><div class="pi">${p.icon}</div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p><div class="row" style="justify-content:center">${p.go?`<button class="pri" data-pgo="1">${esc(p.goLabel)}</button>`:""}<button data-pclose="1">${p.once?"Got it":"Remind me later"}</button></div></div>`;
+ document.body.appendChild(d);
+ const end=(go)=>{lsSet(p.k,"1");d.remove();if(go){tab=p.go;render()}showPop(q.slice(1))};
+ d.querySelector("[data-pclose]").onclick=()=>end(false);const g2=d.querySelector("[data-pgo]");if(g2)g2.onclick=()=>end(true);
+ d.addEventListener("click",e=>{if(e.target===d)end(false)})}
+function maybePop(){if(popDone)return;popDone=true;setTimeout(()=>{try{showPop(popQueue())}catch(e){console.warn(e)}},1200)}
 // ---------- submission window ----------
 function setWin(o,c){cfg.openD=o||"";cfg.closeD=c||"";cfg.openAt=o?dobj(o).getTime():0;cfg.closeAt=c?dobj(c).getTime()+MS-1:0;cfg.deadline=c?dl(c):"";saveCfg();render()}
 // ---------- member home ----------
@@ -403,6 +428,7 @@ document.addEventListener("submit",async e=>{if(e.target.id==="ef"){e.preventDef
  if(!A){failed=true;render();return}
  db=A.db;auth=A.auth;mode=A.mode;
  auth.onChange(u=>{
+  popDone=false;document.getElementById("pop")?.remove();
   stop(pubS);stop(admS);stop(mineS);stop(selfS);
   user=u?u.email:"";admin=!!(u&&u.admin);editor=false;adminEmail=user;listed=null;
   draft={};people={};blocks={};published={};pubM=[];members=[];allowedAll={};cfg=DEF();me=null;setRoster();
