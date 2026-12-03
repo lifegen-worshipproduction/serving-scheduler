@@ -329,6 +329,7 @@ async function useFirebase(conf,ADMIN){
  const B="https://www.gstatic.com/firebasejs/10.12.2/";
  const [A,F,U]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js"),import(B+"firebase-auth.js")]);
  const app=A.initializeApp(conf),fs=F.getFirestore(app),au=U.getAuth(app);
+ try{await U.setPersistence(au,U.browserLocalPersistence)}catch(e){console.warn("persist",e)}
  try{if(U.isSignInWithEmailLink(au,location.href)){let em=null;try{em=localStorage.getItem("ss_link_email")}catch(e){}em=em||prompt("Please type your email to finish signing in");await U.signInWithEmailLink(au,em,location.href);history.replaceState(null,"",location.pathname)}}catch(e){console.warn("link",e);history.replaceState(null,"",location.pathname)}
  return{mode:"firebase",
   db:{doc:p=>{const r=F.doc(fs,p);return{set:d=>F.setDoc(r,d),update:d=>F.updateDoc(r,d),delete:()=>F.deleteDoc(r),onSnapshot:(n,e)=>F.onSnapshot(r,s=>n({exists:s.exists(),data:()=>s.data()}),e)}},
