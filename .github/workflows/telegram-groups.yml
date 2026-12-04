@@ -1,0 +1,36 @@
+name: Telegram team groups
+on:
+  schedule:
+    - cron: "30 * * * *"          # every hour at :30; it only acts when a group's team has to change
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry = only report what would change"
+        default: "auto"
+        type: choice
+        options: [auto, dry]
+jobs:
+  groups:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install
+        run: npm init -y >/dev/null && npm install --no-audit --no-fund firebase-admin@12
+      - name: Update team groups
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_GROUP_SUNDAY: ${{ secrets.TELEGRAM_GROUP_SUNDAY }}
+          TELEGRAM_GROUP_PRAYER: ${{ secrets.TELEGRAM_GROUP_PRAYER }}
+          TELEGRAM_GROUP_CTM: ${{ secrets.TELEGRAM_GROUP_CTM }}
+          TELEGRAM_GROUP_BIG: ${{ secrets.TELEGRAM_GROUP_BIG }}
+          GROUPS_LIVE: ${{ vars.GROUPS_LIVE }}
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          MODE: ${{ github.event.inputs.mode || 'auto' }}
+        run: |
+          echo "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          export GCLOUD_PROJECT=serving-scheduler
+          node scripts/groups.mjs

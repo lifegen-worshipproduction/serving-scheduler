@@ -97,6 +97,7 @@ td select:hover,td select:focus{border-color:var(--ink)}
 .svg .f{display:flex;flex-direction:column;gap:4px;min-width:0}.svg .f.w2{grid-column:span 2}
 .svg .f span{font-size:12px;color:var(--mut);font-weight:600}
 .svg input{width:100%}
+.btnl{display:inline-flex;align-items:center;min-height:42px;padding:10px 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}.btnl:hover{opacity:.88}.card.tg{margin-top:22px}
 .svp{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}.svp>b{display:block;margin-bottom:10px}
 .svp .row{margin:10px 0 0;align-items:flex-end}.svp .f{display:flex;flex-direction:column;gap:4px}.svp .f span{font-size:12px;color:var(--mut);font-weight:600}
 .svp .bg{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);margin-right:auto}.svp .bg input{width:18px;height:18px;accent-color:var(--ink)}
@@ -131,7 +132,7 @@ const lab=s=>dobj(s).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",m
 const DEF=()=>({events:[],maxWeak:1,deadline:"",slots:{"Worship Leader":1,"Co-Worship Leader":1,Singer:4,"Music Director":1,"MD Trainee":1,"Electric Guitar":2,"Acoustic Guitar":1,Piano:1,Keys:1,Violin:1,Bass:1,Drums:1,"Drum Tech":1,"FOH Sound":1,"IEM Sound":1,"Broadcast Sound":1,"Lights PIC":1,"Lights Trainer":1,"Projection Service":1,"Projection Sermon":1,"Show D":1,"FOH Trainee":0,"IEM Trainee":0,"Broadcast Trainee":0,"Lights Trainee":0}});
 let db=null,auth=null,mode="",failed=false,admin=false,adminEmail="",showLogin=false,tab="home",cfg=DEF(),pubM=[],people={},members=[],blocks={},draft={},published={},roster={},me=null,wa="";
 const pubS=[],admS=[],mineS=[],selfS=[];
-let user="",listed=null,allowedAll={},editor=false;
+let user="",listed=null,allowedAll={},editor=false,TGBOT="",lk=null,lkMade="";
 const canR=()=>admin||editor;
 const NOTE0="Hi team! 👋 We’re now planning the schedule for next quarter. As usual, please do your best to keep your unavailable dates to a minimum, and submit them here before the deadline.\n\nTry to avoid dates close to big events.\n\nThank you for serving! 🙏";
 const noteTxt=()=>(cfg.note!=null&&cfg.note!==""?cfg.note:NOTE0);
@@ -393,7 +394,7 @@ function vHome(){
  const first=(p=>/^jo$/i.test(p[0])&&/^ann$/i.test(p[1]||"")&&p.length<=2?p.join(" "):p.length>=3?p.slice(-2).join(" "):p[0])(mem(me).name.trim().split(/\s+/)),all=myServices(),t0=fmt(today0()),up=all.filter(x=>x.e.d>=t0),past=all.filter(x=>x.e.d<t0);
  const pubd=Object.keys(published.assign||{}).length||canR(),sub=isSub(me);
  let h=xmasBanner()+`<p class="eyebrow">Week ${wk.w} · ${wk.txt}</p><h2 class="hello">Hello, ${esc(first)}</h2>`;
- if(!pubd)return h+`<div class="card">The roster hasn’t been published yet. You’ll see your dates here as soon as it is.</div>`+unavail(sub);
+ if(!pubd)return h+tgCard()+`<div class="card">The roster hasn’t been published yet. You’ll see your dates here as soon as it is.</div>`+unavail(sub);
  const ag=[];all.forEach(x=>{ag.push({d:x.e.d,t:cap(x.e.n)+" — "+x.rs.join(", "),b:"Serving"});const r=parseReh(x.e);if(r&&!(x.rs.some(q=>["Violin","Drums","Drum Tech"].includes(q))&&x.e.r2))ag.push({d:`${r.d.slice(0,4)}-${r.d.slice(4,6)}-${r.d.slice(6)}`,t:"Rehearsal — "+cap(x.e.n)+(x.e.rt?" · "+x.e.rt:"")+(x.e.v?" · "+x.e.v:""),b:"Rehearsal"})});
  ag.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
  const wkAg=ag.filter(a=>a.d>=wk.mo&&a.d<=wk.su&&a.d>=t0);
@@ -403,9 +404,12 @@ function vHome(){
  if(!nx)h+=`<div class="card">You’re not rostered on any upcoming service. Thank you for serving! 🙏</div>`;
  else{h+=`<div class="sec"><h3>Next service</h3><span>${lab(nx.e.d)}</span></div><div class="body"><p style="margin:0 0 6px;font-size:20px"><b>${esc(cap(nx.e.n))}</b>${nx.e.v?" · "+esc(nx.e.v):""}</p><p style="margin:0 0 6px">You’re on: <b>${nx.rs.map(esc).join(", ")}</b></p>${rehOf(nx.e,nx.rs)?`<p class="m" style="margin:0 0 10px;color:var(--mut)">Rehearsal: ${esc(rehOf(nx.e,nx.rs))}</p>`:""}${team(nx.e,me).length?`<details style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:600">Who else is serving</summary><div class="m" style="color:var(--mut);margin-top:6px;line-height:1.7">${team(nx.e,me).join("<br>")}</div></details>`:""}<button data-ics="${nx.e.d}">📅 Add to calendar</button></div>`;
   h+=`<div class="sec"><h3>Coming up</h3><span>${Math.max(up.length-1,0)}</span></div><div class="body">${up.length>1?`<p class="m" style="margin:0 0 6px;color:var(--mut)">Calendar reminders go off the day before, and 2 hours before rehearsal.</p>`+up.slice(1).map(x=>`<div class="rowi"><div class="dt">${lab(x.e.d)}<div class="m">${rel(x.e.d)}</div></div><div class="tt">${esc(cap(x.e.n))} — ${x.rs.map(esc).join(", ")}${rehOf(x.e,x.rs)?`<div class="m">Rehearsal: ${esc(rehOf(x.e,x.rs))}</div>`:""}</div></div>`).join("")+`<p><button data-ics="all" class="pri">📅 Add all to calendar</button></p>`:`<p class="sub">No more after that.</p>`}</div>`}
- h+=unavail(sub);
+ h+=tgCard()+unavail(sub);
  if(past.length)h+=`<div class="sec"><h3>Served recently</h3><span>${past.length}</span></div><div class="body">${past.slice(-3).reverse().map(x=>`<div class="rowi" style="opacity:.6"><div class="dt">${lab(x.e.d)}</div><div class="tt">${esc(cap(x.e.n))} (${x.rs.map(esc).join(", ")})</div></div>`).join("")}</div>`;
  return h}
+function tgCard(){if(!TGBOT||admin||!me||mode!=="firebase"||!lk)return "";
+ return lk.tg?`<div class="card tg"><b>✈️ Telegram connected</b><p class="m" style="margin:6px 0 0">You’ll get the link to your team chat here when you’re rostered.</p></div>`
+ :`<div class="card tg"><b>✈️ Connect Telegram</b><p class="m" style="margin:6px 0 12px">Tap once, then press <b>Start</b> in Telegram. After that you’ll get the link to your team chat whenever you’re rostered.</p><a class="btnl" href="https://t.me/${esc(TGBOT)}?start=${esc(lk.token||"")}" target="_blank" rel="noopener">Connect Telegram</a></div>`}
 function unavail(sub){return `<div class="sec"><h3>Unavailable dates</h3><span class="${sub?"ok":""}">${sub?"✓ Submitted":"Not submitted"}</span></div><div class="body"><p class="m" style="margin:0 0 10px;color:var(--mut)">${esc(winMsg())||"Tell us the services you can’t serve."}</p><button data-tab="mine" class="${sub||!canEdit()?"":"pri"}">${canEdit()?(sub?"Update my dates":"Set my unavailable dates"):"View my dates"}</button></div>`}
 
 // ---------- calendar (.ics, with reminders) ----------
@@ -492,7 +496,8 @@ function startAdm(){
  admS.push(db.collection("people").onSnapshot(s=>{people={};s.docs.forEach(d=>people[d.id]=d.data());merge();R()},bad("people")));
  admS.push(db.doc("drafts/roster").onSnapshot(s=>{draft=s.exists?(s.data().assign||{}):{};setRoster();R()},bad("drafts")));
  admS.push(db.collection("blocks").onSnapshot(s=>{blocks={};s.docs.forEach(d=>blocks[d.id]=d.data());R()},bad("blocks")))}
-function watchMine(){stop(mineS);if(canR()||!me)return;mineS.push(db.doc("blocks/"+me).onSnapshot(s=>{blocks=s.exists?{[me]:s.data()}:{};R()},bad("mine")))}
+function watchLink(){if(!TGBOT||admin||!me||mode!=="firebase")return;const id=me;lk=null;mineS.push(db.doc("links/"+id).onSnapshot(s=>{lk=s.exists?s.data():null;if(!s.exists&&lkMade!==id){lkMade=id;const a=new Uint8Array(18);crypto.getRandomValues(a);db.doc("links/"+id).set({token:[...a].map(x=>x.toString(36).padStart(2,"0")).join("").slice(0,28)}).catch(()=>{lkMade=""})}R()},()=>{}))}
+function watchMine(){stop(mineS);watchLink();if(canR()||!me)return;mineS.push(db.doc("blocks/"+me).onSnapshot(s=>{blocks=s.exists?{[me]:s.data()}:{};R()},bad("mine")))}
 
 // ---------- sign in ----------
 function renderFoot(){
@@ -508,7 +513,7 @@ document.addEventListener("submit",async e=>{if(e.target.id==="ef"){e.preventDef
 (async()=>{
  render();renderFoot();snow();
  try{if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js")}catch(e){}
- let conf=null,ADMIN="";try{const M=await import("./firebase-config.js");conf=M.firebaseConfig;ADMIN=String(M.adminEmail||"").toLowerCase()}catch(e){}
+ let conf=null,ADMIN="";try{const M=await import("./firebase-config.js");conf=M.firebaseConfig;ADMIN=String(M.adminEmail||"").toLowerCase();TGBOT=String(M.telegramBot||"").replace(/^@/,"")}catch(e){}
  const live=!!(conf&&conf.apiKey&&!/YOUR/i.test(conf.apiKey));
  let A=null;try{A=live?await useFirebase(conf,ADMIN):useLocal()}catch(e){console.error(e)}
  if(!A){failed=true;render();return}

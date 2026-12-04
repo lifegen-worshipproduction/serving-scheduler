@@ -8,3 +8,5 @@ export const firebaseConfig = {
   appId: "1:224647471443:web:57b174feaf9e5062d6c1a6"
 };
 export const adminEmail = "cksingwell007@gmail.com";
+// Your Telegram bot's username (from @BotFather), without the @. Leave empty to hide "Connect Telegram".
+export const telegramBot = "";

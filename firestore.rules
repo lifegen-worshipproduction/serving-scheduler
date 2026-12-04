@@ -30,6 +30,13 @@ service cloud.firestore {
     match /config/{id}    { allow read: if isAdmin() || listed(); allow write: if isAdmin(); }
     match /published/{id} { allow read: if isAdmin() || listed(); allow write: if isAdmin(); }
     match /people/{id}    { allow read: if staff(); allow write: if isAdmin(); }
+    match /links/{id} {
+      allow get: if staff() || (listed() && myMemberId() == id);
+      allow create: if listed() && myMemberId() == id
+        && request.resource.data.keys().hasOnly(['token'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() >= 16 && request.resource.data.token.size() <= 64;
+    }
     match /drafts/{id}    { allow read, write: if staff(); }
     match /blocks/{id} {
       allow get: if staff() || (listed() && myMemberId() == id);

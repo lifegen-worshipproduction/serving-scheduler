@@ -11,9 +11,9 @@ export const noRos = e => /CNY ONLINE/i.test(e.n || "");
 export const isSub = b => !!(b && ((b.periods || []).length || b.free));
 const rehDate = e => { const m = String(e.rdate || "").match(/^(\d+)\/(\d+)\/(\d+)$/); return m ? `20${m[3]}-${pad(m[2])}-${pad(m[1])}` : null; };
 
-const namesOf = (roster, d, r, byId) => ((roster[d] || {})[r] || []).map(id => byId[id]).filter(Boolean);
+export const namesOf = (roster, d, r, byId) => ((roster[d] || {})[r] || []).map(id => byId[id]).filter(Boolean);
 
-function teamLines(roster, d, byId) {
+export function teamLines(roster, d, byId) {
   return ROLES.map(r => { const n = namesOf(roster, d, r, byId); return n.length ? `${esc(r)}: ${n.map(esc).join(", ")}` : ""; }).filter(Boolean);
 }
 
