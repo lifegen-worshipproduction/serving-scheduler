@@ -59,6 +59,56 @@ html.xmas,html.xmas body,html.xmas main{cursor:var(--cur-def) 18 26,auto}html.xm
 #snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}#snow i{position:absolute;top:-10px;border-radius:50%;background:#9db9e6;opacity:.7;animation:fall linear infinite}@keyframes fall{to{transform:translate(30px,105vh)}}
 #foot a{color:var(--mut)}
 #foot a{color:var(--acc)}#foot{margin-top:28px}
+
+/* ---- polish ---- */
+:root{--sh:0 1px 2px rgba(0,0,0,.04),0 6px 18px -8px rgba(0,0,0,.12)}
+html[data-theme=dark]{--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px -10px rgba(0,0,0,.6)}
+body{-webkit-font-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h2{font-size:18px;font-weight:800;letter-spacing:-.01em;margin:0 0 12px}
+.card{padding:20px;box-shadow:var(--sh)}
+select,input[type=text],input[type=date],input[type=number],input[type=email],input[type=password],textarea{border-radius:10px;padding:9px 12px;min-height:42px;transition:border-color .15s,box-shadow .15s}
+select{appearance:none;-webkit-appearance:none;padding-right:32px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 11px center}
+input:hover,select:hover,textarea:hover{border-color:var(--mut)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button{min-height:42px;font-weight:600;transition:background .15s,border-color .15s,transform .05s}
+button:hover{border-color:var(--ink)}button:active{transform:translateY(1px)}
+button.pri,.hero button{background:var(--ink);color:var(--bg);border-color:var(--ink);padding:10px 20px;border-radius:999px}
+button.pri:hover{opacity:.88}
+button.del{border-color:transparent;color:var(--bad)}button.del:hover{background:rgba(201,42,42,.08);border-color:transparent}
+.ib{min-height:44px}
+.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding:2px}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:44px}
+.row{gap:10px}
+.hello{font-size:clamp(38px,7.5vw,76px);margin:6px 0 24px}
+.sec h3{font-size:20px}
+.soon,.stat{box-shadow:var(--sh)}
+.rowi{padding:14px 6px}
+/* roster grid */
+.wrap{border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);background:var(--card)}
+.card .wrap{box-shadow:none}
+td select{min-height:34px;padding:5px 24px 5px 8px;font-size:13px;border-color:transparent;background-color:rgba(255,255,255,.55);background-position:right 7px center;margin-bottom:2px}
+html[data-theme=dark] td select{background-color:rgba(0,0,0,.25)}
+td select:hover,td select:focus{border-color:var(--ink)}
+/* services editor */
+.svc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0 0;background:var(--bg)}
+.svh{display:flex;align-items:center;gap:14px;margin-bottom:10px}.svh b{flex:1;font-size:16px;font-weight:800}
+.svh .bg{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut)}.svh .bg input{width:18px;height:18px;accent-color:var(--ink)}
+.svg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px}
+.svg .f{display:flex;flex-direction:column;gap:4px;min-width:0}.svg .f.w2{grid-column:span 2}
+.svg .f span{font-size:12px;color:var(--mut);font-weight:600}
+.svg input{width:100%}
+.svp{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}.svp>b{display:block;margin-bottom:10px}
+.svp .row{margin:10px 0 0;align-items:flex-end}.svp .f{display:flex;flex-direction:column;gap:4px}.svp .f span{font-size:12px;color:var(--mut);font-weight:600}
+.svp .bg{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);margin-right:auto}.svp .bg input{width:18px;height:18px;accent-color:var(--ink)}
+@media (max-width:640px){
+ main{padding:14px 14px 32px}.lights{margin:0 -14px 14px}
+ .brand img{width:min(100%,300px)}
+ .card{padding:16px}.svc{padding:12px}
+ .svg{grid-template-columns:1fr 1fr}.svg .f.w2{grid-column:span 2}
+ .ag{gap:12px}.ag .dt{width:74px}.ag .tt{font-size:16px}
+ .rowi .dt{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
 <div id="snow"></div><header class="top"><span class="brand"><img src="logo-worship.png" alt="LifeGen" id="logo"></span><button class="ib" id="mn" title="Dark / light" aria-label="Dark or light mode">🌙</button><button class="ib av" id="av" title="Who am I?">?</button></header>
 <p class="sub" id="sub">Loading…</p>
@@ -138,6 +188,7 @@ function render(){
  const tabs=[["home","My serving"],["roster","Full roster"],["mine","Unavailable dates"]];if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
  document.getElementById("tabs").innerHTML=gate?"":tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
  chrome(gate);
+{const on=document.querySelector("#tabs .on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"})}
 if(!gate&&db&&!popDone)maybePop();
  document.getElementById("view").innerHTML=!db?(failed?`<div class="card">Could not connect to the database. Check firebase-config.js.</div>`:`<p class="sub">Loading…</p>`):gate==="login"?vLogin():gate==="nolist"?vNoList():gate==="wait"?`<p class="sub">Loading…</p>`:tab==="home"?vHome():tab==="roster"?vRoster():tab==="mine"?vMine():vSetup()}
 function vLogin(){return `<p class="eyebrow">Welcome</p><h2 class="hello">Sign in</h2><p class="sub">Use the email address you gave Cynthia. Only people on her list can get in.</p><div class="card">${mode==="firebase"?`<p><button class="pri" data-google="1">Continue with Google</button></p><p class="sub" style="margin:0 0 8px">No Google account? We’ll email you a one-tap sign-in link:</p>`:""}<form id="ef" class="row"><input type="email" id="ee" placeholder="you@email.com" autocomplete="email" style="min-width:230px"><button type="submit" class="pri">${mode==="firebase"?"Email me a link":"Sign in (preview)"}</button></form><p id="em2" class="sub"></p></div>`}
@@ -195,9 +246,24 @@ function vMine(){const E=evs();
  return h+`<div class="card"><b>My serving dates</b>${mine.length?mine.map(e=>`<div>${lab(e.d)} (${esc(e.n)}) — ${ROLES.find(r=>slotsOf(e.d,r).includes(me))}${(["Violin","Drums","Drum Tech"].includes(ROLES.find(r=>slotsOf(e.d,r).includes(me)))&&e.r2)?" · Rehearsal: "+esc(e.r2):(e.r?" · Rehearsal: "+esc(e.r+(e.rt?" "+e.rt:"")):"")}</div>`).join(""):`<p class="sub">Nothing assigned yet.</p>`}</div>`}
 function vSetup(){const E=evs();
  let h=`<div class="card"><h2>Services this quarter (${E.length})</h2>
- <div class="row">Add Sundays from <input type="date" id="rf"> to <input type="date" id="rt"> <button data-sun="1">Add all Sundays as LGS</button></div>
- <div class="row">Other event: <input type="date" id="ed"> <input type="text" id="en" placeholder="e.g. Good Friday"> <input type="text" id="er" placeholder="Rehearsal day e.g. THURS" style="width:150px"> <input type="text" id="edt" placeholder="Rehearsal date e.g. 5/11/26" style="width:160px"> <input type="text" id="et" placeholder="Time e.g. 7PM" style="width:110px"> <input type="text" id="ev" placeholder="Venue e.g. SMCC" style="width:130px"> <label><input type="checkbox" id="eb"> Big event</label> <button data-addev="1">Add</button></div>
- ${E.map(e=>`<div class="row"><b>${lab(e.d)}</b> <input type="date" data-evmv="${e.d}" value="${e.d}" title="Change this service’s date" style="width:140px"> <input type="text" data-evn="${e.d}" value="${esc(e.n)}"> <label><input type="checkbox" data-evb="${e.d}" ${e.big?"checked":""}> Big</label> <input type="text" data-evr="${e.d}" value="${esc(e.r)}" placeholder="Rehearsal day" style="width:130px"> <input type="text" data-evd="${e.d}" value="${esc(e.rdate)}" placeholder="Rehearsal date" style="width:120px"> <input type="text" data-evt="${e.d}" value="${esc(e.rt)}" placeholder="Time" style="width:90px"> <input type="text" data-evv="${e.d}" value="${esc(e.v)}" placeholder="Venue" style="width:110px"> <input type="text" data-evq="${e.d}" value="${esc(e.r2)}" placeholder="Violin/Drums rehearsal"> <button class="del" data-evdel="${e.d}">Remove</button></div>`).join("")}</div>
+ <div class="svp"><b>Add every Sunday in a range</b><div class="row"><label class="f"><span>From</span><input type="date" id="rf"></label><label class="f"><span>To</span><input type="date" id="rt"></label><button data-sun="1">Add all Sundays as LGS</button></div></div>
+ <div class="svp"><b>Add another service</b><div class="svg">
+ <label class="f"><span>Date</span><input type="date" id="ed"></label>
+ <label class="f w2"><span>Service</span><input type="text" id="en" placeholder="e.g. Good Friday"></label>
+ <label class="f"><span>Rehearsal day</span><input type="text" id="er" placeholder="e.g. THURS"></label>
+ <label class="f"><span>Rehearsal date</span><input type="text" id="edt" placeholder="e.g. 5/11/26"></label>
+ <label class="f"><span>Time</span><input type="text" id="et" placeholder="e.g. 7PM"></label>
+ <label class="f"><span>Venue</span><input type="text" id="ev" placeholder="e.g. SMCC"></label>
+ </div><div class="row"><label class="bg"><input type="checkbox" id="eb"> Big event</label><button class="pri" data-addev="1">Add service</button></div></div>
+ ${E.map(e=>`<div class="svc"><div class="svh"><b>${lab(e.d)}</b><label class="bg"><input type="checkbox" data-evb="${e.d}" ${e.big?"checked":""}> Big event</label><button class="del" data-evdel="${e.d}">Remove</button></div><div class="svg">
+ <label class="f"><span>Date</span><input type="date" data-evmv="${e.d}" value="${e.d}" title="Change this service’s date"></label>
+ <label class="f w2"><span>Service</span><input type="text" data-evn="${e.d}" value="${esc(e.n)}"></label>
+ <label class="f"><span>Rehearsal day</span><input type="text" data-evr="${e.d}" value="${esc(e.r)}" placeholder="e.g. THURS"></label>
+ <label class="f"><span>Rehearsal date</span><input type="text" data-evd="${e.d}" value="${esc(e.rdate)}"></label>
+ <label class="f"><span>Time</span><input type="text" data-evt="${e.d}" value="${esc(e.rt)}" placeholder="7PM"></label>
+ <label class="f"><span>Venue</span><input type="text" data-evv="${e.d}" value="${esc(e.v)}" placeholder="SMCC"></label>
+ <label class="f w2"><span>Violin / drums rehearsal</span><input type="text" data-evq="${e.d}" value="${esc(e.r2)}"></label>
+ </div></div>`).join("")}</div>
  <div class="card"><h2>Rules</h2><div class="row"><b>Message on the Unavailable dates page</b></div><div class="row"><textarea id="note" maxlength="600" style="flex:1;min-width:240px;min-height:130px">${esc(noteTxt())}</textarea></div><div class="row"><button data-notesave="1">Save message</button><button data-notereset="1">Reset to default</button></div>
  <div class="row"><b>Pop-up message to everyone</b></div><div class="row"><textarea id="ann" maxlength="300" placeholder="e.g. Please submit your dates by Sunday! (leave empty for none)" style="flex:1;min-width:240px">${esc(cfg.ann||"")}</textarea><button data-annsave="1">Show to everyone</button></div><p class="sub">Each person sees it once, the next time they open the app.</p>
  <div class="row"><b>Unavailable-dates window</b></div><div class="row">Opens <input type="date" id="wo" value="${cfg.openD||""}"> Closes (end of day) <input type="date" id="wc" value="${cfg.closeD||""}"> <button data-wclear="1">No limit</button></div><p class="sub">Outside this window the team can see their dates but not change them. You can always edit as admin. Now: <b>${winState()==="open"?"OPEN":winState()==="closed"?"CLOSED":"NOT OPEN YET"}</b></p>
