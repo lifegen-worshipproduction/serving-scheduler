@@ -93,7 +93,7 @@ const noRos=e=>/CNY ONLINE/i.test(e.n||"");
 const evc=e=>{const n=(e.n||"").toUpperCase();if(noRos(e))return"c-black";return /CTM/.test(n)?"c-ctm":/PRAYER/.test(n)?"c-pr":n==="LGS"?"c-lgs":"c-sp"};
 const evs=()=>(cfg.events||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
 const mem=id=>members.find(m=>m.id===id);
-const isBlk=(id,d)=>!!(blocks[id]&&(blocks[id].dates||[]).includes(d));
+const isBlk=(id,d)=>{const b=blocks[id];if(!b)return false;return (b.periods||[]).some(p=>p.f<=d&&d<=p.t)||(b.dates||[]).includes(d)};
 const FAM={"Drums":"Drums","Drum Tech":"Drums","MD Trainee":"Music Director"};
 const famOf=r=>FAM[r]||r;
 const SOUND=["FOH Sound","IEM Sound","Broadcast Sound","FOH Trainee","IEM Trainee","Broadcast Trainee"];
