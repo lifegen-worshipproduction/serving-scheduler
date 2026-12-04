@@ -101,6 +101,10 @@ td select:hover,td select:focus{border-color:var(--ink)}
 .svp{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}.svp>b{display:block;margin-bottom:10px}
 .svp .row{margin:10px 0 0;align-items:flex-end}.svp .f{display:flex;flex-direction:column;gap:4px}.svp .f span{font-size:12px;color:var(--mut);font-weight:600}
 .svp .bg{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);margin-right:auto}.svp .bg input{width:18px;height:18px;accent-color:var(--ink)}
+.bd{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin:6px 6px 0 0}.bd.fav{background:var(--pink);color:var(--pinkt);border-color:var(--pinkl)}
+.sgrow{align-items:center}.sga{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.btnl.sm{padding:8px 16px;min-height:38px}
+.btno{display:inline-flex;align-items:center;min-height:38px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;background:var(--card)}.btno:hover{border-color:var(--ink)}
+.sgf button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.sgf .row{margin:8px 0}
 @media (max-width:640px){
  main{padding:14px 14px 32px}.lights{margin:0 -14px 14px}
  .brand img{width:min(100%,300px)}
@@ -132,7 +136,7 @@ const lab=s=>dobj(s).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",m
 const DEF=()=>({events:[],maxWeak:1,deadline:"",slots:{"Worship Leader":1,"Co-Worship Leader":1,Singer:4,"Music Director":1,"MD Trainee":1,"Electric Guitar":2,"Acoustic Guitar":1,Piano:1,Keys:1,Violin:1,Bass:1,Drums:1,"Drum Tech":1,"FOH Sound":1,"IEM Sound":1,"Broadcast Sound":1,"Lights PIC":1,"Lights Trainer":1,"Projection Service":1,"Projection Sermon":1,"Show D":1,"FOH Trainee":0,"IEM Trainee":0,"Broadcast Trainee":0,"Lights Trainee":0}});
 let db=null,auth=null,mode="",failed=false,admin=false,adminEmail="",showLogin=false,tab="home",cfg=DEF(),pubM=[],people={},members=[],blocks={},draft={},published={},roster={},me=null,wa="";
 const pubS=[],admS=[],mineS=[],selfS=[];
-let user="",listed=null,allowedAll={},editor=false,TGBOT="",lk=null,lkMade="";
+let user="",listed=null,allowedAll={},editor=false,TGBOT="",lk=null,lkMade="",songs=[],SQ="",SSP="",SCAT="",SFAV=false,SCS=false,SED="",SADD=false,SMSG="";
 const canR=()=>admin||editor;
 const NOTE0="Hi team! 👋 We’re now planning the schedule for next quarter. As usual, please do your best to keep your unavailable dates to a minimum, and submit them here before the deadline.\n\nTry to avoid dates close to big events.\n\nThank you for serving! 🙏";
 const noteTxt=()=>(cfg.note!=null&&cfg.note!==""?cfg.note:NOTE0);
@@ -186,12 +190,12 @@ function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function render(){
  const E=evs(),gate=!user?"login":(!admin&&listed===false)?"nolist":(!admin&&listed===null)?"wait":"";
- const tabs=[["home","My serving"],["roster","Full roster"],["mine","Unavailable dates"]];if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
+ const tabs=[["home","My serving"],["roster","Full roster"],["songs","Songs"],["mine","Unavailable dates"]];if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
  document.getElementById("tabs").innerHTML=gate?"":tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
  chrome(gate);
 {const on=document.querySelector("#tabs .on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"})}
 if(!gate&&db&&!popDone)maybePop();
- document.getElementById("view").innerHTML=!db?(failed?`<div class="card">Could not connect to the database. Check firebase-config.js.</div>`:`<p class="sub">Loading…</p>`):gate==="login"?vLogin():gate==="nolist"?vNoList():gate==="wait"?`<p class="sub">Loading…</p>`:tab==="home"?vHome():tab==="roster"?vRoster():tab==="mine"?vMine():vSetup()}
+ document.getElementById("view").innerHTML=!db?(failed?`<div class="card">Could not connect to the database. Check firebase-config.js.</div>`:`<p class="sub">Loading…</p>`):gate==="login"?vLogin():gate==="nolist"?vNoList():gate==="wait"?`<p class="sub">Loading…</p>`:tab==="home"?vHome():tab==="roster"?vRoster():tab==="mine"?vMine():tab==="songs"?vSongs():vSetup();if(tab==="songs"&&!gate)drawSongs()}
 function vLogin(){return `<p class="eyebrow">Welcome</p><h2 class="hello">Sign in</h2><p class="sub">Use the email address you gave Cynthia. Only people on her list can get in.</p><div class="card">${mode==="firebase"?`<p><button class="pri" data-google="1">Continue with Google</button></p><p class="sub" style="margin:0 0 8px">No Google account? We’ll email you a one-tap sign-in link:</p>`:""}<form id="ef" class="row"><input type="email" id="ee" placeholder="you@email.com" autocomplete="email" style="min-width:230px"><button type="submit" class="pri">${mode==="firebase"?"Email me a link":"Sign in (preview)"}</button></form><p id="em2" class="sub"></p></div>`}
 function vNoList(){return `<p class="eyebrow">Almost there</p><h2 class="hello">You’re not on the list</h2><p class="sub">${esc(user)} isn’t on the team list yet. Ask Cynthia to add this email, then refresh.</p><p><button data-so2="1">Sign out</button></p>`}
 // ---------- look & feel ----------
@@ -345,6 +349,94 @@ async function moveEvent(old,nw){
  if(mvD){roster=nd;await wr("drafts/roster",{assign:nd})}
  if(mvP)await wr("published/roster",{assign:na,at:published.at||Date.now()});
  render()}
+// ---------- song library ----------
+const sKey=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const sKey2=t=>sKey(String(t||"").replace(/\(.*?\)/g,""));
+const sId=t=>sKey(t).replace(/ /g,"-")||"song";
+const safeUrl=u=>{u=String(u||"").trim();return !u?"":/^https?:\/\//i.test(u)?u:"https://"+u};
+function parseCsv(txt){const rows=[];let r=[],f="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];
+ if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c==='"')q=true;else if(c===","){r.push(f);f=""}
+ else if(c==="\n"||c==="\r"){if(c==="\r"&&txt[i+1]==="\n")i++;r.push(f);rows.push(r);r=[];f=""}else f+=c}
+ if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
+function parseLibrary(rows){
+ const h=rows.findIndex(r=>r.some(c=>/^song title:?$/i.test((c||"").trim())));if(h<0)return null;const out=[];
+ rows[h].forEach((c,x)=>{if(!/^song title:?$/i.test((c||"").trim()))return;
+  const near=k=>{const r=rows[k]||[];for(let j=x;j>=0;j--)if((r[j]||"").trim())return r[j].trim();return ""};
+  const top=near(0),spd=h>0?near(h-1):"",hd=j=>((rows[h][j]||"").trim()),ai=/band|artist/i.test(hd(x+1))?x+1:-1,ri=/rmk|remark/i.test(hd(x+2))?x+2:-1,ci=[x+2,x+3].find(j=>/chord/i.test(hd(j)));
+  for(let k=h+1;k<rows.length;k++){const r=rows[k],t=(r[x]||"").trim();if(!t)continue;
+   out.push({t,a:ai>=0?(r[ai]||"").trim():"",sp:/slow/i.test(spd)?"slow":"fast",fav:/crowd/i.test(top),rm:ri>=0?(r[ri]||"").trim():"",cs:ci!==undefined&&/^true$/i.test((r[ci]||"").trim())})}});
+ return out}
+function parseCats(rows){if(!rows[0]||!/song categories/i.test(rows[0][0]||""))return null;const out=[];
+ (rows[1]||[]).forEach((c,x)=>{const cat=(c||"").trim();if(!cat)return;for(let k=2;k<rows.length;k++){const t=((rows[k]||[])[x]||"").trim();if(t)out.push({t,cat:cat.replace(/\s*\/\s*/g," / ")})}});return out}
+function parseSongLib(rows){const h=rows.findIndex(r=>/^song title$/i.test((r[0]||"").trim()));if(h<0)return null;const out=[];
+ for(let k=h+1;k<rows.length;k++){const r=rows[k],t=(r[0]||"").trim();if(t)out.push({t,yt:safeUrl(r[2]),cs:/^true$/i.test((r[1]||"").trim())})}return out}
+async function putSongs(list){let i=0;while(i<list.length){await Promise.all(list.slice(i,i+20).map(([id,d])=>db.doc("songs/"+id).set(d)));i+=20}}
+async function importSongs(file){
+ if(!file)return;const rows=parseCsv(await file.text());let msg="";
+ const lib=parseLibrary(rows),cats=lib?null:parseCats(rows),sl=lib||cats?null:parseSongLib(rows);
+ const by=new Map(songs.map(x=>[x.id,x])),batch=new Map();
+ const get=id=>batch.get(id)||Object.assign({},by.get(id)||{});
+ if(lib){let nw=0,up=0;for(const x of lib){const id=sId(x.t),ex=by.get(id),d=get(id);delete d.id;
+   Object.assign(d,{t:ex?ex.t:x.t,a:x.a||d.a||"",sp:ex&&ex.sp&&batch.has(id)?(x.sp==="slow"?"slow":d.sp):x.sp,rm:x.rm||d.rm||"",fav:!!(d.fav||x.fav),cs:!!(d.cs||x.cs)});
+   if(!ex&&!batch.has(id))nw++;else if(!batch.has(id))up++;batch.set(id,d)}
+  msg=`Imported ${batch.size} songs (${nw} new, ${up} updated). Links you added by hand were kept.`}
+ else if(cats){let hit=0,miss=[];const byK=new Map(),byK2=new Map();songs.forEach(x=>{byK.set(sKey(x.t),x.id);if(!byK2.has(sKey2(x.t)))byK2.set(sKey2(x.t),x.id)});
+  for(const x of cats){const id=byK.get(sKey(x.t))||byK2.get(sKey2(x.t));if(!id){miss.push(x.t);continue}
+   const d=get(id);delete d.id;d.cat=[...new Set([...(d.cat||[]),x.cat])];batch.set(id,d);hit++}
+  msg=`Added categories to ${batch.size} songs.`+(miss.length?` ${miss.length} listed songs aren’t in the library yet (import the Song Library tab first): ${miss.slice(0,6).join(", ")}${miss.length>6?"…":""}`:"")}
+ else if(sl){let hit=0;const byK=new Map(songs.map(x=>[sKey2(x.t),x.id]));
+  for(const x of sl){const id=byK.get(sKey2(x.t));if(!id)continue;const d=get(id);delete d.id;if(x.yt)d.yt=x.yt;if(x.cs)d.cs=true;batch.set(id,d);hit++}
+  msg=`Updated ${hit} songs (YouTube links and chord-sheet flags).`}
+ else{alert("I couldn’t recognise that file. Download a tab of your song sheet as CSV (File → Download → Comma-separated values) and try again.");return}
+ await putSongs([...batch]);SMSG=msg;render()}
+function songRow(x){
+ const q=x.link?`<a class="btnl sm" href="${esc(x.link)}" target="_blank" rel="noopener">Chords &amp; lyrics</a>`:(x.cs?`<a class="btno" href="https://drive.google.com/drive/search?q=${encodeURIComponent(x.t)}" target="_blank" rel="noopener">Find sheet</a>`:"");
+ const yt=x.yt?`<a class="btno" href="${esc(x.yt)}" target="_blank" rel="noopener">YouTube</a>`:"";
+ const ed=canR()?`<button data-sg="edit" data-id="${esc(x.id)}">Edit</button>`:"";
+ const bd=[`<span class="bd">${x.sp==="slow"?"Mid / slow":"Fast / mid-fast"}</span>`,x.fav?`<span class="bd fav">Crowd favourite</span>`:"",...(x.cat||[]).map(c=>`<span class="bd">${esc(c)}</span>`),(x.cs||x.link)?"":`<span class="bd">No chord sheet yet</span>`].join("");
+ if(SED===x.id)return `<div class="rowi">${songForm(x)}</div>`;
+ return `<div class="rowi sgrow"><div class="tt"><b>${esc(x.t)}</b><div class="m">${esc(x.a||"")}${x.key?(x.a?" · ":"")+"Key "+esc(x.key):""}${x.rm?" · "+esc(x.rm):""}</div><div>${bd}</div></div><div class="sga">${q}${yt}${ed}</div></div>`}
+function songForm(x){x=x||{};const o=(v,t)=>`<option value="${v}" ${(x.sp||"fast")===v?"selected":""}>${t}</option>`;
+ return `<form id="sgform" data-id="${esc(x.id||"")}" class="svg" style="width:100%">
+ <label class="f w2"><span>Song title</span><input type="text" name="t" value="${esc(x.t||"")}" ${x.id?"readonly":""} required></label>
+ <label class="f w2"><span>Artist / band</span><input type="text" name="a" value="${esc(x.a||"")}"></label>
+ <label class="f"><span>Speed</span><select name="sp">${o("fast","Fast / mid-fast")}${o("slow","Mid / slow")}</select></label>
+ <label class="f"><span>Key</span><input type="text" name="key" value="${esc(x.key||"")}" placeholder="e.g. G"></label>
+ <label class="f w2"><span>Chord / lyric sheet link</span><input type="text" name="link" value="${esc(x.link||"")}" placeholder="Paste the Google Drive link"></label>
+ <label class="f w2"><span>YouTube link</span><input type="text" name="yt" value="${esc(x.yt||"")}"></label>
+ <label class="f w2"><span>Categories (separate with commas)</span><input type="text" name="cat" value="${esc((x.cat||[]).join(", "))}" placeholder="Praise / Enthroning, Holy Spirit"></label>
+ <label class="f w2"><span>Remarks</span><input type="text" name="rm" value="${esc(x.rm||"")}"></label>
+ <div class="row w2" style="grid-column:1/-1"><label class="bg"><input type="checkbox" name="fav" ${x.fav?"checked":""}> Crowd favourite</label><button class="pri" type="submit">Save song</button><button type="button" data-sg="cancel">Cancel</button>${x.id?`<button type="button" class="del" data-sg="del" data-id="${esc(x.id)}">Delete</button>`:""}</div></form>`}
+function songFilter(){const q=SQ.trim().toLowerCase();return songs.filter(x=>(!SSP||x.sp===SSP)&&(!SCAT||(x.cat||[]).includes(SCAT))&&(!SFAV||x.fav)&&(!SCS||x.link||x.cs)&&(!q||(x.t+" "+(x.a||"")+" "+(x.cat||[]).join(" ")+" "+(x.key||"")).toLowerCase().includes(q)))}
+function drawSongs(){const L=songFilter(),el=g("sglist");if(!el)return;g("sgcount").textContent=L.length+" of "+songs.length+" songs";el.innerHTML=L.length?L.map(songRow).join(""):`<p class="sub">${songs.length?"No songs match. Try clearing a filter.":(canR()?"No songs yet. Import your song sheet above, or add one.":"No songs have been added yet.")}</p>`}
+function vSongs(){
+ const cats=[...new Set(songs.flatMap(x=>x.cat||[]))].sort(),chip=(k,v,t)=>`<button data-sgf="${k}" data-v="${v}" class="${(k==="sp"?SSP:SCAT)===v?"on":""}">${t}</button>`;
+ const fold=safeUrl(cfg.songFolder);
+ return `<p class="eyebrow">Library</p><h2 class="hello" style="font-size:clamp(34px,6vw,64px)">Songs</h2>
+ ${SMSG?`<div class="card"><b>✓</b> ${esc(SMSG)}</div>`:""}
+ ${canR()?`<div class="card"><h2>Manage songs</h2><p class="m" style="margin:0 0 12px;color:var(--mut)">In Google Sheets, open a tab (Song Library, Song Categories or Song Lib), choose <b>File → Download → Comma-separated values</b>, then upload it here. Importing again later only adds or updates songs; links you typed in are kept.</p>
+  <div class="row"><label class="btno" style="cursor:pointer">Import a song sheet (CSV)<input type="file" id="sgimp" accept=".csv,text/csv" hidden></label><button data-sg="add">Add a song</button></div>
+  ${admin?`<label class="f" style="margin-top:10px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:var(--mut);font-weight:600">Folder with all chord sheets (shown to the team as one button)</span><input type="text" id="sgfold" value="${esc(cfg.songFolder||"")}" placeholder="Paste the Google Drive folder link"></label>`:""}
+  ${SADD?`<div style="margin-top:14px">${songForm()}</div>`:""}</div>`:""}
+ <div class="card sgf"><div class="row"><input type="text" id="sgq" placeholder="Search by title, artist, key or theme" value="${esc(SQ)}" style="flex:1;min-width:200px"><span class="m" id="sgcount" style="color:var(--mut)"></span></div>
+  <div class="row">${chip("sp","","All speeds")}${chip("sp","fast","Fast / mid-fast")}${chip("sp","slow","Mid / slow")}
+  <button data-sgt="fav" class="${SFAV?"on":""}">Crowd favourites</button><button data-sgt="cs" class="${SCS?"on":""}">Has chord sheet</button>${fold?`<a class="btno" href="${esc(fold)}" target="_blank" rel="noopener">Open chord sheet folder</a>`:""}</div>
+  ${cats.length?`<div class="row">${chip("cat","","All themes")}${cats.map(c=>chip("cat",esc(c),esc(c))).join("")}</div>`:""}</div>
+ <div class="card" id="sglist"></div>`}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const D=t.dataset;
+ if(D.sg==="add"){SADD=!SADD;SED="";render()}
+ else if(D.sg==="edit"){SED=D.id;SADD=false;render()}
+ else if(D.sg==="cancel"){SED="";SADD=false;render()}
+ else if(D.sg==="del"){if(confirm("Delete this song from the library?"))db.doc("songs/"+D.id).delete().then(()=>{SED="";render()})}
+ else if(D.sgf){if(D.sgf==="sp")SSP=D.v;else SCAT=D.v;render()}
+ else if(D.sgt){if(D.sgt==="fav")SFAV=!SFAV;else SCS=!SCS;render()}});
+document.addEventListener("input",e=>{if(e.target.id==="sgq"){SQ=e.target.value;drawSongs()}});
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="sgimp")importSongs(t.files[0]).then(()=>{t.value=""});else if(t.id==="sgfold"){cfg.songFolder=t.value.trim();saveCfg().then(render)}});
+document.addEventListener("submit",async e=>{if(e.target.id!=="sgform")return;e.preventDefault();const f=e.target,old=f.dataset.id,v=n=>(f.elements[n].value||"").trim(),t=v("t");
+ if(!t)return;const id=old||sId(t);if(!old&&songs.some(x=>x.id===id)){alert("That song is already in the library.");return}
+ const ex=songs.find(x=>x.id===id)||{},d=Object.assign({},ex,{t,a:v("a"),sp:v("sp")||"fast",key:v("key"),link:safeUrl(v("link")),yt:safeUrl(v("yt")),rm:v("rm"),cat:v("cat").split(",").map(x=>x.trim()).filter(Boolean),fav:f.elements.fav.checked});delete d.id;
+ await db.doc("songs/"+id).set(d);SED="";SADD=false;render()});
 // ---------- who can sign in ----------
 const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 async function setEmail(id,val){const v=val.trim().toLowerCase(),old=emailOf()[id];if(v&&!okEmail(v)){alert("That doesn’t look like an email.");return}
@@ -490,7 +582,8 @@ const setRoster=()=>{roster=canR()?draft:(published.assign||{})};
 function startPub(){
  pubS.push(db.doc("config/main").onSnapshot(s=>{const o=s.exists?s.data():{};cfg=Object.assign(DEF(),o);cfg.slots=Object.assign(DEF().slots,o.slots||{});cfg.events=o.events||[];R()},bad("config")));
  pubS.push(db.collection("members").onSnapshot(s=>{pubM=s.docs.map(d=>Object.assign({id:d.id},d.data()));merge();R()},bad("members")));
- pubS.push(db.doc("published/roster").onSnapshot(s=>{published=s.exists?s.data():{};setRoster();R()},bad("published")))}
+ pubS.push(db.collection("songs").onSnapshot(q=>{songs=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((x,y)=>String(x.t).localeCompare(String(y.t)));if(tab==="songs")R()},bad("songs")));
+pubS.push(db.doc("published/roster").onSnapshot(s=>{published=s.exists?s.data():{};setRoster();R()},bad("published")))}
 function startAdm(){
  if(admin)admS.push(db.collection("allowed").onSnapshot(s=>{allowedAll={};s.docs.forEach(d=>allowedAll[d.id]=d.data());R()},bad("allowed")));
  admS.push(db.collection("people").onSnapshot(s=>{people={};s.docs.forEach(d=>people[d.id]=d.data());merge();R()},bad("people")));
