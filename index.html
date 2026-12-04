@@ -310,7 +310,7 @@ function vHome(){
  const wk=(()=>{const t=today0(),d=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())),dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);const y0=new Date(Date.UTC(d.getUTCFullYear(),0,1)),w=Math.ceil(((d-y0)/MS+1)/7),mo=new Date(t);mo.setDate(t.getDate()-((t.getDay()+6)%7));const su=new Date(mo);su.setDate(mo.getDate()+6);const f=x=>x.toLocaleDateString("en-GB",{day:"numeric",month:"short"}).toUpperCase();return{w,txt:f(mo)+" – "+f(su),mo:fmt(mo),su:fmt(su)}})();
  if(!members.length)return `<div class="card">${admin?"Add your team and services in Setup & generate.":"Nothing here yet. Check back soon."}</div>`;
  if(!me||!mem(me))return `<p class="eyebrow">Welcome</p><h2 class="hello">${admin?"Which name?":"Not linked yet"}</h2><p class="sub">${admin?"Pick a name to preview their view.":"Your email isn’t linked to a name yet. Ask Cynthia."}</p>${admin?nameBox():""}`;
- const first=mem(me).name.split(" ")[0],all=myServices(),t0=fmt(today0()),up=all.filter(x=>x.e.d>=t0),past=all.filter(x=>x.e.d<t0);
+ const first=(p=>p.length>=3?p.slice(-2).join(" "):p[0])(mem(me).name.trim().split(/\s+/)),all=myServices(),t0=fmt(today0()),up=all.filter(x=>x.e.d>=t0),past=all.filter(x=>x.e.d<t0);
  const pubd=Object.keys(published.assign||{}).length||canR(),sub=isSub(me);
  let h=xmasBanner()+`<p class="eyebrow">Week ${wk.w} · ${wk.txt}</p><h2 class="hello">Hello, ${esc(first)}</h2>`;
  if(!pubd)return h+`<div class="card">The roster hasn’t been published yet. You’ll see your dates here as soon as it is.</div>`+unavail(sub);
