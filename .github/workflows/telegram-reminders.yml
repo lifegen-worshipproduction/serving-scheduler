@@ -1,0 +1,32 @@
+name: Telegram reminders
+on:
+  schedule:
+    - cron: "0 * * * *"          # every hour; messages are only sent when something is due
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = send a hello message only"
+        default: "auto"
+        type: choice
+        options: [auto, test]
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install
+        run: npm init -y >/dev/null && npm install --no-audit --no-fund firebase-admin@12
+      - name: Send reminders
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          MODE: ${{ github.event.inputs.mode || 'auto' }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          echo "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          export GCLOUD_PROJECT=serving-scheduler
+          node scripts/remind.mjs
