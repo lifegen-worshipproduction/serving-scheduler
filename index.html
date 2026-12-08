@@ -370,7 +370,7 @@ function watchBread(){const want=!!(db&&user&&canB());
  else if(!want&&breadS.length){stop(breadS);bread=[]}}
 const saveBread=r=>{bread=r.slice().sort((a,b)=>String(a.d||"9").localeCompare(String(b.d||"9")));return wr("bread/main",{rows:bread}).then(()=>render())};
 function vBread(){
- const ppl=members.map(m=>m.name).sort((a,b)=>a.localeCompare(b)),td=fmt(today0());
+ const bm=members.filter(m=>(allowedAll[emailOf()[m.id]]||{}).bread),ppl=(bm.length?bm:members).map(m=>m.name).sort((a,b)=>a.localeCompare(b)),td=fmt(today0());
  const rows=bread.map((r,i)=>`<tr class="${r.d&&r.d<td?"past":""}"><td><input type="date" data-bd="${i}|d" value="${esc(r.d||"")}"></td><td><input data-bd="${i}|who" list="bpl" value="${esc(r.who||"")}" placeholder="Who brings the bread"></td><td><input data-bd="${i}|n" value="${esc(r.n||"")}" placeholder="Note (e.g. 30 pcs)" style="width:100%"></td><td><button class="del" data-bdel="${i}">Remove</button></td></tr>`).join("");
  return `<p class="eyebrow">Team</p><h2 class="hello" style="font-size:clamp(30px,6vw,56px)">Team Bread Schedule</h2>
  <p class="sub">Bread is for the Sunday service rehearsal only. Only you and the people ticked “Bread” in Setup can see this tab.</p>
