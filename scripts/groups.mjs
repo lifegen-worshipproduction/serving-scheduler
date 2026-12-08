@@ -2,7 +2,7 @@
 import admin from "firebase-admin";
 import { runGroups } from "./groups-core.mjs";
 const E = process.env;
-if (!E.TELEGRAM_BOT_TOKEN) { console.error("Missing TELEGRAM_BOT_TOKEN"); process.exit(1); }
+if (!E.TELEGRAM_BOT_TOKEN) { console.log("Telegram groups are not set up yet (no TELEGRAM_BOT_TOKEN). Nothing to do."); process.exit(0); }
 const api = async (method, body) => { const r = await fetch(`https://api.telegram.org/bot${E.TELEGRAM_BOT_TOKEN}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); const j = await r.json(); if (!j.ok) console.warn(method, j.description); return j; };
 admin.initializeApp(); const db = admin.firestore();
 const store = {

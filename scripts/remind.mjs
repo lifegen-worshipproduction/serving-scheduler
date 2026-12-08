@@ -3,7 +3,7 @@ import admin from "firebase-admin";
 import { datesReminder, rosterPublished, weekly, rehearsalTomorrow, iso } from "./compose.mjs";
 
 const { TELEGRAM_BOT_TOKEN: TOKEN, TELEGRAM_CHAT_ID: CHAT, SITE_URL, MODE = "auto" } = process.env;
-if (!TOKEN || !CHAT) { console.error("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID"); process.exit(1); }
+if (!TOKEN || !CHAT) { console.log("Telegram reminders are not set up yet (missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID). Nothing to do."); process.exit(0); }
 const siteUrl = SITE_URL || `https://${(process.env.GITHUB_REPOSITORY || "/").split("/")[0].toLowerCase()}.github.io/${(process.env.GITHUB_REPOSITORY || "/").split("/")[1]}/`;
 
 async function send(text) {
