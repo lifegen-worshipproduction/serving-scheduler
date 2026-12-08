@@ -1,0 +1,45 @@
+// Adds new chord sheets from the Google Drive song folder to the Songs tab. Runs on GitHub Actions.
+// Needs DRIVE_API_KEY (Google Cloud API key with the Drive API on) and Firebase credentials.
+// The folder must be shared as "Anyone with the link can view". Existing songs only get a link if they have none.
+import admin from "firebase-admin";
+
+const KEY = process.env.DRIVE_API_KEY, FOLDER = process.env.DRIVE_FOLDER_ID || "1X0A5C5L_xbIPYsbNwRK3GGl_O3uezhTM";
+if (!KEY) { console.log("Drive song sync is not set up yet (missing DRIVE_API_KEY). Nothing to do."); process.exit(0); }
+
+const sKey = t => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const sKey2 = t => sKey(String(t || "").replace(/\(.*?\)/g, ""));
+const sId = t => sKey(t).replace(/ /g, "-") || "song";
+const SKIP = /NIGHT 1|SIBKL 30th|Extra Songs|WorshipSheet|Feliz Navidad|Hark the Herald|O Holy Night|Joy To The World/i;
+
+const files = []; let tok = "";
+do {
+  const u = new URL("https://www.googleapis.com/drive/v3/files");
+  u.search = new URLSearchParams({ q: `'${FOLDER}' in parents and trashed=false and mimeType!='application/vnd.google-apps.folder'`, fields: "nextPageToken,files(id,name,mimeType,webViewLink,modifiedTime)", pageSize: "1000", key: KEY, ...(tok ? { pageToken: tok } : {}) });
+  const r = await fetch(u), j = await r.json();
+  if (!r.ok) { console.log("Couldn't read the Drive folder: " + (j.error?.message || r.status) + ". Check the API key and that the folder is shared as 'Anyone with the link'."); process.exit(0); }
+  files.push(...(j.files || [])); tok = j.nextPageToken || "";
+} while (tok);
+
+const best = new Map();
+for (const f of files) {
+  const t = f.name.replace(/\.(docx|pdf)$/i, "").trim();
+  if (SKIP.test(t)) continue;
+  const m = t.match(/^(.*?)\s+[-–]\s+(.*)$/);
+  let title = (m ? m[1] : t).trim(); const art = (m ? m[2] : "").replace(/\.$/, "").trim();
+  if (title === title.toUpperCase()) title = title.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  const k = sKey2(title); if (!k) continue;
+  const score = (f.mimeType === "application/vnd.google-apps.document" ? "1" : "0") + (f.modifiedTime || "");
+  const cur = best.get(k); if (!cur || score > cur.score) best.set(k, { title, art, url: f.webViewLink, score });
+}
+
+admin.initializeApp(); const db = admin.firestore();
+const songs = (await db.collection("songs").get()).docs.map(d => ({ id: d.id, ...d.data() }));
+const byK = new Map(), byK2 = new Map();
+for (const s of songs) { byK.set(sKey(s.t), s); if (!byK2.has(sKey2(s.t))) byK2.set(sKey2(s.t), s); }
+let added = 0, linked = 0;
+for (const [k, x] of best) {
+  const ex = byK.get(sKey(x.title)) || byK2.get(k);
+  if (ex) { if (!ex.link) { await db.doc("songs/" + ex.id).set({ link: x.url, cs: true }, { merge: true }); linked++; } }
+  else { await db.doc("songs/" + sId(x.title)).set({ t: x.title, a: x.art, sp: "fast", fav: false, cs: true, link: x.url }, { merge: true }); added++; }
+}
+console.log(`Drive folder: ${files.length} files. ${added} new songs added, ${linked} existing songs given a chord-sheet link.`);
