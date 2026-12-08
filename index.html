@@ -191,7 +191,7 @@ function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function render(){
  const E=evs(),gate=!user?"login":(!admin&&listed===false)?"nolist":(!admin&&listed===null)?"wait":"";
- const tabs=[["home","My serving"],["roster","Full roster"],["mine","Unavailable dates"]];if(songsVisible())tabs.splice(3,0,["songs","Songs"]);if(canB())tabs.splice(songsVisible()?4:3,0,["bread","Team Bread"]);if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
+ const tabs=[["home","My serving"],["roster","Full roster"],["mine","Unavailable dates"]];if(songsVisible())tabs.splice(3,0,["songs","Songs"]);if(canB())tabs.splice(2,0,["bread","Team Bread"]);if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
  document.getElementById("tabs").innerHTML=gate?"":tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
  chrome(gate);
 {const on=document.querySelector("#tabs .on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"})}
@@ -586,7 +586,10 @@ function exportAll(){
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download="scheduler-backup-"+fmt(new Date())+".json";a.click()}
 async function importFile(f){
  if(!f)return;
- try{const o=JSON.parse(await f.text());if(!Array.isArray(o.members))throw new Error("This file has no team list");
+ try{const o=JSON.parse(await f.text());
+  if(Array.isArray(o.emails)){let n=0;for(const x of o.emails){const em=String(x.email||"").trim().toLowerCase();if(!x.id||!okEmail(em))continue;await permSet(x.id,em,x.bread?{bread:true}:{});n++}
+   if(!Array.isArray(o.members)){alert("Added "+n+" emails.");return}}
+  if(!Array.isArray(o.members))throw new Error("This file has no team list");
   await Promise.all(o.members.flatMap(m=>[wr("members/"+m.id,{name:m.name}),wr("people/"+m.id,{level:+m.level||2,roles:m.roles||[],weak:m.weak||[],core:!!m.core})]));
   if(o.settings)await wr("config/main",{events:o.settings.events||[],slots:Object.assign(DEF().slots,o.settings.slots||{}),deadline:o.settings.deadline||"",openD:cfg.openD||"",closeD:cfg.closeD||"",openAt:cfg.openAt||0,closeAt:cfg.closeAt||0,maxWeak:1});
   if(o.draft&&Object.keys(o.draft).length)await wr("drafts/roster",{assign:o.draft});
