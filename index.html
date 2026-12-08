@@ -189,7 +189,9 @@ function generate(){const cnt={},last={},out={};members.forEach(m=>cnt[m.id]=0);
  roster=out;draft=out;save();render()}
 function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+(e.v?" ("+e.v+")":"")+(e.r?"\nRehearsal: "+e.r+(e.rdate?" "+e.rdate:"")+(e.rt?" "+e.rt:""):"")+"\n"+ROLES.map(r=>{const n=slotsOf(e.d,r).map(id=>(mem(id)||{}).name).filter(Boolean);return n.length?r+": "+n.join(", "):""}).filter(Boolean).join("\n")).join("\n\n")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function render(){
+let lastTab="";
+function render(){const y=window.scrollY,same=lastTab===tab,ae=document.activeElement,k=ae&&ae.dataset?Object.keys(ae.dataset).map(x=>x+"="+ae.dataset[x]).join("&"):"";lastTab=tab;render0();if(same&&Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
+function render0(){
  const E=evs(),gate=!user?"login":(!admin&&listed===false)?"nolist":(!admin&&listed===null)?"wait":"";
  const tabs=[["home","My serving"],["roster","Full roster"],["mine","Unavailable dates"]];if(songsVisible())tabs.splice(3,0,["songs","Songs"]);if(canB())tabs.splice(2,0,["bread","Team Bread"]);if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
  document.getElementById("tabs").innerHTML=gate?"":tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
