@@ -11,6 +11,10 @@ service cloud.firestore {
       return signedIn() && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/allowed/$(mail()));
     }
+    function mgr() {
+      return listed() && get(/databases/$(database)/documents/allowed/$(mail())).data.get('mgr', false) == true;
+    }
+    function adm() { return isAdmin() || mgr(); }
     function isEditor() {
       return listed() && get(/databases/$(database)/documents/allowed/$(mail())).data.get('role', '') == 'editor';
     }
@@ -23,7 +27,7 @@ service cloud.firestore {
     function songsOpen() {
       return get(/databases/$(database)/documents/config/main).data.get('songsPublic', false) == true;
     }
-    function staff() { return isAdmin() || isEditor(); }
+    function staff() { return adm() || isEditor(); }
     function myMemberId() { return get(/databases/$(database)/documents/allowed/$(mail())).data.memberId; }
     function windowOpen() {
       let c = get(/databases/$(database)/documents/config/main).data;
@@ -32,15 +36,15 @@ service cloud.firestore {
     }
 
     match /allowed/{email} {
-      allow get: if isAdmin() || (signedIn() && request.auth.token.email_verified == true && mail() == email);
-      allow list, write: if isAdmin();
+      allow get: if adm() || (signedIn() && request.auth.token.email_verified == true && mail() == email);
+      allow list, write: if adm();
     }
-    match /members/{id}   { allow read: if isAdmin() || listed(); allow write: if isAdmin(); }
-    match /config/{id}    { allow read: if isAdmin() || listed(); allow write: if isAdmin(); }
-    match /published/{id} { allow read: if isAdmin() || listed(); allow write: if isAdmin(); }
-    match /people/{id}    { allow read: if staff(); allow write: if isAdmin(); }
-    match /songs/{id}     { allow read: if isAdmin() || songEd() || (listed() && songsOpen()); allow write: if isAdmin() || songEd(); }
-    match /bread/{id}     { allow read, write: if isAdmin() || breadEd(); }
+    match /members/{id}   { allow read: if adm() || listed(); allow write: if adm(); }
+    match /config/{id}    { allow read: if adm() || listed(); allow write: if adm(); }
+    match /published/{id} { allow read: if adm() || listed(); allow write: if adm(); }
+    match /people/{id}    { allow read: if staff(); allow write: if adm(); }
+    match /songs/{id}     { allow read: if adm() || songEd() || (listed() && songsOpen()); allow write: if adm() || songEd(); }
+    match /bread/{id}     { allow read, write: if adm() || breadEd(); }
     match /links/{id} {
       allow get: if staff() || (listed() && myMemberId() == id);
       allow create: if listed() && myMemberId() == id
@@ -52,8 +56,8 @@ service cloud.firestore {
     match /blocks/{id} {
       allow get: if staff() || (listed() && myMemberId() == id);
       allow list: if staff();
-      allow delete: if isAdmin();
-      allow create, update: if isAdmin() || (listed() && myMemberId() == id && windowOpen()
+      allow delete: if adm();
+      allow create, update: if adm() || (listed() && myMemberId() == id && windowOpen()
         && request.resource.data.keys().hasOnly(['dates','periods','free','name'])
         && request.resource.data.dates is list && request.resource.data.dates.size() <= 100
         && request.resource.data.periods is list && request.resource.data.periods.size() <= 30);

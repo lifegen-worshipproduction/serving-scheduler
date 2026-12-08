@@ -135,7 +135,7 @@ const fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const dobj=s=>new Date(s+"T00:00");
 const lab=s=>dobj(s).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
 const DEF=()=>({events:[],maxWeak:1,deadline:"",slots:{"Worship Leader":1,"Co-Worship Leader":1,Singer:4,"Music Director":1,"MD Trainee":1,"Electric Guitar":2,"Acoustic Guitar":1,Piano:1,Keys:1,Violin:1,Bass:1,Drums:1,"Drum Tech":1,"FOH Sound":1,"IEM Sound":1,"Broadcast Sound":1,"Lights PIC":1,"Lights Trainer":1,"Projection Service":1,"Projection Sermon":1,"Show D":1,"FOH Trainee":0,"IEM Trainee":0,"Broadcast Trainee":0,"Lights Trainee":0}});
-let db=null,auth=null,mode="",failed=false,admin=false,adminEmail="",showLogin=false,tab="home",cfg=DEF(),pubM=[],people={},members=[],blocks={},draft={},published={},roster={},me=null,wa="";
+let db=null,auth=null,mode="",failed=false,admin=false,adminBase=false,adminEmail="",showLogin=false,tab="home",cfg=DEF(),pubM=[],people={},members=[],blocks={},draft={},published={},roster={},me=null,wa="";
 const pubS=[],admS=[],mineS=[],selfS=[],songS=[],breadS=[];
 let user="",listed=null,allowedAll={},editor=false,TGBOT="",lk=null,lkMade="",songs=[],SQ="",SSP="",SCAT="",SFAV=false,SCS=false,SED="",SADD=false,SMSG="",songEd=false,breadOk=false,bread=[];
 const canR=()=>admin||editor;
@@ -293,7 +293,7 @@ function vSetup(){const E=evs();
  <div class="card"><h2>Import / backup</h2><div class="row"><label>Import team &amp; services file: <input type="file" id="imp" accept=".json"></label></div><div class="row"><button data-exp="1">Download backup</button><span class="sub">Saves the team, services, roster and unavailable dates to your computer.</span></div></div>
  <div class="card"><h2>Who can sign in</h2><p class="sub">Only people whose email is on this list can open the app. Tick <b>Editor</b> next to a name to let them edit the draft roster (they can’t publish). ${Object.keys(emailOf()).filter(id=>mem(id)).length} of ${members.length} have an email.</p><textarea id="bulk" placeholder="Paste one per line:\nJane Tan, jane@email.com\nJohn Lee, john@email.com"></textarea><div class="row"><button class="pri" data-bulk="1">Add these emails</button><span class="sub">Names must match the team list. You can also type each email next to a name below.</span></div></div>
  <div class="card"><h2>Team members (${members.length})</h2><div class="row"><input type="text" id="nn" placeholder="Name"><button data-add="1">Add member</button></div>`;
- members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem"><b>${esc(m.name)}</b> <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <input type="email" data-em="${m.id}" value="${esc(emailOf()[m.id]||"")}" placeholder="email" style="width:190px"> <label title="Can edit the draft roster"><input type="checkbox" data-ed="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).role==="editor"?"checked":""}> Editor</label> <label title="Can add songs and chord sheet links"><input type="checkbox" data-sged="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).songs?"checked":""}> Songs</label> <label title="Can see and edit the Team Bread tab"><input type="checkbox" data-bred="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).bread?"checked":""}> Bread</label> <button class="del" data-del="${m.id}">Remove</button>${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
+ members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem"><b>${esc(m.name)}</b> <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <input type="email" data-em="${m.id}" value="${esc(emailOf()[m.id]||"")}" placeholder="email" style="width:190px"> <label title="Can edit the draft roster"><input type="checkbox" data-ed="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).role==="editor"?"checked":""}> Editor</label> <label title="Can add songs and chord sheet links"><input type="checkbox" data-sged="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).songs?"checked":""}> Songs</label> <label title="Can see and edit the Team Bread tab"><input type="checkbox" data-bred="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).bread?"checked":""}> Bread</label> ${adminBase?`<label title="Full Setup access: can change emails, team, services and permissions"><input type="checkbox" data-mgr="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).mgr?"checked":""}> Setup access</label>`:""} <button class="del" data-del="${m.id}">Remove</button>${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
 h+="</div>";
  if(!admin){const keep=h.split('<div class="card">').filter(p=>p.includes("Unavailable dates received")||p.includes("data-gen"));return keep.map(p=>'<div class="card">'+p).join("")}
  return h}
@@ -336,6 +336,7 @@ document.addEventListener("change",e=>{const t=e.target,D=t.dataset;
  else if(D.ed)setEditor(D.ed,t.checked);
  else if(D.sged)setSongEd(D.sged,t.checked);
  else if(D.bred)setBreadOk(D.bred,t.checked);
+ else if(D.mgr)setMgr(D.mgr,t.checked);
  else if(D.bd){const [i,k]=D.bd.split("|"),r=bread.slice();r[+i]=Object.assign({},r[+i],{[k]:t.value});saveBread(r)}
  else if(D.lv)wr("people/"+D.lv,{level:+t.value},"update");
  else if(D.core)wr("people/"+D.core,{core:t.checked},"update");
@@ -493,10 +494,11 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="sgform")return;e.
 // ---------- who can sign in ----------
 const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 async function setEmail(id,val){const v=val.trim().toLowerCase(),old=emailOf()[id];if(v&&!okEmail(v)){alert("That doesn’t look like an email.");return}
- if(old&&old!==v)await db.doc("allowed/"+old).delete();if(v){const pv=allowedAll[old]||allowedAll[v]||{};await permSet(id,v,{role:pv.role,songs:pv.songs,bread:pv.bread})}}
-const permSet=(id,em,o)=>{const pv=allowedAll[em]||{},f=Object.assign({role:pv.role,songs:pv.songs,bread:pv.bread},o),d={memberId:id,name:(mem(id)||{}).name||""};if(f.role)d.role=f.role;if(f.songs)d.songs=true;if(f.bread)d.bread=true;return db.doc("allowed/"+em).set(d)};
+ if(old&&old!==v)await db.doc("allowed/"+old).delete();if(v){const pv=allowedAll[old]||allowedAll[v]||{};await permSet(id,v,{role:pv.role,songs:pv.songs,bread:pv.bread,mgr:pv.mgr})}}
+const permSet=(id,em,o)=>{const pv=allowedAll[em]||{},f=Object.assign({role:pv.role,songs:pv.songs,bread:pv.bread,mgr:pv.mgr},o),d={memberId:id,name:(mem(id)||{}).name||""};if(f.role)d.role=f.role;if(f.songs)d.songs=true;if(f.bread)d.bread=true;if(f.mgr)d.mgr=true;return db.doc("allowed/"+em).set(d)};
 async function setEditor(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{role:on?"editor":""})}
 async function setSongEd(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{songs:on})}
+async function setMgr(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{mgr:on})}
 async function setBreadOk(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{bread:on})}
 async function bulkEmails(){const ta=g("bulk"),miss=[];let n=0;
  for(const line of ta.value.split(/\n/)){const t=line.trim();if(!t)continue;const parts=t.split(/[,\t;]/).map(x=>x.trim()).filter(Boolean),em=(parts.find(x=>x.includes("@"))||"").toLowerCase(),nm=(parts.find(x=>!x.includes("@"))||"").toLowerCase();
@@ -672,11 +674,11 @@ document.addEventListener("submit",async e=>{if(e.target.id==="ef"){e.preventDef
  auth.onChange(u=>{
   popDone=false;document.getElementById("pop")?.remove();
   stop(pubS);stop(admS);stop(mineS);stop(selfS);stop(songS);songs=[];songEd=false;stop(breadS);bread=[];breadOk=false;
-  user=u?u.email:"";admin=!!(u&&u.admin);editor=false;adminEmail=user;listed=null;
+  user=u?u.email:"";adminBase=!!(u&&u.admin);admin=adminBase;editor=false;adminEmail=user;listed=null;
   draft={};people={};blocks={};published={};pubM=[];members=[];allowedAll={};cfg=DEF();me=null;setRoster();
   if(u){
    if(admin){try{me=localStorage.getItem("me")}catch(x){}}
-   selfS.push(db.doc("allowed/"+user.toLowerCase()).onSnapshot(s=>{listed=s.exists;if(s.exists&&s.data().memberId)me=s.data().memberId;songEd=!admin&&s.exists&&s.data().songs===true;breadOk=!admin&&s.exists&&s.data().bread===true;const was=editor;editor=!admin&&s.exists&&s.data().role==="editor";if(editor!==was){stop(admS);if(editor)startAdm();setRoster()}watchMine();watchSongs();watchBread();R()},()=>{listed=false;R()}));
+   selfS.push(db.doc("allowed/"+user.toLowerCase()).onSnapshot(s=>{listed=s.exists;if(s.exists&&s.data().memberId)me=s.data().memberId;if(!adminBase){const mg=s.exists&&s.data().mgr===true;if(mg!==admin){admin=mg;stop(admS);if(admin){startAdm();try{me=localStorage.getItem("me")||me}catch(x){}}setRoster();renderFoot()}}songEd=!admin&&s.exists&&s.data().songs===true;breadOk=!admin&&s.exists&&s.data().bread===true;const was=editor;editor=!admin&&s.exists&&s.data().role==="editor";if(editor!==was){stop(admS);if(editor)startAdm();setRoster()}watchMine();watchSongs();watchBread();R()},()=>{listed=false;R()}));
    startPub();if(admin)startAdm();
    if(tab==="setup"&&!canR())tab="home"}
   renderFoot();render()});
