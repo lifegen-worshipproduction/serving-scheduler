@@ -20,10 +20,10 @@ do {
   files.push(...(j.files || [])); tok = j.nextPageToken || "";
 } while (tok);
 
-const best = new Map();
+const best = new Map(), skipped = [];
 for (const f of files) {
   const t = f.name.replace(/\.(docx|pdf)$/i, "").trim();
-  if (SKIP.test(t)) continue;
+  if (SKIP.test(t)) { skipped.push(f.name); continue; }
   const m = t.match(/^(.*?)\s+[-–]\s+(.*)$/);
   let title = (m ? m[1] : t).trim(); const art = (m ? m[2] : "").replace(/\.$/, "").trim();
   if (title === title.toUpperCase()) title = title.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
@@ -36,10 +36,15 @@ admin.initializeApp(); const db = admin.firestore();
 const songs = (await db.collection("songs").get()).docs.map(d => ({ id: d.id, ...d.data() }));
 const byK = new Map(), byK2 = new Map();
 for (const s of songs) { byK.set(sKey(s.t), s); if (!byK2.has(sKey2(s.t))) byK2.set(sKey2(s.t), s); }
-let added = 0, linked = 0;
+let added = 0, linked = 0, had = 0;
+console.log(`Songs already on the website: ${songs.length}. Different songs found in Drive: ${best.size}.`);
+if (skipped.length) console.log("Skipped (not single songs): " + skipped.join(" | "));
 for (const [k, x] of best) {
   const ex = byK.get(sKey(x.title)) || byK2.get(k);
-  if (ex) { if (!ex.link) { await db.doc("songs/" + ex.id).set({ link: x.url, cs: true }, { merge: true }); linked++; } }
-  else { await db.doc("songs/" + sId(x.title)).set({ t: x.title, a: x.art, sp: "fast", fav: false, cs: true, link: x.url }, { merge: true }); added++; }
+  if (ex) { had++; if (!ex.link) { await db.doc("songs/" + ex.id).set({ link: x.url, cs: true }, { merge: true }); linked++; } }
+  else { console.log("Adding: " + x.title); await db.doc("songs/" + sId(x.title)).set({ t: x.title, a: x.art, sp: "fast", fav: false, cs: true, link: x.url }, { merge: true }); added++; }
 }
+const move = files.filter(f => /move/i.test(f.name)).map(f => f.name);
+console.log("Files with 'move' in the name: " + (move.join(" | ") || "none"));
+console.log(`${had} already on the website.`);
 console.log(`Drive folder: ${files.length} files. ${added} new songs added, ${linked} existing songs given a chord-sheet link.`);
