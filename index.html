@@ -187,7 +187,7 @@ function generate(){const cnt={},last={},out={};members.forEach(m=>cnt[m.id]=0);
     if(best&&OPT.includes(r)&&bs>=1000)best=null;
     if(best){used.add(best.id);cnt[best.id]++;last[best.id]=di;out[d][r].push(best.id);if(isWeak(best,r)){weak++;wfam[famOf(r)]=(wfam[famOf(r)]||0)+1}if(best.core&&SOUND.includes(r))coreHas=true;if(r==="Singer")sl.push(best.level)}else out[d][r].push("")}})});
  roster=out;draft=out;save();render()}
-function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+(e.v?" ("+e.v+")":"")+(e.r?"\nRehearsal: "+e.r+(e.rdate?" "+e.rdate:"")+(e.rt?" "+e.rt:""):"")+(e.r2?"\nViolin/Drums rehearsal: "+e.r2:"")+"\n"+ROLES.map(r=>{const n=slotsOf(e.d,r).map(id=>(mem(id)||{}).name).filter(Boolean);return n.length?r+": "+n.join(", "):""}).filter(Boolean).join("\n")).join("\n\n")}
+function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+(e.v?" ("+e.v+")":"")+(e.r?"\nRehearsal: "+e.r+(e.rdate?" "+e.rdate:"")+(e.rt?" "+e.rt:""):"")+"\n"+ROLES.map(r=>{const n=slotsOf(e.d,r).map(id=>(mem(id)||{}).name).filter(Boolean);return n.length?r+": "+n.join(", "):""}).filter(Boolean).join("\n")).join("\n\n")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function render(){
  const E=evs(),gate=!user?"login":(!admin&&listed===false)?"nolist":(!admin&&listed===null)?"wait":"";
@@ -232,14 +232,13 @@ function exportRoster(){const E=evs();if(!E.length)return;
  const roles=list=>list.forEach(r=>{const ns=+cfg.slots[r]||0,n=Math.max(1,ns);for(let i=0;i<n;i++){const lb=r==="Singer"?(i?"":LAB[r]):(n>1?LAB[r]+" "+(i+1):LAB[r]);row(lb,e=>{if(!ns||noRos(e))return"";const m=mem(slotsOf(e.d,r)[i]);return m?m.name:""})}});
  out.push(["LIFEGEN WORSHIP TEAM SCHEDULE "+rng]);out.push([]);dates();
  row("REHEARSAL DAY / TIME",e=>e.r||"");row("",e=>e.rdate||"");row("",e=>e.rt||"");row("VENUE",e=>e.v||"");
- if(E.some(e=>e.r2))row("VIOLIN / DRUMS REHEARSAL",e=>e.r2||"");
  roles(WO);out.push([]);out.push(["PRODUCTION TEAM SCHEDULE "+rng]);dates();roles(PO);
  dlCsv("LifeGen-Team-Schedule-"+rng.replace(/ /g,"")+".csv",out)}
 function vRosterTable(){const E=evs();if(!E.length||!members.length)return`<div class="card">${admin?"Add your team and service dates in Setup.":"The roster isn’t ready yet."}</div>`;
  const C1=E.length+1,mo=x=>dobj(x).toLocaleDateString("en-GB",{month:"short"}).toUpperCase();
  const hr=(t,f)=>`<tr class="hd"><td><b>${t}</b></td>${E.map((e,i)=>`<td class="${evc(e)}">`+f(e,i)+"</td>").join("")}</tr>`;
  const dateRows=()=>hr("DATE",e=>"<b>"+mo(e.d)+"</b>")+hr("",e=>"<b>"+dobj(e.d).getDate()+"</b>")+hr("DAY",e=>dow(e.d))+hr("EVENT",e=>esc(e.n).toUpperCase()+(e.big?" ★":""));
- const refRows=()=>hr("REHEARSAL DAY / TIME",e=>esc(e.r||""))+hr("",e=>esc(e.rdate||""))+hr("",e=>esc(e.rt||""))+hr("VENUE",e=>esc(e.v||""))+(E.some(e=>e.r2)?hr("VIOLIN / DRUMS REHEARSAL",e=>esc(e.r2||"")):"");
+ const refRows=()=>hr("REHEARSAL DAY / TIME",e=>esc(e.r||""))+hr("",e=>esc(e.rdate||""))+hr("",e=>esc(e.rt||""))+hr("VENUE",e=>esc(e.v||""));
  const rows=list=>list.map(r=>{const ns=+cfg.slots[r]||0,n=Math.max(1,ns);let o="";
   for(let i=0;i<n;i++){const lb=r==="Singer"?(i?"":LAB[r]):(n>1?LAB[r]+" "+(i+1):LAB[r]);
    o+=`<tr><td>${lb}</td>`+E.map(e=>{const id=ns?(slotsOf(e.d,r)[i]||""):"",m=mem(id);
@@ -262,7 +261,7 @@ function vMine(){const E=evs();
  <div class="card" style="margin-top:12px"><b>Add a date or range</b><div class="row"><label>From <input type="date" id="pf"></label><label>To <input type="date" id="pt"></label><span class="sub">(leave “To” empty for a single day)</span></div><div class="row"><input type="text" id="pr" maxlength="150" placeholder="Reason (required), e.g. Family trip" style="flex:1;min-width:220px"><button class="pri" data-padd="1" ${ce?"":"disabled"}>Add</button></div><p id="pm" class="warn" style="margin:0"></p></div>
  <p class="${has?"ok":"sub"}">${has?(per.length?"✓ Submitted — "+per.length+(per.length===1?" entry":" entries"):"✓ Submitted — free for everything"):"Not submitted yet."}</p>${!has&&ce?`<button class="pri" data-submit="1">I’m free for everything</button>`:""}${has&&!per.length&&ce?`<button data-unsubmit="1">Undo — I’m not free for everything</button>`:""}</div>`;
  const mine=E.filter(e=>ROLES.some(r=>slotsOf(e.d,r).includes(me)));
- return h+`<div class="card"><b>My serving dates</b>${mine.length?mine.map(e=>`<div>${lab(e.d)} (${esc(e.n)}) — ${ROLES.find(r=>slotsOf(e.d,r).includes(me))}${(["Violin","Drums","Drum Tech"].includes(ROLES.find(r=>slotsOf(e.d,r).includes(me)))&&e.r2)?" · Rehearsal: "+esc(e.r2):(e.r?" · Rehearsal: "+esc(e.r+(e.rt?" "+e.rt:"")):"")}</div>`).join(""):`<p class="sub">Nothing assigned yet.</p>`}</div>`}
+ return h+`<div class="card"><b>My serving dates</b>${mine.length?mine.map(e=>`<div>${lab(e.d)} (${esc(e.n)}) — ${ROLES.find(r=>slotsOf(e.d,r).includes(me))}${e.r?" · Rehearsal: "+esc(e.r+(e.rt?" "+e.rt:"")):""}</div>`).join(""):`<p class="sub">Nothing assigned yet.</p>`}</div>`}
 function vSetup(){const E=evs();
  let h=`<div class="card"><h2>Services this quarter (${E.length})</h2>
  <div class="svp"><b>Add every Sunday in a range</b><div class="row"><label class="f"><span>From</span><input type="date" id="rf"></label><label class="f"><span>To</span><input type="date" id="rt"></label><button data-sun="1">Add all Sundays as LGS</button></div></div>
@@ -281,7 +280,6 @@ function vSetup(){const E=evs();
  <label class="f"><span>Rehearsal date</span><input type="text" data-evd="${e.d}" value="${esc(e.rdate)}"></label>
  <label class="f"><span>Time</span><input type="text" data-evt="${e.d}" value="${esc(e.rt)}" placeholder="7PM"></label>
  <label class="f"><span>Venue</span><input type="text" data-evv="${e.d}" value="${esc(e.v)}" placeholder="SMCC"></label>
- <label class="f w2"><span>Violin / drums rehearsal</span><input type="text" data-evq="${e.d}" value="${esc(e.r2)}"></label>
  </div></div>`).join("")}</div>
  <div class="card"><h2>Rules</h2><div class="row"><b>Message on the Unavailable dates page</b></div><div class="row"><textarea id="note" maxlength="600" style="flex:1;min-width:240px;min-height:130px">${esc(noteTxt())}</textarea></div><div class="row"><button data-notesave="1">Save message</button><button data-notereset="1">Reset to default</button></div>
  <div class="row"><b>Pop-up message to everyone</b></div><div class="row"><textarea id="ann" maxlength="300" placeholder="e.g. Please submit your dates by Sunday! (leave empty for none)" style="flex:1;min-width:240px">${esc(cfg.ann||"")}</textarea><button data-annsave="1">Show to everyone</button></div><p class="sub">Each person sees it once, the next time they open the app.</p>
@@ -347,7 +345,6 @@ document.addEventListener("change",e=>{const t=e.target,D=t.dataset;
  else if(D.evd){cfg.events.find(x=>x.d===D.evd).rdate=t.value;saveCfg()}
  else if(D.evt){cfg.events.find(x=>x.d===D.evt).rt=t.value;saveCfg()}
  else if(D.evv){cfg.events.find(x=>x.d===D.evv).v=t.value;saveCfg()}
- else if(D.evq){cfg.events.find(x=>x.d===D.evq).r2=t.value;saveCfg()}
  else if(D.evb){cfg.events.find(x=>x.d===D.evb).big=t.checked;saveCfg();render()}
  else if(t.id==="imp"){importFile(t.files[0]).then(()=>{t.value=""})}
  else if(t.id==="wo"||t.id==="wc"){setWin(g("wo").value,g("wc").value)}
@@ -521,7 +518,7 @@ function setWin(o,c){cfg.openD=o||"";cfg.closeD=c||"";cfg.openAt=o?dobj(o).getTi
 const MS=864e5,today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 const rolesOf=(d,id)=>ROLES.filter(r=>slotsOf(d,r).includes(id));
 const rdl=e=>{const m=String(e.rdate||"").match(/^(\d+)\/(\d+)\/(\d+)$/);return m?lab(`20${m[3]}-${pad(m[2])}-${pad(m[1])}`):(e.r||"")};
-const rehOf=(e,rs)=>{const two=rs.some(r=>["Violin","Drums","Drum Tech"].includes(r))&&e.r2;return two?e.r2:(e.r?[/^TBC$/i.test(e.r)?"TBC":rdl(e),/^TBC$/i.test(e.r)?"":e.rt,e.v].filter(Boolean).join(" · "):"")};
+const rehOf=(e,rs)=>{return(e.r?[/^TBC$/i.test(e.r)?"TBC":rdl(e),/^TBC$/i.test(e.r)?"":e.rt,e.v].filter(Boolean).join(" · "):"")};
 const rel=d=>{const n=Math.round((dobj(d)-today0())/MS);return n<0?"Past":n===0?"Today":n===1?"Tomorrow":n<7?"In "+n+" days":n<14?"Next week":"In "+Math.round(n/7)+" weeks"};
 const team=(e,id)=>ROLES.map(r=>{const ns=slotsOf(e.d,r).filter(x=>x&&x!==id).map(x=>(mem(x)||{}).name).filter(Boolean);return ns.length?`${r}: ${ns.map(esc).join(", ")}`:""}).filter(Boolean);
 const cap=s=>String(s||"");
@@ -535,7 +532,7 @@ function vHome(){
  const pubd=Object.keys(published.assign||{}).length||canR(),sub=isSub(me);
  let h=xmasBanner()+`<p class="eyebrow">Week ${wk.w} · ${wk.txt}</p><h2 class="hello">Hello, ${esc(first)}</h2>`;
  if(!pubd)return h+tgCard()+`<div class="card">The roster hasn’t been published yet. You’ll see your dates here as soon as it is.</div>`+unavail(sub);
- const ag=[];all.forEach(x=>{ag.push({d:x.e.d,t:cap(x.e.n)+" — "+x.rs.join(", "),b:"Serving"});const r=parseReh(x.e);if(r&&!(x.rs.some(q=>["Violin","Drums","Drum Tech"].includes(q))&&x.e.r2))ag.push({d:`${r.d.slice(0,4)}-${r.d.slice(4,6)}-${r.d.slice(6)}`,t:"Rehearsal — "+cap(x.e.n)+(x.e.rt?" · "+x.e.rt:"")+(x.e.v?" · "+x.e.v:""),b:"Rehearsal"})});
+ const ag=[];all.forEach(x=>{ag.push({d:x.e.d,t:cap(x.e.n)+" — "+x.rs.join(", "),b:"Serving"});const r=parseReh(x.e);if(r)ag.push({d:`${r.d.slice(0,4)}-${r.d.slice(4,6)}-${r.d.slice(6)}`,t:"Rehearsal — "+cap(x.e.n)+(x.e.rt?" · "+x.e.rt:"")+(x.e.v?" · "+x.e.v:""),b:"Rehearsal"})});
  ag.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
  const wkAg=ag.filter(a=>a.d>=wk.mo&&a.d<=wk.su&&a.d>=t0);
  h+=wkAg.length?`<div class="soon"><div class="ttl">Coming up this week</div>${wkAg.map(a=>`<div class="ag"><div class="dt"><b>${dobj(a.d).getDate()} ${dobj(a.d).toLocaleDateString("en-GB",{month:"short"})}</b><span>${rel(a.d)}</span></div><div class="tt">${esc(a.t)}</div><span class="badge">${a.b}</span></div>`).join("")}</div>`:`<div class="card" style="margin-bottom:26px"><b>Nothing for you this week.</b> <span class="sub">Enjoy the rest.</span></div>`;
@@ -563,7 +560,7 @@ function icsFor(list){
   const d=ymd(e.d),nx=ymd(fmt(new Date(dobj(e.d).getTime()+MS+3.6e6)));
   ev("svc"+d+me,"DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+nx,"Serving: "+rs.join(", ")+" ("+cap(e.n)+")","You are serving as "+rs.join(", ")+".",e.v,"-PT15H");
   const r=parseReh(e);
-  if(r&&!(rs.some(x=>["Violin","Drums","Drum Tech"].includes(x))&&e.r2)){const eh=pad(r.h+2)+r.t.slice(2);ev("reh"+d+me,"DTSTART:"+r.d+"T"+r.t,"DTEND:"+r.d+"T"+eh,"Rehearsal: "+cap(e.n)+" ("+rs.join(", ")+")","Rehearsal for "+lab(e.d),e.v,"-PT2H")}});
+  if(r){const eh=pad(r.h+2)+r.t.slice(2);ev("reh"+d+me,"DTSTART:"+r.d+"T"+r.t,"DTEND:"+r.d+"T"+eh,"Rehearsal: "+cap(e.n)+" ("+rs.join(", ")+")","Rehearsal for "+lab(e.d),e.v,"-PT2H")}});
  L.push("END:VCALENDAR");return L.join("\r\n")}
 function downloadIcs(which){
  const list=myServices().filter(x=>x.e.d>=fmt(today0())&&(which==="all"||x.e.d===which));if(!list.length)return;

@@ -57,7 +57,7 @@ export function rehearsalTomorrow({ cfg, members, roster, today }) {
     if (rehDate(e) !== tomorrow) continue;
     const all = [...new Set(ROLES.flatMap(r => namesOf(roster, e.d, r, byId)))];
     if (!all.length) continue;
-    out.push({ key: `reh:${e.d}`, text: `🎤 <b>Rehearsal tomorrow</b> — ${esc(e.n)} (${esc(lab(e.d))})\n${esc(lab(tomorrow))}${e.rt ? " · " + esc(e.rt) : ""}${e.v ? " · " + esc(e.v) : ""}${e.r2 ? `\nViolin / Drums: ${esc(e.r2)}` : ""}\n\n${all.map(esc).join(", ")}` });
+    out.push({ key: `reh:${e.d}`, text: `🎤 <b>Rehearsal tomorrow</b> — ${esc(e.n)} (${esc(lab(e.d))})\n${esc(lab(tomorrow))}${e.rt ? " · " + esc(e.rt) : ""}${e.v ? " · " + esc(e.v) : ""}\n\n${all.map(esc).join(", ")}` });
   }
   return out;
 }
