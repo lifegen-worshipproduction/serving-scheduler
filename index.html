@@ -617,11 +617,12 @@ async function useFirebase(conf,ADMIN){
  const [A,F,U]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js"),import(B+"firebase-auth.js")]);
  const app=A.initializeApp(conf),fs=F.getFirestore(app),au=U.getAuth(app);
  try{await U.setPersistence(au,U.browserLocalPersistence)}catch(e){console.warn("persist",e)}
+ try{await U.getRedirectResult(au)}catch(e){console.warn("redirect",e)}
  try{if(U.isSignInWithEmailLink(au,location.href)){let em=null;try{em=localStorage.getItem("ss_link_email")}catch(e){}em=em||prompt("Please type your email to finish signing in");await U.signInWithEmailLink(au,em,location.href);history.replaceState(null,"",location.pathname)}}catch(e){console.warn("link",e);history.replaceState(null,"",location.pathname)}
  return{mode:"firebase",
   db:{doc:p=>{const r=F.doc(fs,p);return{set:d=>F.setDoc(r,d),update:d=>F.updateDoc(r,d),delete:()=>F.deleteDoc(r),onSnapshot:(n,e)=>F.onSnapshot(r,s=>n({exists:s.exists(),data:()=>s.data()}),e)}},
       collection:p=>{const c=F.collection(fs,p);return{onSnapshot:(n,e)=>F.onSnapshot(c,s=>n({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),e)}}},
-  auth:{signIn:(e,p)=>U.signInWithEmailAndPassword(au,e,p),google:()=>U.signInWithPopup(au,new U.GoogleAuthProvider()),sendLink:async e=>{try{localStorage.setItem("ss_link_email",e)}catch(x){}await U.sendSignInLinkToEmail(au,e,{url:location.origin+location.pathname,handleCodeInApp:true})},signOut:()=>U.signOut(au),onChange:cb=>U.onAuthStateChanged(au,u=>cb(u&&u.email?{email:u.email,admin:u.email.toLowerCase()===ADMIN}:null))}}}
+  auth:{signIn:(e,p)=>U.signInWithEmailAndPassword(au,e,p),google:async()=>{const pr=new U.GoogleAuthProvider();try{await U.signInWithPopup(au,pr)}catch(e){if(["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request","auth/operation-not-supported-in-this-environment"].includes(e.code)){await U.signInWithRedirect(au,pr)}else throw e}},sendLink:async e=>{try{localStorage.setItem("ss_link_email",e)}catch(x){}await U.sendSignInLinkToEmail(au,e,{url:location.origin+location.pathname,handleCodeInApp:true})},signOut:()=>U.signOut(au),onChange:cb=>U.onAuthStateChanged(au,u=>cb(u&&u.email?{email:u.email,admin:u.email.toLowerCase()===ADMIN}:null))}}}
 function useLocal(){
  let store={};try{store=JSON.parse(localStorage.getItem("ss_preview_v1")||"{}")}catch(e){}
  const subs=[],cbs=[];let cur=null;
