@@ -376,10 +376,10 @@ function vBread(){
  const ppl=members.map(m=>m.name).sort((a,b)=>a.localeCompare(b)),td=fmt(today0());
  const rows=bread.map((r,i)=>`<tr class="${r.d&&r.d<td?"past":""}"><td><input type="date" data-bd="${i}|d" value="${esc(r.d||"")}"></td><td><input data-bd="${i}|who" list="bpl" value="${esc(r.who||"")}" placeholder="Who brings the bread"></td><td><input data-bd="${i}|n" value="${esc(r.n||"")}" placeholder="Note (e.g. 30 pcs)" style="width:100%"></td><td><button class="del" data-bdel="${i}">Remove</button></td></tr>`).join("");
  return `<p class="eyebrow">Team</p><h2 class="hello" style="font-size:clamp(30px,6vw,56px)">Team Bread Schedule</h2>
- <p class="sub">Only you and the people ticked “Bread” in Setup can see this tab.</p>
+ <p class="sub">Bread is for the Sunday service rehearsal only. Only you and the people ticked “Bread” in Setup can see this tab.</p>
  <div class="card"><datalist id="bpl">${ppl.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
  ${bread.length?`<div style="overflow-x:auto"><table class="bt"><thead><tr><th>Date</th><th>Bringing bread</th><th>Note</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="sub">No dates yet. Add the first one.</p>`}
- <p style="margin:12px 0 0"><button class="pri" data-badd="1">Add a date</button> <button data-bx="1">Download for Google Sheets (.csv)</button></p></div>
+ <p style="margin:12px 0 0"><button class="pri" data-badd="1">Add a date</button> <button data-bx="1">Add Sunday service rehearsals</button> <button data-bx="2">Download for Google Sheets (.csv)</button></p></div>
  <div class="card"><b>Paste from your sheet</b><p class="sub">Copy the DATE and PIC columns (like “8 Jan  Reuel”) and paste here. They are added to the list.</p><div class="row"><label>Year <input type="number" id="byr" value="${new Date().getFullYear()}" style="width:90px"></label></div><textarea id="btx" rows="5" style="width:100%" placeholder="8 Jan&#9;Reuel&#10;15 Jan&#9;Wilson"></textarea><p style="margin:8px 0 0"><button data-bimp="1">Add these dates</button></p></div>`}
 const canS=()=>admin||songEd;
 const songsVisible=()=>canS()||!!cfg.songsPublic;
@@ -460,7 +460,9 @@ function vSongs(){
 </div>
  <div class="card" id="sglist"></div>`}
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const D=t.dataset;
- if(D.bx){dlCsv("LifeGen-Team-Bread.csv",[["DATE","PIC","NOTE"]].concat(bread.map(r=>[r.d?dm(r.d):"",r.who||"",r.n||""])))}
+ if(D.bx==="1"){const add=[];evs().filter(e=>/^LGS$/i.test(e.n)&&!e.big).forEach(e=>{const m=String(e.rdate||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(!m)return;const y=+m[3]<100?2000+ +m[3]:+m[3],d=y+"-"+pad(+m[2])+"-"+pad(+m[1]);if(!bread.some(r=>r.d===d)&&!add.some(r=>r.d===d))add.push({d,who:"",n:"For "+lab(e.d)})});
+  if(!add.length){alert("No new Sunday service rehearsal dates found. Add the rehearsal dates in Setup first.");return}saveBread(bread.concat(add))}
+ else if(D.bx==="2"){dlCsv("LifeGen-Team-Bread.csv",[["DATE","PIC","NOTE"]].concat(bread.map(r=>[r.d?dm(r.d):"",r.who||"",r.n||""])))}
  else if(D.xrost){exportRoster()}
  else if(D.bimp){const yr=+document.getElementById("byr").value||new Date().getFullYear(),MS3="jan feb mar apr may jun jul aug sep oct nov dec".split(" "),add=[];
   document.getElementById("btx").value.split(/\n/).forEach(l=>{const m=l.match(/^\s*(\d{1,2})\s+([A-Za-z]{3})[a-z]*[\s,;\t]+(.+?)\s*$/);if(!m)return;const mi=MS3.indexOf(m[2].toLowerCase());if(mi<0)return;const d=yr+"-"+pad(mi+1)+"-"+pad(+m[1]);if(!bread.some(r=>r.d===d)&&!add.some(r=>r.d===d))add.push({d,who:m[3].trim(),n:""})});
