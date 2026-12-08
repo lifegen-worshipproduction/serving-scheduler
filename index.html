@@ -417,13 +417,21 @@ function parseCats(rows){if(!rows[0]||!/song categories/i.test(rows[0][0]||""))r
  (rows[1]||[]).forEach((c,x)=>{const cat=(c||"").trim();if(!cat)return;for(let k=2;k<rows.length;k++){const t=((rows[k]||[])[x]||"").trim();if(t)out.push({t,cat:cat.replace(/\s*\/\s*/g," / ")})}});return out}
 function parseSongLib(rows){const h=rows.findIndex(r=>/^song title$/i.test((r[0]||"").trim()));if(h<0)return null;const out=[];
  for(let k=h+1;k<rows.length;k++){const r=rows[k],t=(r[0]||"").trim();if(t)out.push({t,yt:safeUrl(r[2]),cs:/^true$/i.test((r[1]||"").trim())})}return out}
+function parseLinks(rows){const h=rows.findIndex(r=>/^song title$/i.test((r[0]||"").trim())&&r.some(c=>/chord sheet link/i.test(c||"")));if(h<0)return null;
+ const li=rows[h].findIndex(c=>/chord sheet link/i.test(c||"")),out=[];
+ for(let k=h+1;k<rows.length;k++){const r=rows[k],t=(r[0]||"").trim(),u=safeUrl(r[li]);if(t&&u)out.push({t,a:(r[1]||"").trim(),link:u})}return out}
 async function putSongs(list){let i=0;while(i<list.length){await Promise.all(list.slice(i,i+20).map(([id,d])=>db.doc("songs/"+id).set(d)));i+=20}}
 async function importSongs(file){
  if(!file)return;const rows=parseCsv(await file.text());let msg="";
- const lib=parseLibrary(rows),cats=lib?null:parseCats(rows),sl=lib||cats?null:parseSongLib(rows);
+ const lk=parseLinks(rows),lib=lk?null:parseLibrary(rows),cats=lk||lib?null:parseCats(rows),sl=lk||lib||cats?null:parseSongLib(rows);
  const by=new Map(songs.map(x=>[x.id,x])),batch=new Map();
  const get=id=>batch.get(id)||Object.assign({},by.get(id)||{});
- if(lib){let nw=0,up=0;for(const x of lib){const id=sId(x.t),ex=by.get(id),d=get(id);delete d.id;
+ if(lk){let nw=0,up=0;const byK=new Map(),byK2=new Map();songs.forEach(x=>{byK.set(sKey(x.t),x.id);if(!byK2.has(sKey2(x.t)))byK2.set(sKey2(x.t),x.id)});
+  for(const x of lk){const id=byK.get(sKey(x.t))||byK2.get(sKey2(x.t))||sId(x.t),ex=by.get(id),d=get(id);delete d.id;
+   if(!ex&&!batch.has(id)){nw++;Object.assign(d,{t:x.t,a:x.a,sp:"fast"})}else if(!batch.has(id))up++;
+   d.link=x.link;if(!d.a&&x.a)d.a=x.a;d.cs=true;batch.set(id,d)}
+  msg=`Added chord-sheet links to ${batch.size} songs (${up} existing, ${nw} new songs added).`}
+ else if(lib){let nw=0,up=0;for(const x of lib){const id=sId(x.t),ex=by.get(id),d=get(id);delete d.id;
    Object.assign(d,{t:ex?ex.t:x.t,a:x.a||d.a||"",sp:ex&&ex.sp&&batch.has(id)?(x.sp==="slow"?"slow":d.sp):x.sp,rm:x.rm||d.rm||"",fav:!!(d.fav||x.fav),cs:!!(d.cs||x.cs)});
    if(!ex&&!batch.has(id))nw++;else if(!batch.has(id))up++;batch.set(id,d)}
   msg=`Imported ${batch.size} songs (${nw} new, ${up} updated). Links you added by hand were kept.`}
