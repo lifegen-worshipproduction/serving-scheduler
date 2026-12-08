@@ -20,6 +20,13 @@ do {
   files.push(...(j.files || [])); tok = j.nextPageToken || "";
 } while (tok);
 
+// Chord sheets that sit in the folder but that Google doesn't list to the key. Add a file id here to include one.
+const EXTRA_IDS = (process.env.DRIVE_EXTRA_IDS || "1p-yOIwp8vrDTmRpoRGCGy20dMPDdgtv_").split(/[\s,]+/).filter(Boolean);
+for (const id of EXTRA_IDS) {
+  if (files.some(f => f.id === id)) continue;
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=id,name,mimeType,webViewLink,modifiedTime&key=${KEY}`), j = await r.json();
+  if (r.ok) { files.push(j); console.log("Extra file added: " + j.name); } else console.log("Couldn't read extra file " + id + ": " + (j.error?.message || r.status));
+}
 const best = new Map(), skipped = [];
 for (const f of files) {
   const t = f.name.replace(/\.(docx|pdf)$/i, "").trim();
