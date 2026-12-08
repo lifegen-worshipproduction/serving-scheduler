@@ -16,7 +16,7 @@ do {
   const u = new URL("https://www.googleapis.com/drive/v3/files");
   u.search = new URLSearchParams({ q: `'${FOLDER}' in parents and trashed=false and mimeType!='application/vnd.google-apps.folder'`, fields: "nextPageToken,files(id,name,mimeType,webViewLink,modifiedTime)", pageSize: "1000", key: KEY, ...(tok ? { pageToken: tok } : {}) });
   const r = await fetch(u), j = await r.json();
-  if (!r.ok) { console.log("Couldn't read the Drive folder: " + (j.error?.message || r.status) + ". Check the API key and that the folder is shared as 'Anyone with the link'."); process.exit(0); }
+  if (!r.ok) { console.log("Couldn't read the Drive folder: " + (j.error?.message || r.status) + ". Check the API key and that the folder is shared as 'Anyone with the link'."); process.exit(1); }
   files.push(...(j.files || [])); tok = j.nextPageToken || "";
 } while (tok);
 
