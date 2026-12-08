@@ -7,8 +7,14 @@ service cloud.firestore {
       return signedIn() && mail() == 'cksingwell007@gmail.com'
         && (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'password');
     }
+    function verified() {
+      return request.auth.token.email_verified == true
+        || (request.auth.token.firebase.sign_in_provider == 'password'
+            && exists(/databases/$(database)/documents/allowed/$(mail()))
+            && get(/databases/$(database)/documents/allowed/$(mail())).data.get('pw', false) == true);
+    }
     function listed() {
-      return signedIn() && request.auth.token.email_verified == true
+      return signedIn() && verified()
         && exists(/databases/$(database)/documents/allowed/$(mail()));
     }
     function mgr() {
@@ -36,7 +42,7 @@ service cloud.firestore {
     }
 
     match /allowed/{email} {
-      allow get: if adm() || (signedIn() && request.auth.token.email_verified == true && mail() == email);
+      allow get: if adm() || (signedIn() && verified() && mail() == email);
       allow list, write: if adm();
     }
     match /members/{id}   { allow read: if adm() || listed(); allow write: if adm(); }

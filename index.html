@@ -135,7 +135,7 @@ const fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const dobj=s=>new Date(s+"T00:00");
 const lab=s=>dobj(s).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
 const DEF=()=>({events:[],maxWeak:1,deadline:"",slots:{"Worship Leader":1,"Co-Worship Leader":1,Singer:4,"Music Director":1,"MD Trainee":1,"Electric Guitar":2,"Acoustic Guitar":1,Piano:1,Keys:1,Violin:1,Bass:1,Drums:1,"Drum Tech":1,"FOH Sound":1,"IEM Sound":1,"Broadcast Sound":1,"Lights PIC":1,"Lights Trainer":1,"Projection Service":1,"Projection Sermon":1,"Show D":1,"FOH Trainee":0,"IEM Trainee":0,"Broadcast Trainee":0,"Lights Trainee":0}});
-let db=null,auth=null,mode="",failed=false,admin=false,adminBase=false,adminEmail="",showLogin=false,tab="home",cfg=DEF(),pubM=[],people={},members=[],blocks={},draft={},published={},roster={},me=null,wa="";
+let db=null,auth=null,mode="",failed=false,admin=false,adminBase=false,usesPw=false,adminEmail="",showLogin=false,tab="home",cfg=DEF(),pubM=[],people={},members=[],blocks={},draft={},published={},roster={},me=null,wa="";
 const pubS=[],admS=[],mineS=[],selfS=[],songS=[],breadS=[];
 let user="",listed=null,allowedAll={},editor=false,TGBOT="",lk=null,lkMade="",songs=[],SQ="",SSP="",SCAT="",SFAV=false,SCS=false,SED="",SADD=false,SMSG="",songEd=false,breadOk=false,bread=[];
 const canR=()=>admin||editor;
@@ -294,7 +294,7 @@ function vSetup(){const E=evs();
  <div class="card"><h2>Import / backup</h2><div class="row"><label>Import team &amp; services file: <input type="file" id="imp" accept=".json"></label></div><div class="row"><button data-exp="1">Download backup</button><span class="sub">Saves the team, services, roster and unavailable dates to your computer.</span></div></div>
  <div class="card"><h2>Who can sign in</h2><p class="sub">Only people whose email is on this list can open the app. Tick <b>Editor</b> next to a name to let them edit the draft roster (they can’t publish). ${Object.keys(emailOf()).filter(id=>mem(id)).length} of ${members.length} have an email.</p><textarea id="bulk" placeholder="Paste one per line:\nJane Tan, jane@email.com\nJohn Lee, john@email.com"></textarea><div class="row"><button class="pri" data-bulk="1">Add these emails</button><span class="sub">Names must match the team list. You can also type each email next to a name below.</span></div></div>
  <div class="card"><h2>Team members (${members.length})</h2><div class="row"><input type="text" id="nn" placeholder="Name"><button data-add="1">Add member</button></div>`;
- members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem"><b>${esc(m.name)}</b> <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <input type="email" data-em="${m.id}" value="${esc(emailOf()[m.id]||"")}" placeholder="email" style="width:190px"> <label title="Can edit the draft roster"><input type="checkbox" data-ed="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).role==="editor"?"checked":""}> Editor</label> <label title="Can add songs and chord sheet links"><input type="checkbox" data-sged="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).songs?"checked":""}> Songs</label> <label title="Can see and edit the Team Bread tab"><input type="checkbox" data-bred="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).bread?"checked":""}> Bread</label> ${adminBase?`<label title="Full Setup access: can change emails, team, services and permissions"><input type="checkbox" data-mgr="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).mgr?"checked":""}> Setup access</label>`:""} <button class="del" data-del="${m.id}">Remove</button>${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
+ members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem"><b>${esc(m.name)}</b> <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <input type="email" data-em="${m.id}" value="${esc(emailOf()[m.id]||"")}" placeholder="email" style="width:190px"> <label title="Can edit the draft roster"><input type="checkbox" data-ed="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).role==="editor"?"checked":""}> Editor</label> <label title="Can add songs and chord sheet links"><input type="checkbox" data-sged="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).songs?"checked":""}> Songs</label> <label title="Can see and edit the Team Bread tab"><input type="checkbox" data-bred="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).bread?"checked":""}> Bread</label> ${adminBase?`<label title="Allow this person to sign in with an email and password (create their account in Firebase first)"><input type="checkbox" data-pwl="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).pw?"checked":""}> Password login</label> <label title="Full Setup access: can change emails, team, services and permissions"><input type="checkbox" data-mgr="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).mgr?"checked":""}> Setup access</label>`:""} <button class="del" data-del="${m.id}">Remove</button>${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
 h+="</div>";
  if(!admin){const keep=h.split('<div class="card">').filter(p=>p.includes("Unavailable dates received")||p.includes("data-gen"));return keep.map(p=>'<div class="card">'+p).join("")}
  return h}
@@ -338,6 +338,7 @@ document.addEventListener("change",e=>{const t=e.target,D=t.dataset;
  else if(D.sged)setSongEd(D.sged,t.checked);
  else if(D.bred)setBreadOk(D.bred,t.checked);
  else if(D.mgr)setMgr(D.mgr,t.checked);
+ else if(D.pwl)setPw(D.pwl,t.checked);
  else if(D.bd){const [i,k]=D.bd.split("|"),r=bread.slice();r[+i]=Object.assign({},r[+i],{[k]:t.value});saveBread(r)}
  else if(D.lv)wr("people/"+D.lv,{level:+t.value},"update");
  else if(D.core)wr("people/"+D.core,{core:t.checked},"update");
@@ -496,11 +497,12 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="sgform")return;e.
 // ---------- who can sign in ----------
 const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 async function setEmail(id,val){const v=val.trim().toLowerCase(),old=emailOf()[id];if(v&&!okEmail(v)){alert("That doesn’t look like an email.");return}
- if(old&&old!==v)await db.doc("allowed/"+old).delete();if(v){const pv=allowedAll[old]||allowedAll[v]||{};await permSet(id,v,{role:pv.role,songs:pv.songs,bread:pv.bread,mgr:pv.mgr})}}
-const permSet=(id,em,o)=>{const pv=allowedAll[em]||{},f=Object.assign({role:pv.role,songs:pv.songs,bread:pv.bread,mgr:pv.mgr},o),d={memberId:id,name:(mem(id)||{}).name||""};if(f.role)d.role=f.role;if(f.songs)d.songs=true;if(f.bread)d.bread=true;if(f.mgr)d.mgr=true;return db.doc("allowed/"+em).set(d)};
+ if(old&&old!==v)await db.doc("allowed/"+old).delete();if(v){const pv=allowedAll[old]||allowedAll[v]||{};await permSet(id,v,{role:pv.role,songs:pv.songs,bread:pv.bread,mgr:pv.mgr,pw:pv.pw})}}
+const permSet=(id,em,o)=>{const pv=allowedAll[em]||{},f=Object.assign({role:pv.role,songs:pv.songs,bread:pv.bread,mgr:pv.mgr,pw:pv.pw},o),d={memberId:id,name:(mem(id)||{}).name||""};if(f.role)d.role=f.role;if(f.songs)d.songs=true;if(f.bread)d.bread=true;if(f.mgr)d.mgr=true;if(f.pw)d.pw=true;return db.doc("allowed/"+em).set(d)};
 async function setEditor(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{role:on?"editor":""})}
 async function setSongEd(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{songs:on})}
 async function setMgr(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{mgr:on})}
+async function setPw(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{pw:on})}
 async function setBreadOk(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{bread:on})}
 async function bulkEmails(){const ta=g("bulk"),miss=[];let n=0;
  for(const line of ta.value.split(/\n/)){const t=line.trim();if(!t)continue;const parts=t.split(/[,\t;]/).map(x=>x.trim()).filter(Boolean),em=(parts.find(x=>x.includes("@"))||"").toLowerCase(),nm=(parts.find(x=>!x.includes("@"))||"").toLowerCase();
@@ -602,7 +604,7 @@ function exportAll(){
 async function importFile(f){
  if(!f)return;
  try{const o=JSON.parse(await f.text());
-  if(Array.isArray(o.emails)){let n=0;for(const x of o.emails){const em=String(x.email||"").trim().toLowerCase();if(!x.id||!okEmail(em))continue;await permSet(x.id,em,x.bread?{bread:true}:{});n++}
+  if(Array.isArray(o.emails)){let n=0;for(const x of o.emails){const em=String(x.email||"").trim().toLowerCase();if(!x.id||!okEmail(em))continue;await permSet(x.id,em,Object.assign(x.bread?{bread:true}:{},x.pw?{pw:true}:{}));n++}
    if(!Array.isArray(o.members)){alert("Added "+n+" emails.");return}}
   if(!Array.isArray(o.members))throw new Error("This file has no team list");
   await Promise.all(o.members.flatMap(m=>[wr("members/"+m.id,{name:m.name}),wr("people/"+m.id,{level:+m.level||2,roles:m.roles||[],weak:m.weak||[],core:!!m.core})]));
@@ -622,7 +624,7 @@ async function useFirebase(conf,ADMIN){
  return{mode:"firebase",
   db:{doc:p=>{const r=F.doc(fs,p);return{set:d=>F.setDoc(r,d),update:d=>F.updateDoc(r,d),delete:()=>F.deleteDoc(r),onSnapshot:(n,e)=>F.onSnapshot(r,s=>n({exists:s.exists(),data:()=>s.data()}),e)}},
       collection:p=>{const c=F.collection(fs,p);return{onSnapshot:(n,e)=>F.onSnapshot(c,s=>n({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),e)}}},
-  auth:{signIn:(e,p)=>U.signInWithEmailAndPassword(au,e,p),google:async()=>{const pr=new U.GoogleAuthProvider();try{await U.signInWithPopup(au,pr)}catch(e){if(["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request","auth/operation-not-supported-in-this-environment"].includes(e.code)){await U.signInWithRedirect(au,pr)}else throw e}},sendLink:async e=>{try{localStorage.setItem("ss_link_email",e)}catch(x){}await U.sendSignInLinkToEmail(au,e,{url:location.origin+location.pathname,handleCodeInApp:true})},signOut:()=>U.signOut(au),onChange:cb=>U.onAuthStateChanged(au,u=>cb(u&&u.email?{email:u.email,admin:u.email.toLowerCase()===ADMIN}:null))}}}
+  auth:{signIn:(e,p)=>U.signInWithEmailAndPassword(au,e,p),google:async()=>{const pr=new U.GoogleAuthProvider();try{await U.signInWithPopup(au,pr)}catch(e){if(["auth/popup-blocked","auth/popup-closed-by-user","auth/cancelled-popup-request","auth/operation-not-supported-in-this-environment"].includes(e.code)){await U.signInWithRedirect(au,pr)}else throw e}},sendLink:async e=>{try{localStorage.setItem("ss_link_email",e)}catch(x){}await U.sendSignInLinkToEmail(au,e,{url:location.origin+location.pathname,handleCodeInApp:true})},changePw:async p=>{await U.updatePassword(au.currentUser,p)},signOut:()=>U.signOut(au),onChange:cb=>U.onAuthStateChanged(au,u=>cb(u&&u.email?{email:u.email,admin:u.email.toLowerCase()===ADMIN,pw:(u.providerData||[]).some(p=>p.providerId==="password")}:null))}}}
 function useLocal(){
  let store={};try{store=JSON.parse(localStorage.getItem("ss_preview_v1")||"{}")}catch(e){}
  const subs=[],cbs=[];let cur=null;
@@ -635,7 +637,7 @@ function useLocal(){
   db:{doc:p=>({set:async d=>{store[p]=clone(d);persist();emit()},update:async d=>{if(!store[p])throw new Error("No such document");store[p]=Object.assign({},store[p],clone(d));persist();emit()},delete:async()=>{delete store[p];persist();emit()},
       onSnapshot:(n,e)=>watch(p,()=>({exists:!!store[p],data:()=>clone(store[p])}),n,e)}),
       collection:p=>({onSnapshot:(n,e)=>watch(p,()=>({docs:Object.keys(store).filter(k=>k.startsWith(p+"/")&&k.split("/").length===p.split("/").length+1).map(k=>({id:k.split("/").pop(),data:()=>clone(store[k])}))}),n,e)})},
-  auth:{signIn:async(e,p)=>{if(p!=="demo")throw new Error("bad password");cur={email:e||"preview@local",admin:true};cbs.forEach(c=>c(cur));emit()},sendLink:async e=>{cur={email:e,admin:false};cbs.forEach(c=>c(cur));emit()},google:async()=>{},signOut:async()=>{cur=null;cbs.forEach(c=>c(null))},onChange:cb=>{cbs.push(cb);setTimeout(()=>cb(cur))}}}}
+  auth:{changePw:async()=>{},signIn:async(e,p)=>{if(p!=="demo")throw new Error("bad password");cur={email:e||"preview@local",admin:true};cbs.forEach(c=>c(cur));emit()},sendLink:async e=>{cur={email:e,admin:false};cbs.forEach(c=>c(cur));emit()},google:async()=>{},signOut:async()=>{cur=null;cbs.forEach(c=>c(null))},onChange:cb=>{cbs.push(cb);setTimeout(()=>cb(cur))}}}}
 
 // ---------- live data ----------
 const stop=a=>a.splice(0).forEach(u=>{try{u()}catch(e){}});
@@ -660,8 +662,8 @@ function renderFoot(){
  const f=g("foot"),mb=g("modebar");
  mb.innerHTML=mode==="local"?`<div class="card" style="border-color:var(--mid)"><b>Preview mode.</b> Data is saved only in this browser. Fill in <code>firebase-config.js</code> to go live. Admin password here: <code>demo</code></div>`:"";
  if(!db){f.innerHTML="";return}
- f.innerHTML=user?`Signed in as ${esc(user)} · <a href="#" data-so="1" style="display:inline-block;padding:12px 10px;touch-action:manipulation">Sign out</a>`:showLogin?`<form id="lf" class="row"><input type="email" id="le" placeholder="Admin email" autocomplete="username"><input type="password" id="lp" placeholder="Password" autocomplete="current-password"><button class="pri" type="submit">Sign in</button><span id="lm" class="warn"></span></form>`:`<a href="#" data-si="1" style="display:inline-block;padding:14px 18px;margin:-6px -4px;touch-action:manipulation">Admin sign in</a>`}
-document.addEventListener("click",e=>{const a=e.target.closest("a[data-si],a[data-so]");if(!a)return;e.preventDefault();if(a.hasAttribute("data-si")){showLogin=true;renderFoot();const x=g("le");if(x){x.focus();try{x.scrollIntoView({block:"center"})}catch(z){}}}else auth.signOut()});
+ f.innerHTML=user?`Signed in as ${esc(user)} · ${usesPw?`<a href="#" data-cpw="1" style="display:inline-block;padding:12px 10px">Change password</a> · `:""}<a href="#" data-so="1" style="display:inline-block;padding:12px 10px;touch-action:manipulation">Sign out</a>`:showLogin?`<form id="lf" class="row"><input type="email" id="le" placeholder="Email" autocomplete="username"><input type="password" id="lp" placeholder="Password" autocomplete="current-password"><button class="pri" type="submit">Sign in</button><span id="lm" class="warn"></span></form>`:(/[?&]pw(=|&|$)/.test(location.search)?`<a href="#" data-si="1" style="display:inline-block;padding:14px 18px;margin:-6px -4px;touch-action:manipulation">Sign in with a password</a>`:"")}
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-si],a[data-so],a[data-cpw]");if(!a)return;e.preventDefault();if(a.hasAttribute("data-cpw")){const p=prompt("Type a new password (at least 6 characters):");if(!p)return;if(p.length<6){alert("Too short. Use at least 6 characters.");return}auth.changePw(p).then(()=>alert("Password changed.")).catch(x=>alert(x.code==="auth/requires-recent-login"?"Please sign out, sign in again, then change your password.":"Could not change it: "+(x.code||x.message)));return}if(a.hasAttribute("data-si")){showLogin=true;renderFoot();const x=g("le");if(x){x.focus();try{x.scrollIntoView({block:"center"})}catch(z){}}}else auth.signOut()});
 document.addEventListener("submit",async e=>{if(e.target.id==="ef"){e.preventDefault();const m=g("em2"),v=g("ee").value.trim();if(!okEmail(v)){m.textContent="Please enter a valid email.";return}m.textContent="Sending…";try{await auth.sendLink(v);m.textContent=mode==="firebase"?"Link sent to "+v+". Open it on this device (check spam too).":""}catch(x){m.textContent="Could not send the link: "+(x.code||x.message)}return}
  if(e.target.id!=="lf")return;e.preventDefault();const m=g("lm");m.textContent="";try{await auth.signIn(g("le").value.trim(),g("lp").value);showLogin=false}catch(err){m.textContent="Could not sign in. Check the email and password."}});
 
@@ -677,7 +679,7 @@ document.addEventListener("submit",async e=>{if(e.target.id==="ef"){e.preventDef
  auth.onChange(u=>{
   popDone=false;document.getElementById("pop")?.remove();
   stop(pubS);stop(admS);stop(mineS);stop(selfS);stop(songS);songs=[];songEd=false;stop(breadS);bread=[];breadOk=false;
-  user=u?u.email:"";adminBase=!!(u&&u.admin);admin=adminBase;editor=false;adminEmail=user;listed=null;
+  user=u?u.email:"";usesPw=!!(u&&u.pw);adminBase=!!(u&&u.admin);admin=adminBase;editor=false;adminEmail=user;listed=null;
   draft={};people={};blocks={};published={};pubM=[];members=[];allowedAll={};cfg=DEF();me=null;setRoster();
   if(u){
    if(admin){try{me=localStorage.getItem("me")}catch(x){}}
