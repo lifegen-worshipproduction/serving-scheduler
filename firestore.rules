@@ -17,6 +17,9 @@ service cloud.firestore {
     function songEd() {
       return listed() && get(/databases/$(database)/documents/allowed/$(mail())).data.get('songs', false) == true;
     }
+    function breadEd() {
+      return listed() && get(/databases/$(database)/documents/allowed/$(mail())).data.get('bread', false) == true;
+    }
     function songsOpen() {
       return get(/databases/$(database)/documents/config/main).data.get('songsPublic', false) == true;
     }
@@ -37,6 +40,7 @@ service cloud.firestore {
     match /published/{id} { allow read: if isAdmin() || listed(); allow write: if isAdmin(); }
     match /people/{id}    { allow read: if staff(); allow write: if isAdmin(); }
     match /songs/{id}     { allow read: if isAdmin() || songEd() || (listed() && songsOpen()); allow write: if isAdmin() || songEd(); }
+    match /bread/{id}     { allow read, write: if isAdmin() || breadEd(); }
     match /links/{id} {
       allow get: if staff() || (listed() && myMemberId() == id);
       allow create: if listed() && myMemberId() == id
