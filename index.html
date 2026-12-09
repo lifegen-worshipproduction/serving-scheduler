@@ -455,7 +455,6 @@ function songForm(x){x=x||{};const o=(v,t)=>`<option value="${v}" ${(x.sp||"fast
  return `<form id="sgform" data-id="${esc(x.id||"")}" class="svg" style="width:100%">
  <label class="f w2"><span>Song title</span><input type="text" name="t" value="${esc(x.t||"")}" ${x.id&&!adminBase?"readonly":""} required></label>
  <label class="f w2"><span>Artist / band</span><input type="text" name="a" value="${esc(x.a||"")}"></label>
- <label class="f"><span>Speed</span><select name="sp">${o("fast","Fast / mid-fast")}${o("slow","Mid / slow")}</select></label>
  <label class="f"><span>Key</span><input type="text" name="key" value="${esc(x.key||"")}" placeholder="e.g. G"></label>
  <label class="f w2"><span>Chord / lyric sheet link</span><input type="text" name="link" value="${esc(x.link||"")}" placeholder="Paste the Google Drive link"></label>
  <label class="f w2"><span>YouTube link</span><input type="text" name="yt" value="${esc(x.yt||"")}"></label>
@@ -500,7 +499,7 @@ document.addEventListener("input",e=>{if(e.target.id==="sgq"){SQ=e.target.value;
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="sgimp")importSongs(t.files[0]).then(()=>{t.value=""});else if(t.id==="sgfold"){cfg.songFolder=t.value.trim();saveCfg().then(render)}});
 document.addEventListener("submit",async e=>{if(e.target.id!=="sgform")return;e.preventDefault();const f=e.target,old=f.dataset.id,v=n=>(f.elements[n].value||"").trim(),t=(old&&!adminBase?(songs.find(x=>x.id===old)||{}).t:null)||v("t");
  if(!t)return;const id=old||sId(t);if(!old&&songs.some(x=>x.id===id)){alert("That song is already in the library.");return}
- const ex=songs.find(x=>x.id===id)||{},d=Object.assign({},ex,{t,a:v("a"),sp:v("sp")||"fast",key:v("key"),link:safeUrl(v("link")),yt:safeUrl(v("yt")),rm:v("rm"),cat:v("cat").split(",").map(x=>x.trim()).filter(Boolean),fav:f.elements.fav.checked});delete d.id;
+ const ex=songs.find(x=>x.id===id)||{},d=Object.assign({},ex,{t,a:v("a"),sp:ex.sp||"fast",key:v("key"),link:safeUrl(v("link")),yt:safeUrl(v("yt")),rm:v("rm"),cat:v("cat").split(",").map(x=>x.trim()).filter(Boolean),fav:f.elements.fav.checked});delete d.id;
  await db.doc("songs/"+id).set(d);SED="";SADD=false;render()});
 // ---------- who can sign in ----------
 const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
