@@ -41,6 +41,11 @@ service cloud.firestore {
         || (request.time.toMillis() >= c.get('openAt', 0) && request.time.toMillis() <= c.closeAt);
     }
 
+    // Last sign-in per person, written only by the server job (scripts/signins.mjs)
+    match /seen/{email} {
+      allow read: if adm();
+      allow write: if false;
+    }
     match /allowed/{email} {
       allow get: if adm() || (signedIn() && verified() && mail() == email);
       allow list, write: if adm();

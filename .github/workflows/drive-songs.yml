@@ -21,3 +21,4 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           export GCLOUD_PROJECT=serving-scheduler
           node scripts/drive-songs.mjs
+          node scripts/signins.mjs
