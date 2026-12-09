@@ -51,9 +51,16 @@ if (skipped.length) console.log("Skipped (not single songs): " + skipped.join(" 
 for (const [k, x] of best) {
   const ex = byK.get(sKey(x.title)) || byK2.get(k) || songs.find(z => z.id === sId(x.title)); // a renamed song keeps its original id, so it still matches
   if (ex) { had++; if (!ex.link) { await db.doc("songs/" + ex.id).set({ link: x.url, cs: true }, { merge: true }); linked++; } }
-  else { console.log("Adding: " + x.title); await db.doc("songs/" + sId(x.title)).set({ t: x.title, a: x.art, sp: "fast", fav: false, cs: true, link: x.url }, { merge: true }); added++; }
+  else { console.log("Adding: " + x.title); await db.doc("songs/" + sId(x.title)).set({ t: x.title, a: /bethel/i.test(x.art) ? "Bethel Music" : x.art, sp: "fast", fav: false, cs: true, link: x.url }, { merge: true }); added++; }
 }
 const move = files.filter(f => /move/i.test(f.name)).map(f => f.name);
 console.log("Files with 'move' in the name: " + (move.join(" | ") || "none"));
 console.log(`${had} already on the website.`);
+// House rule: every Bethel song is labelled "Bethel Music".
+let relabelled = 0;
+for (const s of (await db.collection("songs").get()).docs) {
+  const a = s.data().a || "";
+  if (/bethel/i.test(a) && a !== "Bethel Music") { await s.ref.set({ a: "Bethel Music" }, { merge: true }); relabelled++; }
+}
+console.log(`${relabelled} songs relabelled as Bethel Music.`);
 console.log(`Drive folder: ${files.length} files. ${added} new songs added, ${linked} existing songs given a chord-sheet link.`);
