@@ -3,7 +3,7 @@
 // The folder must be shared as "Anyone with the link can view". Existing songs only get a link if they have none.
 import admin from "firebase-admin";
 
-const KEY = process.env.DRIVE_API_KEY, FOLDER = process.env.DRIVE_FOLDER_ID || "1X0A5C5L_xbIPYsbNwRK3GGl_O3uezhTM";
+const KEY = process.env.DRIVE_API_KEY, FOLDERS = (process.env.DRIVE_FOLDER_ID || "1X0A5C5L_xbIPYsbNwRK3GGl_O3uezhTM,1zknGLG30iSQIqNo5SWvcAcaYxrXmSCHF").split(/[\s,]+/).filter(Boolean); // 2nd = shared copies of sheets owned by a private work account
 if (!KEY) { console.log("Drive song sync is not set up yet (missing DRIVE_API_KEY). Nothing to do."); process.exit(0); }
 
 const sKey = t => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -11,17 +11,19 @@ const sKey2 = t => sKey(String(t || "").replace(/\(.*?\)/g, ""));
 const sId = t => sKey(t).replace(/ /g, "-") || "song";
 const SKIP = /NIGHT 1|SIBKL 30th|Extra Songs|WorshipSheet|Feliz Navidad|Hark the Herald|O Holy Night|Joy To The World/i;
 
-const files = []; let tok = "";
-do {
-  const u = new URL("https://www.googleapis.com/drive/v3/files");
-  u.search = new URLSearchParams({ q: `'${FOLDER}' in parents and trashed=false and mimeType!='application/vnd.google-apps.folder'`, fields: "nextPageToken,files(id,name,mimeType,webViewLink,modifiedTime)", pageSize: "1000", key: KEY, ...(tok ? { pageToken: tok } : {}) });
-  const r = await fetch(u), j = await r.json();
-  if (!r.ok) { console.log("Couldn't read the Drive folder: " + (j.error?.message || r.status) + ". Check the API key and that the folder is shared as 'Anyone with the link'."); process.exit(1); }
-  files.push(...(j.files || [])); tok = j.nextPageToken || "";
-} while (tok);
-
+const files = [];
+for (const FOLDER of FOLDERS) {
+  let tok = "";
+  do {
+    const u = new URL("https://www.googleapis.com/drive/v3/files");
+    u.search = new URLSearchParams({ q: `'${FOLDER}' in parents and trashed=false and mimeType!='application/vnd.google-apps.folder'`, fields: "nextPageToken,files(id,name,mimeType,webViewLink,modifiedTime)", pageSize: "1000", key: KEY, ...(tok ? { pageToken: tok } : {}) });
+    const r = await fetch(u), j = await r.json();
+    if (!r.ok) { console.log("Couldn't read the Drive folder " + FOLDER + ": " + (j.error?.message || r.status) + ". Check the API key and that the folder is shared as 'Anyone with the link'."); process.exit(1); }
+    files.push(...(j.files || [])); tok = j.nextPageToken || "";
+  } while (tok);
+}
 // Chord sheets that sit in the folder but that Google doesn't list to the key. Add a file id here to include one.
-const EXTRA_IDS = (process.env.DRIVE_EXTRA_IDS || "1o3lw8VAz8NibhsyQvCeU48hKlfkPgUVb").split(/[\s,]+/).filter(Boolean);
+const EXTRA_IDS = (process.env.DRIVE_EXTRA_IDS || "").split(/[\s,]+/).filter(Boolean);
 for (const id of EXTRA_IDS) {
   if (files.some(f => f.id === id)) continue;
   const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=id,name,mimeType,webViewLink,modifiedTime&key=${KEY}`), j = await r.json();
