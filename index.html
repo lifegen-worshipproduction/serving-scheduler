@@ -132,7 +132,9 @@ html,body{overscroll-behavior-y:contain}
 /* phones: floating dock at the bottom; the open tab grows into a coloured pill */
 .tabs .ic{display:none}
 @media (max-width:700px){
- body{padding-bottom:104px}
+ html,body{height:100%;overflow:hidden}
+ body{padding-bottom:0}
+ main{position:fixed;inset:0;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
  #tabs{--tc:#e9e3d8;position:fixed;transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform;backface-visibility:hidden;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;margin:0;padding:6px;background:#1f1d1b;border:1px solid rgba(255,255,255,.08);border-radius:28px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:2px;overflow:visible;box-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2)}
  #tabs:empty{display:none}
  #tabs>button{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-width:46px;height:46px;padding:0 12px;margin:0;border:0;border-radius:22px;background:transparent;color:rgba(255,255,255,.66);font:700 13px/1 system-ui,sans-serif;letter-spacing:.02em;text-transform:none;white-space:nowrap;transition:background .25s,color .25s,padding .3s cubic-bezier(.3,1.3,.5,1);-webkit-tap-highlight-color:transparent}
@@ -225,7 +227,8 @@ function generate(){const cnt={},last={},out={};members.forEach(m=>cnt[m.id]=0);
 function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+(e.v?" ("+e.v+")":"")+(e.r?"\nRehearsal: "+e.r+(e.rdate?" "+e.rdate:"")+(e.rt?" "+e.rt:""):"")+"\n"+ROLES.map(r=>{const n=slotsOf(e.d,r).map(id=>(mem(id)||{}).name).filter(Boolean);return n.length?r+": "+n.join(", "):""}).filter(Boolean).join("\n")).join("\n\n")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 let lastTab="";
-function render(){const y=window.scrollY,same=lastTab===tab,ae=document.activeElement,k=ae&&ae.dataset?Object.keys(ae.dataset).map(x=>x+"="+ae.dataset[x]).join("&"):"";lastTab=tab;render0();if(same&&Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
+const SCR=()=>matchMedia("(max-width:700px)").matches?document.querySelector("main"):document.scrollingElement||document.documentElement;
+function render(){const sc=SCR(),y=sc.scrollTop,same=lastTab===tab,ae=document.activeElement,k=ae&&ae.dataset?Object.keys(ae.dataset).map(x=>x+"="+ae.dataset[x]).join("&"):"";lastTab=tab;render0();if(same&&Math.abs(sc.scrollTop-y)>2)sc.scrollTop=y}
 function render0(){
  const E=evs(),gate=!user?"login":(!admin&&listed===false)?"nolist":(!admin&&listed===null)?"wait":"";
  const tabs=[["home","Home"],["roster","Full roster"],["mine","Unavailable dates"]];if(songsVisible())tabs.splice(3,0,["songs","Chord sheets"]);if(canB())tabs.splice(2,0,["bread","Team Bread"]);if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
@@ -751,7 +754,7 @@ document.addEventListener("submit",async e=>{if(e.target.id==="ef"){e.preventDef
 // Pull down from the top of the page to reload (home-screen apps have no reload button)
 (function(){let y0=0,dy=0,live=false,busy=false;const pill=document.createElement("div");
  pill.setAttribute("aria-live","polite");pill.style.cssText="position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-70px);padding:8px 16px;border-radius:99px;background:var(--ink);color:var(--bg);font:600 13px system-ui,sans-serif;z-index:200;pointer-events:none;opacity:0;transition:opacity .15s";document.body.appendChild(pill);
- const atTop=()=>(window.scrollY||document.documentElement.scrollTop||0)<=0;
+ const atTop=()=>(SCR().scrollTop||0)<=0;
  addEventListener("touchstart",e=>{live=false;dy=0;if(busy||e.touches.length!==1||!atTop())return;if(e.target.closest("input,textarea,select,[contenteditable]"))return;y0=e.touches[0].clientY;live=true},{passive:true});
  addEventListener("touchmove",e=>{if(!live)return;dy=e.touches[0].clientY-y0;if(dy<=0||!atTop()){pill.style.opacity=0;return}const d=Math.min(dy,110);pill.textContent=d>=80?"Release to refresh":"Pull to refresh";pill.style.opacity=Math.min(1,d/50);pill.style.transform="translate(-50%,"+(d*0.5-40)+"px)"},{passive:true});
  addEventListener("touchend",()=>{if(!live)return;live=false;if(dy>=80&&atTop()){busy=true;pill.textContent="Refreshing…";pill.style.opacity=1;pill.style.transform="translate(-50%,12px)";setTimeout(()=>location.reload(),150)}else{pill.style.opacity=0}dy=0},{passive:true});
