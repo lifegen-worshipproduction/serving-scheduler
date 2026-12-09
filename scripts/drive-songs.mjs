@@ -21,7 +21,7 @@ do {
 } while (tok);
 
 // Chord sheets that sit in the folder but that Google doesn't list to the key. Add a file id here to include one.
-const EXTRA_IDS = (process.env.DRIVE_EXTRA_IDS || "1p-yOIwp8vrDTmRpoRGCGy20dMPDdgtv_").split(/[\s,]+/).filter(Boolean);
+const EXTRA_IDS = (process.env.DRIVE_EXTRA_IDS || "1o3lw8VAz8NibhsyQvCeU48hKlfkPgUVb").split(/[\s,]+/).filter(Boolean);
 for (const id of EXTRA_IDS) {
   if (files.some(f => f.id === id)) continue;
   const r = await fetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=id,name,mimeType,webViewLink,modifiedTime&key=${KEY}`), j = await r.json();
@@ -29,7 +29,7 @@ for (const id of EXTRA_IDS) {
 }
 const best = new Map(), skipped = [];
 for (const f of files) {
-  const t = f.name.replace(/\.(docx|pdf)$/i, "").trim();
+  const t = f.name.replace(/\.(docx|pdf)$/i, "").replace(/^Copy of\s+/i, "").trim();
   if (SKIP.test(t)) { skipped.push(f.name); continue; }
   const m = t.match(/^(.*?)\s+[-–]\s+(.*)$/);
   let title = (m ? m[1] : t).trim(); const art = (m ? m[2] : "").replace(/\.$/, "").trim();
