@@ -469,10 +469,6 @@ function vSongs(){
  return `<p class="eyebrow">Library</p><h2 class="hello" style="font-size:clamp(34px,6vw,64px)">Chord sheets</h2>
  ${admin?(cfg.songsPublic?`<div class="card"><b>Visible to the team.</b> <button data-sg="hide">Hide from the team</button></div>`:`<div class="card" style="border-color:var(--mid)"><b>Hidden from the team.</b> Only you and the people you tick “Chord sheets” for can see this tab. <p style="margin:10px 0 0"><button class="pri" data-sg="show">Show to the team</button></p></div>`):(songEd&&!cfg.songsPublic?`<div class="card" style="border-color:var(--mid)"><b>Not shown to the team yet.</b> Only you and Cynthia can see this tab.</div>`:"")}
  ${SMSG?`<div class="card"><b>✓</b> ${esc(SMSG)}</div>`:""}
- ${canS()?`<div class="card"><h2>Manage chord sheets</h2><p class="m" style="margin:0 0 12px;color:var(--mut)">In Google Sheets, open a tab (Song Library, Song Categories or Song Lib), choose <b>File → Download → Comma-separated values</b>, then upload it here. Importing again later only adds or updates songs; links you typed in are kept.</p>
-  <div class="row"><label class="btno" style="cursor:pointer">Import a song sheet (CSV)<input type="file" id="sgimp" accept=".csv,text/csv" hidden></label><button data-sg="add">Add a chord sheet</button></div>
-  ${admin?`<label class="f" style="margin-top:10px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:var(--mut);font-weight:600">Folder with all chord sheets (shown to the team as one button)</span><input type="text" id="sgfold" value="${esc(cfg.songFolder||"")}" placeholder="Paste the Google Drive folder link"></label>`:""}
-  ${SADD?`<div style="margin-top:14px">${songForm()}</div>`:""}</div>`:""}
  <div class="card sgf"><div class="row"><input type="text" id="sgq" placeholder="Search by song title or artist" value="${esc(SQ)}" style="flex:1;min-width:200px"><span class="m" id="sgcount" style="color:var(--mut)"></span></div>
 </div>
  <div class="card" id="sglist"></div>`}
