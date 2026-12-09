@@ -49,7 +49,7 @@ let added = 0, linked = 0, had = 0;
 console.log(`Songs already on the website: ${songs.length}. Different songs found in Drive: ${best.size}.`);
 if (skipped.length) console.log("Skipped (not single songs): " + skipped.join(" | "));
 for (const [k, x] of best) {
-  const ex = byK.get(sKey(x.title)) || byK2.get(k);
+  const ex = byK.get(sKey(x.title)) || byK2.get(k) || songs.find(z => z.id === sId(x.title)); // a renamed song keeps its original id, so it still matches
   if (ex) { had++; if (!ex.link) { await db.doc("songs/" + ex.id).set({ link: x.url, cs: true }, { merge: true }); linked++; } }
   else { console.log("Adding: " + x.title); await db.doc("songs/" + sId(x.title)).set({ t: x.title, a: x.art, sp: "fast", fav: false, cs: true, link: x.url }, { merge: true }); added++; }
 }
