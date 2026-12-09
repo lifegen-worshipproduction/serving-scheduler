@@ -9,7 +9,8 @@ if (!KEY) { console.log("Drive song sync is not set up yet (missing DRIVE_API_KE
 const sKey = t => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const sKey2 = t => sKey(String(t || "").replace(/\(.*?\)/g, ""));
 const sId = t => sKey(t).replace(/ /g, "-") || "song";
-const SKIP = /NIGHT 1|SIBKL 30th|Extra Songs|WorshipSheet|Feliz Navidad|Hark the Herald|O Holy Night|Joy To The World/i;
+const SKIP = /NIGHT 1|SIBKL 30th|Extra Songs|WorshipSheet/i;
+const XMAS = /Feliz Navidad|Hark the Herald|O Holy Night|Joy To The World/i;   // filed under the Christmas category
 
 const files = [];
 for (const FOLDER of FOLDERS) {
@@ -45,17 +46,17 @@ admin.initializeApp(); const db = admin.firestore();
 const songs = (await db.collection("songs").get()).docs.map(d => ({ id: d.id, ...d.data() }));
 const byK = new Map(), byK2 = new Map();
 for (const s of songs) { byK.set(sKey(s.t), s); if (!byK2.has(sKey2(s.t))) byK2.set(sKey2(s.t), s); }
-let added = 0, linked = 0, had = 0;
+let added = 0, linked = 0, had = 0, xm = 0;
 console.log(`Songs already on the website: ${songs.length}. Different songs found in Drive: ${best.size}.`);
 if (skipped.length) console.log("Skipped (not single songs): " + skipped.join(" | "));
 for (const [k, x] of best) {
   const ex = byK.get(sKey(x.title)) || byK2.get(k) || songs.find(z => z.id === sId(x.title)); // a renamed song keeps its original id, so it still matches
-  if (ex) { had++; if (!ex.link) { await db.doc("songs/" + ex.id).set({ link: x.url, cs: true }, { merge: true }); linked++; } }
-  else { console.log("Adding: " + x.title); await db.doc("songs/" + sId(x.title)).set({ t: x.title, a: /bethel/i.test(x.art) ? "Bethel Music" : x.art, sp: "fast", fav: false, cs: true, link: x.url }, { merge: true }); added++; }
+  if (ex) { had++; if (XMAS.test(x.title) && !(ex.cat || []).includes("Christmas")) { await db.doc("songs/" + ex.id).set({ cat: admin.firestore.FieldValue.arrayUnion("Christmas") }, { merge: true }); xm++; } if (!ex.link) { await db.doc("songs/" + ex.id).set({ link: x.url, cs: true }, { merge: true }); linked++; } }
+  else { console.log("Adding: " + x.title); await db.doc("songs/" + sId(x.title)).set({ t: x.title, a: /bethel/i.test(x.art) ? "Bethel Music" : x.art, sp: "fast", fav: false, cs: true, link: x.url, ...(XMAS.test(x.title) ? { cat: ["Christmas"] } : {}) }, { merge: true }); added++; }
 }
 const move = files.filter(f => /move/i.test(f.name)).map(f => f.name);
 console.log("Files with 'move' in the name: " + (move.join(" | ") || "none"));
-console.log(`${had} already on the website.`);
+console.log(`${had} already on the website. ${xm} existing Christmas songs filed under Christmas.`);
 // House rule: every Bethel song is labelled "Bethel Music".
 let relabelled = 0;
 for (const s of (await db.collection("songs").get()).docs) {
