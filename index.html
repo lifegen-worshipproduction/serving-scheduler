@@ -116,6 +116,30 @@ td select:hover,td select:focus{border-color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .bt{width:100%;border-collapse:collapse}.bt td,.bt th{padding:6px 8px;text-align:left;vertical-align:middle}.bt tr.past{opacity:.5}.bt input{font:inherit;padding:8px;border:1px solid var(--line,#ddd);border-radius:8px;min-width:140px}
 html,body{overscroll-behavior-y:contain}
+/* roster: row labels stay put while scrolling sideways */
+.wrap td:first-child{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:1px 0 0 var(--line)}
+.wrap tr.grp td:first-child{position:static;box-shadow:none}
+.wrap.card{padding:0}
+/* setup sections that open and close */
+.colh{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;-webkit-user-select:none;user-select:none}
+.colh::after{content:"▾";font-size:15px;color:var(--mut)}
+.card.col>.colh::after{content:"▸"}
+.card.col>:not(.colh){display:none}
+.card.col>.colh{margin-bottom:0}
+/* chord sheets: A–Z jump row */
+.az{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.az::-webkit-scrollbar{display:none}
+.az button{flex:none;min-width:32px;min-height:32px;padding:0 6px;font-size:13px;border-radius:8px}
+/* phones: main tabs become a bar at the bottom of the screen */
+@media (max-width:700px){
+ body{padding-bottom:88px}
+ #tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);display:flex;flex-wrap:nowrap;overflow:visible;gap:2px;box-shadow:0 -4px 16px rgba(0,0,0,.07)}
+ #tabs:empty{display:none}
+ #tabs>button{flex:1 1 0;min-width:0;min-height:50px;padding:6px 2px;font-size:11px;letter-spacing:.03em;line-height:1.15;white-space:normal;border:0;border-radius:10px;text-transform:uppercase}
+ #tabs>button.on{background:var(--ink);color:var(--bg)}
+ #tabs .more{position:absolute;right:8px;bottom:calc(100% + 8px);display:flex;flex-direction:column;gap:2px;min-width:200px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+ #tabs .more button{text-align:left;min-height:46px;padding:10px 12px;font-size:14px;letter-spacing:.02em;border:0;border-radius:10px;text-transform:none;white-space:nowrap}
+ #tabs .more button.on{background:var(--ink);color:var(--bg)}
+}
 </style></head><body><main>
 <div id="snow"></div><header class="top"><span class="brand"><img src="logo-worship.png" alt="LifeGen" id="logo"></span><button class="ib" id="mn" title="Dark / light" aria-label="Dark or light mode">🌙</button><button class="ib av" id="av" title="Who am I?">?</button></header>
 <p class="sub" id="sub">Loading…</p>
@@ -138,7 +162,7 @@ const lab=s=>dobj(s).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",m
 const DEF=()=>({events:[],maxWeak:1,deadline:"",slots:{"Worship Leader":1,"Co-Worship Leader":1,Singer:4,"Music Director":1,"MD Trainee":1,"Electric Guitar":2,"Acoustic Guitar":1,Piano:1,Keys:1,Violin:1,Bass:1,Drums:1,"Drum Tech":1,"FOH Sound":1,"IEM Sound":1,"Broadcast Sound":1,"Lights PIC":1,"Lights Trainer":1,"Projection Service":1,"Projection Sermon":1,"Show D":1,"FOH Trainee":0,"IEM Trainee":0,"Broadcast Trainee":0,"Lights Trainee":0}});
 let db=null,auth=null,mode="",failed=false,admin=false,adminBase=false,usesPw=false,adminEmail="",showLogin=false,tab="home",cfg=DEF(),pubM=[],people={},members=[],blocks={},draft={},published={},roster={},me=null,wa="";
 const pubS=[],admS=[],mineS=[],selfS=[],songS=[],breadS=[];
-let user="",listed=null,allowedAll={},seenAll={},editor=false,TGBOT="",lk=null,lkMade="",songs=[],SQ="",SSP="",SCAT="",SFAV=false,SCS=false,SED="",SADD=false,SMSG="",songEd=false,breadOk=false,bread=[];
+let moreOpen=false,colS={},TSQ="",SNEW=false,user="",listed=null,allowedAll={},seenAll={},editor=false,TGBOT="",lk=null,lkMade="",songs=[],SQ="",SSP="",SCAT="",SFAV=false,SCS=false,SED="",SADD=false,SMSG="",songEd=false,breadOk=false,bread=[];
 const canR=()=>admin||editor;
 const NOTE0="Hi team! 👋 We’re now planning the schedule for next quarter. As usual, please do your best to keep your unavailable dates to a minimum, and submit them here before the deadline.\n\nTry to avoid dates close to big events.\n\nThank you for serving! 🙏";
 const noteTxt=()=>(cfg.note!=null&&cfg.note!==""?cfg.note:NOTE0);
@@ -195,17 +219,29 @@ function render(){const y=window.scrollY,same=lastTab===tab,ae=document.activeEl
 function render0(){
  const E=evs(),gate=!user?"login":(!admin&&listed===false)?"nolist":(!admin&&listed===null)?"wait":"";
  const tabs=[["home","My serving"],["roster","Full roster"],["mine","Unavailable dates"]];if(songsVisible())tabs.splice(3,0,["songs","Chord sheets"]);if(canB())tabs.splice(2,0,["bread","Team Bread"]);if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
- document.getElementById("tabs").innerHTML=gate?"":tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
+ const mob=matchMedia("(max-width:700px)").matches,short={home:"Serving",roster:"Roster",bread:"Bread",mine:"Dates",songs:"Chords",setup:"Setup"};
+ let bar=tabs,more=[];if(mob&&tabs.length>5){bar=tabs.slice(0,4);more=tabs.slice(4)}
+ const tb=(t,lab)=>`<button data-tab="${t[0]}" class="${tab===t[0]?"on":""}">${lab}</button>`;
+ document.getElementById("tabs").innerHTML=gate?"":bar.map(t=>tb(t,mob?(short[t[0]]||t[1]):t[1])).join("")+(more.length?`<button data-more="1" class="${more.some(t=>t[0]===tab)?"on":""}" aria-expanded="${moreOpen}">More</button>${moreOpen?`<div class="more">${more.map(t=>tb(t,t[1])).join("")}</div>`:""}`:"");
  chrome(gate);
 {const on=document.querySelector("#tabs .on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"})}
 if(!gate&&db&&!popDone)maybePop();
- document.getElementById("view").innerHTML=!db?(failed?`<div class="card">Could not connect to the database. Check firebase-config.js.</div>`:`<p class="sub">Loading…</p>`):gate==="login"?vLogin():gate==="nolist"?vNoList():gate==="wait"?`<p class="sub">Loading…</p>`:tab==="home"?vHome():tab==="roster"?vRoster():tab==="mine"?vMine():tab==="songs"?(songsVisible()?vSongs():vHome()):tab==="bread"?(canB()?vBread():vHome()):vSetup();if(tab==="songs"&&!gate&&songsVisible())drawSongs()}
+ document.getElementById("view").innerHTML=!db?(failed?`<div class="card">Could not connect to the database. Check firebase-config.js.</div>`:`<p class="sub">Loading…</p>`):gate==="login"?vLogin():gate==="nolist"?vNoList():gate==="wait"?`<p class="sub">Loading…</p>`:tab==="home"?vHome():tab==="roster"?vRoster():tab==="mine"?vMine():tab==="songs"?(songsVisible()?vSongs():vHome()):tab==="bread"?(canB()?vBread():vHome()):vSetup();if(tab==="songs"&&!gate&&songsVisible())drawSongs();if(tab==="setup"&&!gate)decorateSetup()}
+const COLD={"Services this quarter":1,"Rules":1,"Import / backup":1,"Who can sign in":1};
+function filterMem(){const q=TSQ.trim().toLowerCase();document.querySelectorAll("#view .mem").forEach(r=>{r.style.display=!q||(r.dataset.n||"").includes(q)?"":"none"})}
+function decorateSetup(){document.querySelectorAll("#view .card").forEach(c=>{const h=c.firstElementChild;if(!h||h.tagName!=="H2")return;const k=h.textContent.replace(/\s*\(\d+\)\s*$/,"").trim(),closed=k in colS?colS[k]:!!COLD[k];h.classList.add("colh");h.dataset.k=k;h.setAttribute("role","button");h.setAttribute("tabindex","0");h.setAttribute("aria-expanded",closed?"false":"true");c.classList.toggle("col",closed)});
+ const q=g("tsq");if(q){q.value=TSQ;filterMem()}}
+document.addEventListener("click",e=>{const h=e.target.closest(".colh");if(h){const c=h.parentElement,closed=!c.classList.contains("col");colS[h.dataset.k]=closed;c.classList.toggle("col",closed);h.setAttribute("aria-expanded",closed?"false":"true")}
+ else if(moreOpen&&!e.target.closest("#tabs")){moreOpen=false;render()}});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("colh")){e.preventDefault();e.target.click()}});
+document.addEventListener("input",e=>{if(e.target.id==="tsq"){TSQ=e.target.value;filterMem()}});
+matchMedia("(max-width:700px)").addEventListener("change",()=>{moreOpen=false;render()});
 const inApp=()=>{const u=navigator.userAgent||"";return /Telegram|FBAN|FBAV|Instagram|Line\/|WhatsApp|; wv\)/i.test(u)||(/iPhone|iPad|iPod/.test(u)&&!/Safari/.test(u)&&!/CriOS|FxiOS|EdgiOS/.test(u))};
 function vLogin(){return `<p class="eyebrow">Welcome</p><h2 class="hello">Sign in</h2>${inApp()?`<div class="card" style="border-color:var(--mid)"><b>Open this page in your browser first.</b><p class="sub" style="margin:6px 0">Google doesn’t allow sign-in inside Telegram’s built-in browser. Tap the <b>⋮</b> menu at the top right (or the <b>Safari / compass</b> icon on iPhone) and choose <b>Open in Chrome</b> or <b>Open in Safari</b>. Then sign in there.</p><button data-copylink="1">Copy link</button></div>`:""}<p class="sub">Use the email address you gave Cynthia. Only people on her list can get in.</p><div class="card">${mode==="firebase"?`<p><button class="pri" data-google="1">Continue with Google</button></p><p class="sub" style="margin:0 0 8px">Signed into a different Google account, or no Google account? Type your email below and we’ll send you a one-tap sign-in link:</p>`:""}<form id="ef" class="row"><input type="email" id="ee" placeholder="you@email.com" autocomplete="email" style="min-width:230px"><button type="submit" class="pri">${mode==="firebase"?"Email me a link":"Sign in (preview)"}</button></form><p id="em2" class="sub"></p></div>`}
 function vNoList(){return `<p class="eyebrow">Almost there</p><h2 class="hello">You’re not on the list</h2><p class="sub">${esc(user)} isn’t on the team list yet. Ask Cynthia to add this email, then refresh.</p><p><button data-so2="1">Sign out</button></p>`}
 // ---------- look & feel ----------
 const xm=()=>{const n=new Date();return n.getMonth()===11&&n.getDate()<=25};
-let snowOff=false;try{snowOff=localStorage.getItem("snowoff")==="1"}catch(e){}
+let snowOff=true;try{snowOff=localStorage.getItem("snowoff")!=="0"}catch(e){}   // falling dots are off unless someone turns them on
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("theme",t)}catch(e){}const m=document.getElementById("mn");if(m)m.textContent=t==="dark"?"☀️":"🌙"}
 function snow(){const el=document.getElementById("snow");if(!el)return;el.innerHTML="";if(!xm()||snowOff||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  for(let i=0;i<42;i++){const d=document.createElement("i"),z=2+Math.random()*5;d.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*14}s`;el.appendChild(d)}}
@@ -294,8 +330,8 @@ function vSetup(){const E=evs();
  <div class="row"><button data-wa="1">Make WhatsApp text</button></div>${wa?`<textarea id="wa">${esc(wa)}</textarea><button data-copy="1">Copy</button>`:""}</div>
  <div class="card"><h2>Import / backup</h2><div class="row"><label>Import team &amp; services file: <input type="file" id="imp" accept=".json"></label></div><div class="row"><button data-exp="1">Download backup</button><span class="sub">Saves the team, services, roster and unavailable dates to your computer.</span></div></div>
  <div class="card"><h2>Who can sign in</h2><p class="sub">Only people whose email is on this list can open the app. Tick <b>Editor</b> next to a name to let them edit the draft roster (they can’t publish). ${Object.keys(emailOf()).filter(id=>mem(id)).length} of ${members.length} have an email. ${seenCount()} have signed in (updated every few hours).</p><textarea id="bulk" placeholder="Paste one per line:\nJane Tan, jane@email.com\nJohn Lee, john@email.com"></textarea><div class="row"><button class="pri" data-bulk="1">Add these emails</button><span class="sub">Names must match the team list. You can also type each email next to a name below.</span></div></div>
- <div class="card"><h2>Team members (${members.length})</h2><div class="row"><input type="text" id="nn" placeholder="Name"><button data-add="1">Add member</button></div>`;
- members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem"><b>${esc(m.name)}</b> ${seenBadge(m.id)} <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <input type="email" data-em="${m.id}" value="${esc(emailOf()[m.id]||"")}" placeholder="email" style="width:190px"> <label title="Can edit the draft roster"><input type="checkbox" data-ed="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).role==="editor"?"checked":""}> Editor</label> <label title="Can add chord sheets and links"><input type="checkbox" data-sged="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).songs?"checked":""}> Chord sheets</label> <label title="Can see and edit the Team Bread tab"><input type="checkbox" data-bred="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).bread?"checked":""}> Bread</label> ${adminBase?`<label title="Allow this person to sign in with an email and password (create their account in Firebase first)"><input type="checkbox" data-pwl="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).pw?"checked":""}> Password login</label> <label title="Full Setup access: can change emails, team, services and permissions"><input type="checkbox" data-mgr="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).mgr?"checked":""}> Setup access</label>`:""} <button class="del" data-del="${m.id}">Remove</button>${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
+ <div class="card"><h2>Team members (${members.length})</h2><div class="row"><input type="text" id="nn" placeholder="Name"><button data-add="1">Add member</button></div><div class="row"><input type="search" id="tsq" placeholder="Search names…" style="flex:1;min-width:180px"></div>`;
+ members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem" data-n="${esc(m.name.toLowerCase())}"><b>${esc(m.name)}</b> ${seenBadge(m.id)} <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <input type="email" data-em="${m.id}" value="${esc(emailOf()[m.id]||"")}" placeholder="email" style="width:190px"> <label title="Can edit the draft roster"><input type="checkbox" data-ed="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).role==="editor"?"checked":""}> Editor</label> <label title="Can add chord sheets and links"><input type="checkbox" data-sged="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).songs?"checked":""}> Chord sheets</label> <label title="Can see and edit the Team Bread tab"><input type="checkbox" data-bred="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).bread?"checked":""}> Bread</label> ${adminBase?`<label title="Allow this person to sign in with an email and password (create their account in Firebase first)"><input type="checkbox" data-pwl="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).pw?"checked":""}> Password login</label> <label title="Full Setup access: can change emails, team, services and permissions"><input type="checkbox" data-mgr="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).mgr?"checked":""}> Setup access</label>`:""} <button class="del" data-del="${m.id}">Remove</button>${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
 h+="</div>";
  if(!admin){const keep=h.split('<div class="card">').filter(p=>p.includes("Unavailable dates received")||p.includes("data-gen"));return keep.map(p=>'<div class="card">'+p).join("")}
  return h}
@@ -306,7 +342,8 @@ function winState(){const n=Date.now(),o=cfg.openAt||0,c=cfg.closeAt||0;return c
 const canEdit=()=>admin||winState()==="open";
 function winMsg(){const w=winState();return w==="closed"?`Unavailable dates closed on ${dl(cfg.closeD)}. Please message Cynthia if you need a change.`:w==="notyet"?`Unavailable dates open on ${dl(cfg.openD)}.`:cfg.closeD?`Open until ${dl(cfg.closeD)}.`:""}
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const D=t.dataset;
- if(D.tab){tab=D.tab;render()}
+ if(D.more){moreOpen=!moreOpen;render()}
+ else if(D.tab){tab=D.tab;moreOpen=false;render()}
  else if(D.submit)savePeriods([],true);
  else if(D.unsubmit)savePeriods([],false);
  else if(D.pdel)savePeriods(((blocks[me]||{}).periods||[]).filter((_,i)=>i!==+D.pdel));
@@ -462,8 +499,9 @@ function songForm(x){x=x||{};const o=(v,t)=>`<option value="${v}" ${(x.sp||"fast
  <label class="f w2"><span>Categories (separate with commas)</span><input type="text" name="cat" value="${esc((x.cat||[]).join(", "))}" placeholder="Praise / Enthroning, Holy Spirit"></label>
  <label class="f w2"><span>Remarks</span><input type="text" name="rm" value="${esc(x.rm||"")}"></label>
  <div class="row w2" style="grid-column:1/-1"><label class="bg"><input type="checkbox" name="fav" ${x.fav?"checked":""}> Crowd favourite</label><button class="pri" type="submit">Save</button><button type="button" data-sg="cancel">Cancel</button>${x.id?`<button type="button" class="del" data-sg="del" data-id="${esc(x.id)}">Delete</button>`:""}</div></form>`}
-function songFilter(){const q=SQ.trim().toLowerCase();return songs.filter(x=>(!SSP||x.sp===SSP)&&(!SCAT||(x.cat||[]).includes(SCAT))&&(!SFAV||x.fav)&&(!SCS||x.link||x.cs)&&(!q||(x.t+" "+(x.a||"")+" "+(x.cat||[]).join(" ")+" "+(x.key||"")).toLowerCase().includes(q)))}
-function drawSongs(){const L=songFilter(),el=g("sglist");if(!el)return;g("sgcount").textContent=L.length+" of "+songs.length+" chord sheets";el.innerHTML=L.length?(()=>{let cur="",h="";L.forEach(x=>{const c=(String(x.t).trim()[0]||"#").toUpperCase(),k=/[A-Z]/.test(c)?c:"#";if(k!==cur){cur=k;h+=`<div class="sgl">${k}</div>`}h+=songRow(x)});return h})():`<p class="sub">${songs.length?"Nothing matches. Try clearing a filter.":(canS()?"Nothing here yet. Chord sheets from the Drive folder appear here after the next sync.":"No chord sheets have been added yet.")}</p>`}
+function songFilter(){const q=SQ.trim().toLowerCase();return songs.filter(x=>(!SSP||x.sp===SSP)&&(!SCAT||(x.cat||[]).includes(SCAT))&&(!SFAV||x.fav)&&(!SNEW||(x.added||0)>Date.now()-2592e6)&&(!SCS||x.link||x.cs)&&(!q||(x.t+" "+(x.a||"")+" "+(x.cat||[]).join(" ")+" "+(x.key||"")).toLowerCase().includes(q)))}
+function drawSongs(){const L=songFilter(),el=g("sglist");if(!el)return;g("sgcount").textContent=L.length+" of "+songs.length+" chord sheets";{const az=g("sgaz");if(az){const ks=[...new Set(L.map(x=>{const c=(String(x.t).trim()[0]||"#").toUpperCase();return /[A-Z]/.test(c)?c:"#"}))];az.innerHTML=ks.length>6?ks.map(k=>`<button data-az="${k==="#"?"hash":k}">${k}</button>`).join(""):""}}
+ el.innerHTML=L.length?(()=>{let cur="",h="";L.forEach(x=>{const c=(String(x.t).trim()[0]||"#").toUpperCase(),k=/[A-Z]/.test(c)?c:"#";if(k!==cur){cur=k;h+=`<div class="sgl" id="sgl-${k==="#"?"hash":k}">${k}</div>`}h+=songRow(x)});return h})():`<p class="sub">${songs.length?"Nothing matches. Try clearing a filter.":(canS()?"Nothing here yet. Chord sheets from the Drive folder appear here after the next sync.":"No chord sheets have been added yet.")}</p>`}
 function vSongs(){
  const cats=[...new Set(songs.flatMap(x=>x.cat||[]))].sort(),chip=(k,v,t)=>`<button data-sgf="${k}" data-v="${v}" class="${(k==="sp"?SSP:SCAT)===v?"on":""}">${t}</button>`;
  const fold=safeUrl(cfg.songFolder);
@@ -471,7 +509,8 @@ function vSongs(){
  ${admin?(cfg.songsPublic?`<div class="card"><b>Visible to the team.</b> <button data-sg="hide">Hide from the team</button></div>`:`<div class="card" style="border-color:var(--mid)"><b>Hidden from the team.</b> Only you and the people you tick “Chord sheets” for can see this tab. <p style="margin:10px 0 0"><button class="pri" data-sg="show">Show to the team</button></p></div>`):(songEd&&!cfg.songsPublic?`<div class="card" style="border-color:var(--mid)"><b>Not shown to the team yet.</b> Only you and Cynthia can see this tab.</div>`:"")}
  ${SMSG?`<div class="card"><b>✓</b> ${esc(SMSG)}</div>`:""}
  <div class="card sgf"><div class="row"><input type="text" id="sgq" placeholder="Search by song title or artist" value="${esc(SQ)}" style="flex:1;min-width:200px"><span class="m" id="sgcount" style="color:var(--mut)"></span></div>
- ${cats.length?`<div class="row" style="gap:6px;flex-wrap:wrap">${chip("cat","","All")}${cats.map(c=>chip("cat",esc(c),esc(c))).join("")}</div>`:""}
+ ${cats.length?`<div class="row" style="gap:6px;flex-wrap:wrap">${chip("cat","","All")}${songs.some(x=>(x.added||0)>Date.now()-2592e6)?`<button data-sgf="new" class="${SNEW?"on":""}">New</button>`:""}${cats.map(c=>chip("cat",esc(c),esc(c))).join("")}</div>`:""}
+ <div id="sgaz" class="az"></div>
 </div>
  <div class="card" id="sglist"></div>`}
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const D=t.dataset;
@@ -491,7 +530,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(D.sg==="show"||D.sg==="hide"){cfg.songsPublic=D.sg==="show";saveCfg().then(()=>{watchSongs();render()})}
  else if(D.sg==="cancel"){SED="";SADD=false;render()}
  else if(D.sg==="del"){if(confirm("Delete this song from the library?"))db.doc("songs/"+D.id).delete().then(()=>{SED="";render()})}
- else if(D.sgf){if(D.sgf==="sp")SSP=D.v;else SCAT=D.v;render()}
+ else if(D.az){const el=g("sgl-"+D.az);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
+ else if(D.sgf){if(D.sgf==="new")SNEW=!SNEW;else if(D.sgf==="sp")SSP=D.v;else SCAT=D.v;render()}
  else if(D.sgt){if(D.sgt==="fav")SFAV=!SFAV;else SCS=!SCS;render()}});
 document.addEventListener("input",e=>{if(e.target.id==="sgq"){SQ=e.target.value;drawSongs()}});
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="sgimp")importSongs(t.files[0]).then(()=>{t.value=""});else if(t.id==="sgfold"){cfg.songFolder=t.value.trim();saveCfg().then(render)}});
@@ -557,7 +597,7 @@ function vHome(){
  const ag=[];all.forEach(x=>{ag.push({d:x.e.d,t:cap(x.e.n)+" — "+x.rs.join(", "),b:"Serving"});const r=parseReh(x.e);if(r)ag.push({d:`${r.d.slice(0,4)}-${r.d.slice(4,6)}-${r.d.slice(6)}`,t:"Rehearsal — "+cap(x.e.n)+(x.e.rt?" · "+x.e.rt:"")+(x.e.v?" · "+x.e.v:""),b:"Rehearsal"})});
  ag.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
  const wkAg=ag.filter(a=>a.d>=wk.mo&&a.d<=wk.su&&a.d>=t0);
- h+=wkAg.length?`<div class="soon"><div class="ttl">Coming up this week</div>${wkAg.map(a=>`<div class="ag"><div class="dt"><b>${dobj(a.d).getDate()} ${dobj(a.d).toLocaleDateString("en-GB",{month:"short"})}</b><span>${rel(a.d)}</span></div><div class="tt">${esc(a.t)}</div><span class="badge">${a.b}</span></div>`).join("")}</div>`:`<div class="card" style="margin-bottom:26px"><b>Nothing for you this week.</b> <span class="sub">Enjoy the rest.</span></div>`;
+ h+=wkAg.length?`<div class="soon"><div class="ttl">Coming up this week</div>${wkAg.map(a=>`<div class="ag"><div class="dt"><b>${dobj(a.d).getDate()} ${dobj(a.d).toLocaleDateString("en-GB",{month:"short"})}</b><span>${rel(a.d)}</span></div><div class="tt">${esc(a.t)}</div><span class="badge">${a.b}</span></div>`).join("")}</div>`:`<div class="card" style="margin-bottom:26px"><b>Nothing for you this week.</b> <span class="sub">${up[0]?`Your next service: <b>${dobj(up[0].e.d).getDate()} ${dobj(up[0].e.d).toLocaleDateString("en-GB",{month:"short"})}</b> — ${esc(up[0].rs.join(", "))} (${rel(up[0].e.d)}).`:"Enjoy the rest."}</span></div>`;
  const nx=up[0],dd=nx?Math.round((dobj(nx.e.d)-today0())/MS):null;
  h+=`<div class="stats"><div class="stat"><div class="k">Next serving</div><div class="n">${nx?(dd===0?"Today":dd+"d"):"—"}</div><div class="s">${nx?lab(nx.e.d):"nothing rostered"}</div></div><div class="stat"><div class="k">Upcoming</div><div class="n">${up.length}</div><div class="s">services this quarter</div></div><div class="stat"><div class="k">Served</div><div class="n">${past.length}</div><div class="s">so far</div></div><div class="stat"><div class="k">Unavailable</div><div class="n">${sub?(blocks[me].periods||[]).length:"—"}</div><div class="s">${sub?((blocks[me].periods||[]).length?"entries submitted":"free for everything"):"not submitted yet"}</div></div></div>`;
  if(!nx)h+=`<div class="card">You’re not rostered on any upcoming service. Thank you for serving! 🙏</div>`;

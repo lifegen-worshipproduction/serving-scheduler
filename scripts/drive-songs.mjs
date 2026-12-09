@@ -52,7 +52,7 @@ if (skipped.length) console.log("Skipped (not single songs): " + skipped.join(" 
 for (const [k, x] of best) {
   const ex = byK.get(sKey(x.title)) || byK2.get(k) || songs.find(z => z.id === sId(x.title)); // a renamed song keeps its original id, so it still matches
   if (ex) { had++; if (XMAS.test(x.title) && !(ex.cat || []).includes("Christmas")) { await db.doc("songs/" + ex.id).set({ cat: admin.firestore.FieldValue.arrayUnion("Christmas") }, { merge: true }); xm++; } if (!ex.link) { await db.doc("songs/" + ex.id).set({ link: x.url, cs: true }, { merge: true }); linked++; } }
-  else { console.log("Adding: " + x.title); await db.doc("songs/" + sId(x.title)).set({ t: x.title, a: /bethel/i.test(x.art) ? "Bethel Music" : x.art, sp: "fast", fav: false, cs: true, link: x.url, ...(XMAS.test(x.title) ? { cat: ["Christmas"] } : {}) }, { merge: true }); added++; }
+  else { console.log("Adding: " + x.title); await db.doc("songs/" + sId(x.title)).set({ t: x.title, a: /bethel/i.test(x.art) ? "Bethel Music" : x.art, sp: "fast", fav: false, cs: true, link: x.url, added: Date.now(), ...(XMAS.test(x.title) ? { cat: ["Christmas"] } : {}) }, { merge: true }); added++; }
 }
 const move = files.filter(f => /move/i.test(f.name)).map(f => f.name);
 console.log("Files with 'move' in the name: " + (move.join(" | ") || "none"));
