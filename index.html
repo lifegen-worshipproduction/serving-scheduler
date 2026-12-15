@@ -430,17 +430,17 @@ function watchBread(){const want=!!(db&&user&&canB());
 const saveBread=r=>{bread=r.slice().sort((a,b)=>String(a.d||"9").localeCompare(String(b.d||"9")));return wr("bread/main",{rows:bread}).then(()=>render())};
 const svcOf=r=>{const L=evs().filter(e=>/^LGS$/i.test(e.n)&&!e.big);return r.sd?L.find(e=>e.d===r.sd):L.find(e=>e.d>=r.d&&dobj(e.d)-dobj(r.d)<=6*864e5)};
 const servingSet=r=>{const e=svcOf(r);return e?new Set(ROLES.flatMap(x=>slotsOf(e.d,x)).filter(Boolean)):null};
-const breadPool=()=>{const bm=members.filter(m=>(allowedAll[emailOf()[m.id]]||{}).bread);return bm.length?bm:members};
+const breadPool=()=>members.filter(m=>(allowedAll[emailOf()[m.id]]||{}).bread);
 const breadElig=r=>{const ss=servingSet(r);return breadPool().filter(m=>!ss||ss.has(m.id)).map(m=>m.name).sort((a,b)=>a.localeCompare(b))};
 function breadAuto(){const cnt={},rows=bread.map(r=>Object.assign({},r));rows.forEach(r=>{if(r.who)cnt[r.who]=(cnt[r.who]||0)+1});let n=0,none=0;
  rows.forEach(r=>{if(r.who||(r.d&&r.d<fmt(today0())))return;const el=breadElig(r);if(!el.length){none++;return}el.sort((a,b)=>(cnt[a]||0)-(cnt[b]||0)||a.localeCompare(b));r.who=el[0];cnt[el[0]]=(cnt[el[0]]||0)+1;n++});
- if(!n){alert(none?"Nobody who can do Bread is serving in those weeks yet. Generate or fill in the roster first.":"Every upcoming date already has a PIC.");return}
+ if(!n){alert(none?"Nobody ticked “Bread” in Setup is serving in those weeks yet. Tick people under Setup → Team members, or fill in the roster first.":"Every upcoming date already has a PIC.");return}
  if(none)alert("Filled "+n+" dates. "+none+" had nobody serving that week and were left empty.");saveBread(rows)}
 function vBread(){
  const td=fmt(today0());
- const rows=bread.map((r,i)=>`<tr class="${r.d&&r.d<td?"past":""}"><td><input type="date" data-bd="${i}|d" value="${esc(r.d||"")}"></td><td><input data-bd="${i}|who" list="bpl${i}" value="${esc(r.who||"")}" placeholder="Who is in charge"><datalist id="bpl${i}">${breadElig(r).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>${(()=>{const ss=servingSet(r);if(!r.who||!ss)return"";const m=members.find(x=>x.name===r.who);return m&&!ss.has(m.id)?`<div class="warn"><small>Not serving that week</small></div>`:""})()}</td><td><input data-bd="${i}|n" value="${esc(r.n||"")}" placeholder="Note" style="width:100%"></td><td><button class="del" data-bdel="${i}">Remove</button></td></tr>`).join("");
+ const rows=bread.map((r,i)=>`<tr class="${r.d&&r.d<td?"past":""}"><td><input type="date" data-bd="${i}|d" value="${esc(r.d||"")}"></td><td><select data-bd="${i}|who"><option value="">Choose PIC</option>${(()=>{const el=breadElig(r);if(r.who&&!el.includes(r.who))el.unshift(r.who);return el.map(n=>`<option value="${esc(n)}"${n===r.who?" selected":""}>${esc(n)}</option>`).join("")})()}</select>${(()=>{const ss=servingSet(r);if(!r.who||!ss)return"";const m=members.find(x=>x.name===r.who);return m&&!ss.has(m.id)?`<div class="warn"><small>Not serving that week</small></div>`:""})()}</td><td><input data-bd="${i}|n" value="${esc(r.n||"")}" placeholder="Note" style="width:100%"></td><td><button class="del" data-bdel="${i}">Remove</button></td></tr>`).join("");
  return `<p class="eyebrow">Team</p><h2 class="hello" style="font-size:clamp(30px,6vw,56px)">Team Bread</h2>
- <p class="sub">Team Bread is for the Sunday service rehearsal only (team sharing time). Only people serving that Sunday are suggested. Only you and the people ticked “Bread” in Setup can see this tab.</p>
+ <p class="sub">Team Bread is for the Sunday service rehearsal only (team sharing time). Only people ticked “Bread” in Setup who are serving that Sunday can be chosen. Only you and the people ticked “Bread” in Setup can see this tab.</p>
  <div class="card">
  ${bread.length?`<div style="overflow-x:auto"><table class="bt"><thead><tr><th>Date</th><th>PIC</th><th>Note</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="sub">No dates yet. Add the first one.</p>`}
  <p style="margin:12px 0 0"><button class="pri" data-badd="1">Add a date</button> <button data-bx="1">Add Sunday service rehearsals</button> <button data-bx="3">Fill in PICs</button> <button data-bx="2">Download for Google Sheets (.csv)</button></p></div>
