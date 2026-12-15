@@ -55,7 +55,7 @@ service cloud.firestore {
     match /published/{id} { allow read: if adm() || listed(); allow write: if adm(); }
     match /people/{id}    { allow read: if staff(); allow write: if adm(); }
     match /songs/{id}     { allow read: if adm() || songEd() || (listed() && songsOpen()); allow write: if adm() || songEd(); }
-    match /bread/{id}     { allow read, write: if adm() || breadEd(); }
+    match /bread/{id}     { allow read, write: if isAdmin() || breadEd(); }
     match /links/{id} {
       allow get: if staff() || (listed() && myMemberId() == id);
       allow create: if listed() && myMemberId() == id

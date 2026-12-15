@@ -423,7 +423,7 @@ async function moveEvent(old,nw){
  if(mvP)await wr("published/roster",{assign:na,at:published.at||Date.now()});
  render()}
 // ---------- song library ----------
-const canB=()=>admin||breadOk;
+const canB=()=>adminBase||breadOk;
 function watchBread(){const want=!!(db&&user&&canB());
  if(want&&!breadS.length)breadS.push(db.doc("bread/main").onSnapshot(s=>{bread=(s.exists&&s.data().rows)||[];if(tab==="bread")R()},()=>{stop(breadS)}));
  else if(!want&&breadS.length){stop(breadS);bread=[]}}
@@ -440,7 +440,7 @@ function vBread(){
  const td=fmt(today0());
  const rows=bread.map((r,i)=>`<tr class="${r.d&&r.d<td?"past":""}"><td><input type="date" data-bd="${i}|d" value="${esc(r.d||"")}"></td><td><select data-bd="${i}|who"><option value="">Choose PIC</option>${(()=>{const el=breadElig(r);if(r.who&&!el.includes(r.who))el.unshift(r.who);return el.map(n=>`<option value="${esc(n)}"${n===r.who?" selected":""}>${esc(n)}</option>`).join("")})()}</select>${(()=>{const ss=servingSet(r);if(!r.who||!ss)return"";const m=members.find(x=>x.name===r.who);return m&&!ss.has(m.id)?`<div class="warn"><small>Not serving that week</small></div>`:""})()}</td><td><input data-bd="${i}|n" value="${esc(r.n||"")}" placeholder="Note" style="width:100%"></td><td><button class="del" data-bdel="${i}">Remove</button></td></tr>`).join("");
  return `<p class="eyebrow">Team</p><h2 class="hello" style="font-size:clamp(30px,6vw,56px)">Team Bread</h2>
- <p class="sub">Team Bread is for the Sunday service rehearsal only (team sharing time). Only people ticked “Bread” in Setup who are serving that Sunday can be chosen. Only you and the people ticked “Bread” in Setup can see this tab.</p>
+ <p class="sub">Team Bread is for the Sunday service rehearsal only (team sharing time). Only people ticked “Bread” in Setup who are serving that Sunday can be chosen. Only you and the people ticked “Bread” in Setup can see this tab (not other managers).</p>
  <div class="card">
  ${bread.length?`<div style="overflow-x:auto"><table class="bt"><thead><tr><th>Date</th><th>PIC</th><th>Note</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="sub">No dates yet. Add the first one.</p>`}
  <p style="margin:12px 0 0"><button class="pri" data-badd="1">Add a date</button> <button data-bx="1">Add Sunday service rehearsals</button> <button data-bx="3">Fill in PICs</button> <button data-bx="2">Download for Google Sheets (.csv)</button></p></div>
