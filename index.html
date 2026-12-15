@@ -438,7 +438,7 @@ function breadAuto(){const cnt={},rows=bread.map(r=>Object.assign({},r));rows.fo
  if(none)alert("Filled "+n+" dates. "+none+" had nobody serving that week and were left empty.");saveBread(rows)}
 function vBread(){
  const td=fmt(today0());
- const rows=bread.map((r,i)=>`<tr class="${r.d&&r.d<td?"past":""}"><td><input type="date" data-bd="${i}|d" value="${esc(r.d||"")}"></td><td><select data-bd="${i}|who"><option value="">Choose PIC</option>${(()=>{const el=breadElig(r);if(r.who&&!el.includes(r.who))el.unshift(r.who);return el.map(n=>`<option value="${esc(n)}"${n===r.who?" selected":""}>${esc(n)}</option>`).join("")})()}</select>${(()=>{const ss=servingSet(r);if(!r.who||!ss)return"";const m=members.find(x=>x.name===r.who);return m&&!ss.has(m.id)?`<div class="warn"><small>Not serving that week</small></div>`:""})()}</td><td><input data-bd="${i}|n" value="${esc(r.n||"")}" placeholder="Note" style="width:100%"></td><td><button class="del" data-bdel="${i}">Remove</button></td></tr>`).join("");
+ const rows=bread.map((r,i)=>`<tr class="${r.d&&r.d<td?"past":""}"><td><input type="date" data-bd="${i}|d" value="${esc(r.d||"")}"></td><td><select data-bd="${i}|who"><option value="">Choose PIC</option>${(()=>{const el=breadElig(r);if(r.who&&!el.includes(r.who))el.unshift(r.who);return el.map(n=>`<option value="${esc(n)}"${n===r.who?" selected":""}>${esc(n)}</option>`).join("")})()}</select>${(()=>{const ss=servingSet(r);if(!r.who||!ss)return"";const m=members.find(x=>x.name===r.who);return m&&!ss.has(m.id)?`<div class="warn"><small>Not serving that week</small></div>`:""})()}</td><td><input data-bd="${i}|n" value="${esc(r.n||"")}" placeholder="Note" style="width:100%"></td><td style="white-space:nowrap"><button data-bins="${i}" title="Add a date after this one">+ Insert</button> <button class="del" data-bdel="${i}">Remove</button></td></tr>`).join("");
  return `<p class="eyebrow">Team</p><h2 class="hello" style="font-size:clamp(30px,6vw,56px)">Team Bread</h2>
  <p class="sub">Team Bread is for the Sunday service rehearsal only (team sharing time). Only people ticked “Bread” in Setup who are serving that Sunday can be chosen. Only you and the people ticked “Bread” in Setup can see this tab (not other managers).</p>
  <div class="card">
@@ -542,6 +542,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
   document.getElementById("btx").value.split(/\n/).forEach(l=>{const m=l.match(/^\s*(\d{1,2})\s+([A-Za-z]{3})[a-z]*[\s,;\t]+(.+?)\s*$/);if(!m)return;const mi=MS3.indexOf(m[2].toLowerCase());if(mi<0)return;const d=yr+"-"+pad(mi+1)+"-"+pad(+m[1]);if(!bread.some(r=>r.d===d)&&!add.some(r=>r.d===d))add.push({d,who:m[3].trim(),n:""})});
   if(!add.length){alert("No dates found. Use one per line, like: 8 Jan, Reuel");return}saveBread(bread.concat(add))}
  else if(D.badd){const l=bread.length?bread[bread.length-1].d:"",n=l?new Date(dobj(l).getTime()+7*864e5):today0();while(!l&&n.getDay()!==0)n.setDate(n.getDate()+1);saveBread(bread.concat({d:fmt(n),who:"",n:""}))}
+ else if(D.bins!==undefined){const r=bread[+D.bins],b=r&&r.d?new Date(dobj(r.d).getTime()+864e5):today0();saveBread(bread.concat({d:fmt(b),who:"",n:""}))}
  else if(D.bdel!==undefined){saveBread(bread.filter((_,i)=>i!==+D.bdel))}
  else if(D.sg==="add"){SADD=!SADD;SED="";render()}
  else if(D.sg==="edit"){SED=D.id;SADD=false;render()}
