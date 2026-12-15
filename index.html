@@ -443,7 +443,7 @@ function vBread(){
  <p class="sub">Team Bread is for the Sunday service rehearsal only (team sharing time). Only people ticked “Bread” in Setup who are serving that Sunday can be chosen. Only you and the people ticked “Bread” in Setup can see this tab (not other managers).</p>
  <div class="card">
  ${bread.length?`<div style="overflow-x:auto"><table class="bt"><thead><tr><th>Date</th><th>PIC</th><th>Note</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="sub">No dates yet. Add the first one.</p>`}
- <p style="margin:12px 0 0"><button class="pri" data-badd="1">Add a date</button> <button data-bx="1">Add Sunday service rehearsals</button> <button data-bx="3">Fill in PICs</button> <button data-bx="2">Download for Google Sheets (.csv)</button> <button class="del" data-bx="4">Clear all</button></p></div>
+ <p style="margin:12px 0 0"><button class="pri" data-badd="1">Add a date</button> <button data-bx="1">Add Sunday service rehearsals</button> <button data-bx="3">Fill in PICs</button> <button data-bx="2">Download for Google Sheets (.csv)</button> <button class="del" data-bx="4">Clear all</button> ${adminBase?`<button data-bx="5">Set Bread team</button>`:""}</p></div>
  <div class="card"><b>Paste from your sheet</b><p class="sub">Copy the DATE and PIC columns (like “8 Jan  Reuel”) and paste here. They are added to the list.</p><div class="row"><label>Year <input type="number" id="byr" value="${new Date().getFullYear()}" style="width:90px"></label></div><textarea id="btx" rows="5" style="width:100%" placeholder="8 Jan&#9;Reuel&#10;15 Jan&#9;Wilson"></textarea><p style="margin:8px 0 0"><button data-bimp="1">Add these dates</button></p></div>`}
 const canS=()=>admin||songEd;
 const songsVisible=()=>canS()||!!cfg.songsPublic;
@@ -534,6 +534,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(D.bx==="1"){const add=[];evs().filter(e=>/^LGS$/i.test(e.n)&&!e.big).forEach(e=>{const m=String(e.rdate||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(!m)return;const y=+m[3]<100?2000+ +m[3]:+m[3],d=y+"-"+pad(+m[2])+"-"+pad(+m[1]);if(!bread.some(r=>r.d===d)&&!add.some(r=>r.d===d))add.push({d,sd:e.d,who:"",n:"For "+lab(e.d)})});
   if(!add.length){alert("No new Sunday service rehearsal dates found. Add the rehearsal dates in Setup first.");return}saveBread(bread.concat(add))}
  else if(D.bx==="3"){breadAuto()}
+ else if(D.bx==="5"){resetBreadTeam()}
  else if(D.bx==="4"){if(bread.length&&confirm("Clear the whole Team Bread schedule ("+bread.length+" dates)? This cannot be undone.\n\nTip: download the .csv first if you want a copy."))saveBread([])}
  else if(D.bx==="2"){dlCsv("LifeGen-Team-Bread.csv",[["DATE","PIC","NOTE"]].concat(bread.map(r=>[r.d?dm(r.d):"",r.who||"",r.n||""])))}
  else if(D.xrost){exportRoster()}
@@ -565,6 +566,14 @@ async function setEditor(id,on){const em=emailOf()[id];if(!em){alert("Add their 
 async function setSongEd(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{songs:on})}
 async function setMgr(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{mgr:on})}
 async function setPw(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{pw:on})}
+const BREAD_TEAM=["Cynthia","Darynn","Wei Han","Samson","Reuel"];
+async function resetBreadTeam(){if(!adminBase)return;const nm=x=>x.toLowerCase().replace(/\s+/g," ").trim(),em=emailOf(),pick=[],bad=[];
+ BREAD_TEAM.forEach(t=>{const k=nm(t),hit=members.filter(m=>{const n=nm(m.name);return n===k||n.startsWith(k+" ")});if(hit.length!==1)bad.push(t+(hit.length?" (matches "+hit.map(m=>m.name).join(", ")+")":" (not found in the team list)"));else if(!em[hit[0].id])bad.push(hit[0].name+" (no email yet in Setup)");else pick.push(hit[0])});
+ if(bad.length){alert("Could not set the Bread team. Please fix first:\n\n"+bad.join("\n"));return}
+ const ids=new Set(pick.map(m=>m.id)),drop=members.filter(m=>em[m.id]&&!ids.has(m.id)&&(allowedAll[em[m.id]]||{}).bread);
+ if(!confirm("Only these people will see Team Bread and be chosen as PIC:\n\n"+pick.map(m=>m.name).join("\n")+(drop.length?"\n\nRemoved: "+drop.map(m=>m.name).join(", "):"")+"\n\nContinue?"))return;
+ for(const m of pick)await permSet(m.id,em[m.id],{bread:true});for(const m of drop)await permSet(m.id,em[m.id],{bread:false});
+ alert("Done. Bread team: "+pick.map(m=>m.name).join(", ")+".");render()}
 async function setBreadOk(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{bread:on})}
 async function bulkEmails(){const ta=g("bulk"),miss=[];let n=0;
  for(const line of ta.value.split(/\n/)){const t=line.trim();if(!t)continue;const parts=t.split(/[,\t;]/).map(x=>x.trim()).filter(Boolean),em=(parts.find(x=>x.includes("@"))||"").toLowerCase(),nm=(parts.find(x=>!x.includes("@"))||"").toLowerCase();
