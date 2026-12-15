@@ -174,7 +174,7 @@ const lab=s=>dobj(s).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",m
 const DEF=()=>({events:[],maxWeak:1,deadline:"",slots:{"Worship Leader":1,"Co-Worship Leader":1,Singer:4,"Music Director":1,"MD Trainee":1,"Electric Guitar":2,"Acoustic Guitar":1,Piano:1,Keys:1,Violin:1,Bass:1,Drums:1,"Drum Tech":1,"FOH Sound":1,"IEM Sound":1,"Broadcast Sound":1,"Lights PIC":1,"Lights Trainer":1,"Projection Service":1,"Projection Sermon":1,"Show D":1,"FOH Trainee":0,"IEM Trainee":0,"Broadcast Trainee":0,"Lights Trainee":0}});
 let db=null,auth=null,mode="",failed=false,admin=false,adminBase=false,usesPw=false,adminEmail="",showLogin=false,tab="home",cfg=DEF(),pubM=[],people={},members=[],blocks={},draft={},published={},roster={},me=null,wa="";
 const pubS=[],admS=[],mineS=[],selfS=[],songS=[],breadS=[];
-let moreOpen=false,colS={},TSQ="",SNEW=false,user="",listed=null,allowedAll={},seenAll={},editor=false,TGBOT="",lk=null,lkMade="",songs=[],SQ="",SSP="",SCAT="",SFAV=false,SCS=false,SED="",SADD=false,SMSG="",songEd=false,breadOk=false,bread=[];
+let seenFor="",moreOpen=false,colS={},TSQ="",SNEW=false,user="",listed=null,allowedAll={},seenAll={},editor=false,TGBOT="",lk=null,lkMade="",songs=[],SQ="",SSP="",SCAT="",SFAV=false,SCS=false,SED="",SADD=false,SMSG="",songEd=false,breadOk=false,bread=[];
 const canR=()=>admin||editor;
 const NOTE0="Hi team! 👋 We’re now planning the schedule for next quarter. As usual, please do your best to keep your unavailable dates to a minimum, and submit them here before the deadline.\n\nTry to avoid dates close to big events.\n\nThank you for serving! 🙏";
 const noteTxt=()=>(cfg.note!=null&&cfg.note!==""?cfg.note:NOTE0);
@@ -746,7 +746,7 @@ document.addEventListener("submit",async e=>{if(e.target.id==="ef"){e.preventDef
   draft={};people={};blocks={};published={};pubM=[];members=[];allowedAll={};cfg=DEF();me=null;setRoster();
   if(u){
    if(admin){try{me=localStorage.getItem("me")}catch(x){}}
-   selfS.push(db.doc("allowed/"+user.toLowerCase()).onSnapshot(s=>{listed=s.exists;if(s.exists&&s.data().memberId)me=s.data().memberId;if(!adminBase){const mg=s.exists&&s.data().mgr===true;if(mg!==admin){admin=mg;stop(admS);if(admin){startAdm();try{me=localStorage.getItem("me")||me}catch(x){}}setRoster();renderFoot()}}songEd=!admin&&s.exists&&s.data().songs===true;breadOk=!admin&&s.exists&&s.data().bread===true;const was=editor;editor=!admin&&s.exists&&s.data().role==="editor";if(editor!==was){stop(admS);if(editor)startAdm();setRoster()}watchMine();watchSongs();watchBread();R()},()=>{listed=false;R()}));
+   selfS.push(db.doc("allowed/"+user.toLowerCase()).onSnapshot(s=>{listed=s.exists;if(s.exists&&seenFor!==user.toLowerCase()){seenFor=user.toLowerCase();try{db.doc("seen/"+seenFor).set({at:new Date().toISOString()}).catch(()=>{})}catch(x){}}if(s.exists&&s.data().memberId)me=s.data().memberId;if(!adminBase){const mg=s.exists&&s.data().mgr===true;if(mg!==admin){admin=mg;stop(admS);if(admin){startAdm();try{me=localStorage.getItem("me")||me}catch(x){}}setRoster();renderFoot()}}songEd=!admin&&s.exists&&s.data().songs===true;breadOk=!admin&&s.exists&&s.data().bread===true;const was=editor;editor=!admin&&s.exists&&s.data().role==="editor";if(editor!==was){stop(admS);if(editor)startAdm();setRoster()}watchMine();watchSongs();watchBread();R()},()=>{listed=false;R()}));
    startPub();if(admin)startAdm();
    if(tab==="setup"&&!canR())tab="home"}
   renderFoot();render()});
