@@ -56,6 +56,7 @@ button.pri,.hero button{background:var(--card);color:var(--ink);border:2px solid
 .chip.x{color:#fff}.hero{display:none}
 html.xmas,html.xmas body,html.xmas main{cursor:var(--cur-def) 18 26,auto}html.xmas button,html.xmas a,html.xmas select,html.xmas label,html.xmas summary,html.xmas [data-tab],html.xmas input[type=checkbox],html.xmas input[type=file],html.xmas input[type=date]{cursor:var(--cur-ptr) 16 22,pointer}html.xmas input[type=text],html.xmas input[type=email],html.xmas input[type=password],html.xmas textarea{cursor:text}
 #pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}.popc{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:26px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}.popc .pi{font-size:44px}.popc h3{margin:8px 0;font-size:22px;letter-spacing:-.02em}.popc p{color:var(--mut);margin:0 0 18px;line-height:1.5}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-80px);z-index:100;max-width:90vw;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;background:#1f1d1b;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.3);opacity:0;transition:transform .25s,opacity .25s;pointer-events:none}#toast.show{transform:translate(-50%,0);opacity:1}#toast.ok{background:#1d6b3a}#toast.err{background:#b3261e}#toast.busy::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:tsp .7s linear infinite}@keyframes tsp{to{transform:rotate(360deg)}}
 #snowbtn{position:fixed;right:14px;bottom:16px;z-index:60;border-radius:999px;padding:8px 14px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.25)}@media (max-width:700px){#snowbtn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}#snow i{position:absolute;top:-10px;border-radius:50%;background:#9db9e6;opacity:.7;animation:fall linear infinite}@keyframes fall{to{transform:translate(30px,105vh)}}
 #foot a{color:var(--mut)}
@@ -205,7 +206,8 @@ function check(d){const ev0=evs().find(x=>x.d===d);if(ev0&&noRos(ev0))return[];c
  if(snd&&!core)w.push("No sound core member");
  Object.keys(TR).forEach(t=>slotsOf(d,t).forEach(id=>{const m=mem(id);if(m&&m.level<3){const h=hold[TR[t]];if(!h||h.level<3)w.push(m.name+" (trainee) has no strong trainer on "+TR[t])}}));
  if(sc>1&&!sv)w.push("No strong singer");return w}
-const wr=(p,d,m)=>db.doc(p)[m||"set"](d).catch(e=>alert("Could not save: "+(e.message||e)));
+let toastT=0;function toast(m,kind,ms){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.appendChild(t)}t.className="show "+(kind||"ok");t.textContent=m;clearTimeout(toastT);if(ms!==0)toastT=setTimeout(()=>{t.className=""},ms||2200)}
+const wr=(p,d,m)=>{toast("Saving…","busy",0);return db.doc(p)[m||"set"](d).then(r=>{toast("✓ Saved");return r}).catch(e=>{toast("Could not save","err",4000);alert("Could not save: "+(e.message||e))})};
 const save=()=>wr("drafts/roster",{assign:roster});
 const saveCfg=()=>wr("config/main",cfg);
 const ORDER=ROLES.map(r=>r==="Projection Service"?"Projection Sermon":r==="Projection Sermon"?"Projection Service":r);
@@ -374,7 +376,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(D.notereset){cfg.note="";saveCfg();render()}
  else if(D.annsave){cfg.ann=g("ann").value.trim();cfg.annAt=Date.now();saveCfg();alert(cfg.ann?"Saved. Everyone will see it next time they open the app.":"Pop-up message cleared.")}
  else if(D.bulk)bulkEmails();
- else if(D.gen)generate();
+ else if(D.gen){toast("Generating roster…","busy",0);setTimeout(()=>{generate();setTimeout(()=>toast("✓ Done generating. Review it, then publish.","ok",3500),400)},80)}
  else if(D.publish)publish();
  else if(D.unpublish)unpublish();
  else if(D.exp)exportAll();
@@ -549,7 +551,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(D.sg==="edit"){SED=D.id;SADD=false;render()}
  else if(D.sg==="show"||D.sg==="hide"){cfg.songsPublic=D.sg==="show";saveCfg().then(()=>{watchSongs();render()})}
  else if(D.sg==="cancel"){SED="";SADD=false;render()}
- else if(D.sg==="del"){if(confirm("Delete this song from the library?"))db.doc("songs/"+D.id).delete().then(()=>{SED="";render()})}
+ else if(D.sg==="del"){if(confirm("Delete this song from the library?"))db.doc("songs/"+D.id).delete().then(()=>{toast("✓ Chord sheet deleted");SED="";render()})}
  else if(D.az){const el=g("sgl-"+D.az);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
  else if(D.sgf){if(D.sgf==="new")SNEW=!SNEW;else if(D.sgf==="sp")SSP=D.v;else SCAT=D.v;render()}
  else if(D.sgt){if(D.sgt==="fav")SFAV=!SFAV;else SCS=!SCS;render()}});
@@ -558,7 +560,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.id==="sgimp")import
 document.addEventListener("submit",async e=>{if(e.target.id!=="sgform")return;e.preventDefault();const f=e.target,old=f.dataset.id,v=n=>(f.elements[n].value||"").trim(),t=(old&&!adminBase?(songs.find(x=>x.id===old)||{}).t:null)||v("t");
  if(!t)return;const id=old||sId(t);if(!old&&songs.some(x=>x.id===id)){alert("That song is already in the library.");return}
  const ex=songs.find(x=>x.id===id)||{},d=Object.assign({},ex,{t,a:v("a"),sp:ex.sp||"fast",key:v("key"),link:safeUrl(v("link")),yt:safeUrl(v("yt")),rm:v("rm"),cat:v("cat").split(",").map(x=>x.trim()).filter(Boolean),fav:f.elements.fav.checked});delete d.id;
- await db.doc("songs/"+id).set(d);SED="";SADD=false;render()});
+ await db.doc("songs/"+id).set(d);toast("✓ Chord sheet saved");SED="";SADD=false;render()});
 // ---------- who can sign in ----------
 const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 async function setEmail(id,val){const v=val.trim().toLowerCase(),old=emailOf()[id];if(v&&!okEmail(v)){alert("That doesn’t look like an email.");return}
@@ -667,7 +669,7 @@ function pubBar(){
 function vRoster(){
  if(!canR()&&!Object.keys(roster).length)return `<div class="card">The roster has not been published yet. Check back soon.</div>`;
  return pubBar()+vRosterTable()}
-async function publish(){if(!confirm("Publish this roster so the whole team can see it?"))return;await wr("published/roster",{assign:roster,at:Date.now()})}
+async function publish(){if(!confirm("Publish this roster so the whole team can see it?"))return;toast("Publishing…","busy",0);await wr("published/roster",{assign:roster,at:Date.now()});toast("✓ Published. The team can see it now.","ok",3500)}
 async function unpublish(){if(!confirm("Hide the roster from the team?"))return;await wr("published/roster",{assign:{},at:Date.now()})}
 
 // ---------- export / import ----------
