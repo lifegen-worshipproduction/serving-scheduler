@@ -30,6 +30,9 @@ service cloud.firestore {
     function breadEd() {
       return listed() && get(/databases/$(database)/documents/allowed/$(mail())).data.get('bread', false) == true;
     }
+    function leaderEd() {
+      return listed() && get(/databases/$(database)/documents/allowed/$(mail())).data.get('leader', false) == true;
+    }
     function songsOpen() {
       return get(/databases/$(database)/documents/config/main).data.get('songsPublic', false) == true;
     }
@@ -55,7 +58,9 @@ service cloud.firestore {
     }
     match /members/{id}   { allow read: if adm() || listed(); allow write: if adm(); }
     match /config/{id}    { allow read: if adm() || listed(); allow write: if adm(); }
-    match /published/{id} { allow read: if adm() || listed(); allow write: if adm(); }
+    // Leaders Meet line-up is kept in its own document that only leaders (and admins) can read
+    match /published/leaders { allow read: if adm() || leaderEd(); allow write: if adm(); }
+    match /published/{id} { allow read: if id != 'leaders' && (adm() || listed()); allow write: if adm(); }
     match /people/{id}    { allow read: if staff(); allow write: if adm(); }
     match /songs/{id}     { allow read: if adm() || songEd() || (listed() && songsOpen()); allow write: if adm() || songEd(); }
     match /bread/{id}     { allow read, write: if isAdmin() || breadEd(); }

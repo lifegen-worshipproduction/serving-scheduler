@@ -25,10 +25,10 @@ td select{width:100%;margin-bottom:3px}tr.grp td{background:var(--bg);font-weigh
 .warn{color:var(--bad);font-size:12px}.ok{color:var(--ok)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
 .mem{border-top:1px solid var(--line);padding:8px 0}.mem label{margin-right:10px;white-space:nowrap;font-size:13px}textarea{width:100%;min-height:140px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
 tr.hd td{background:var(--bg);font-size:12px}tr.hd td:first-child{background:var(--bg)}tr.hd td:not(:first-child){text-align:center}tr.hd td{font-weight:700}tr.hd td:not(:first-child){border:1px solid var(--mut)}table td:not(:first-child){border:1px solid var(--mut)}
-.c-lgs{background:var(--c-lgs)}.c-sp{background:var(--c-sp)}.c-pr{background:var(--c-pr)}.c-ctm{background:var(--c-ctm)}
-:root{--c-lgs:#fbd3e4;--c-sp:#d3f0d6;--c-pr:#fff5b8;--c-ctm:#d2e5fa}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-lgs:#5c2b41;--c-sp:#274a2e;--c-pr:#54491c;--c-ctm:#26405f}}
-:root[data-theme="dark"]{--c-lgs:#5c2b41;--c-sp:#274a2e;--c-pr:#54491c;--c-ctm:#26405f}
+.c-lgs{background:var(--c-lgs)}.c-sp{background:var(--c-sp)}.c-pr{background:var(--c-pr)}.c-ctm{background:var(--c-ctm)}.c-lm{background:var(--c-lm)}tr.hd td.c-lm{background:var(--c-lm)}
+:root{--c-lgs:#fbd3e4;--c-sp:#d3f0d6;--c-pr:#fff5b8;--c-ctm:#d2e5fa;--c-lm:#e4d8f7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-lgs:#5c2b41;--c-sp:#274a2e;--c-pr:#54491c;--c-ctm:#26405f;--c-lm:#43335f}}
+:root[data-theme="dark"]{--c-lgs:#5c2b41;--c-sp:#274a2e;--c-pr:#54491c;--c-ctm:#26405f;--c-lm:#43335f}
 tr.hd td.c-lgs{background:var(--c-lgs)}tr.hd td.c-sp{background:var(--c-sp)}tr.hd td.c-pr{background:var(--c-pr)}tr.hd td.c-ctm{background:var(--c-ctm)}td.c-black,tr.hd td.c-black{background:#c9c9c9;color:#222}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) td.c-black,:root:not([data-theme="light"]) tr.hd td.c-black{background:#4a4a4f;color:#eee}}
 :root[data-theme="dark"] td.c-black,:root[data-theme="dark"] tr.hd td.c-black{background:#4a4a4f;color:#eee}
@@ -164,16 +164,16 @@ html,body{overscroll-behavior-y:contain}
 <p class="sub" id="foot"></p>
 </main>
 <script type="module">
-const ROLES=["Worship Leader","Co-Worship Leader","Singer","Music Director","MD Trainee","Electric Guitar","Acoustic Guitar","Piano","Keys","Violin","Bass","Drums","Drum Tech","FOH Sound","IEM Sound","Broadcast Sound","Lights PIC","Lights Trainer","Projection Service","Projection Sermon","Show D","FOH Trainee","IEM Trainee","Broadcast Trainee","Lights Trainee"];
-const LAB={"Worship Leader":"Worship Leader","Co-Worship Leader":"Co-Worship Leader","Singer":"Singers","Music Director":"Music Director","MD Trainee":"MD Trainee","Electric Guitar":"Electric Guitarist","Acoustic Guitar":"Acoustic Guitarist","Piano":"Piano","Keys":"Keys","Violin":"Violin","Bass":"Bass","Drums":"Drums","Drum Tech":"Drum Tech / Percussion","FOH Sound":"FOH Sound","FOH Trainee":"FOH Sound Trainee / Trainer","IEM Sound":"IEM Sound","IEM Trainee":"IEM Sound Trainee / Trainer","Broadcast Sound":"Broadcast Sound","Broadcast Trainee":"Broadcast Sound Trainee / Trainer","Lights PIC":"Lights PIC","Lights Trainer":"Lights Trainer","Lights Trainee":"Lights Trainee(s)","Projection Service":"Projection - Service PIC","Projection Sermon":"Projection - Sermon PIC","Show D":"Show D"};
-const WO=["Worship Leader","Co-Worship Leader","Singer","Music Director","MD Trainee","Electric Guitar","Acoustic Guitar","Piano","Keys","Violin","Bass","Drums","Drum Tech"];
+const ROLES=["Worship Leader","Co-Worship Leader","Singer","Music Director","MD Trainee","Electric Guitar","Acoustic Guitar","Piano","Keys","Violin","Bass","Drums","Drum Tech","FOH Sound","IEM Sound","Broadcast Sound","Lights PIC","Lights Trainer","Projection Service","Projection Sermon","Show D","FOH Trainee","IEM Trainee","Broadcast Trainee","Lights Trainee","Cajon","Piano Trainee"];
+const LAB={"Worship Leader":"Worship Leader","Co-Worship Leader":"Co-Worship Leader","Singer":"Singers","Music Director":"Music Director","MD Trainee":"MD Trainee","Electric Guitar":"Electric Guitarist","Acoustic Guitar":"Acoustic Guitarist","Piano":"Piano","Keys":"Keys","Violin":"Violin","Bass":"Bass","Drums":"Drums","Drum Tech":"Drum Tech / Percussion","FOH Sound":"FOH Sound","FOH Trainee":"FOH Sound Trainee / Trainer","IEM Sound":"IEM Sound","IEM Trainee":"IEM Sound Trainee / Trainer","Broadcast Sound":"Broadcast Sound","Broadcast Trainee":"Broadcast Sound Trainee / Trainer","Lights PIC":"Lights PIC","Lights Trainer":"Lights Trainer","Lights Trainee":"Lights Trainee(s)","Projection Service":"Projection - Service PIC","Projection Sermon":"Projection - Sermon PIC","Show D":"Show D","Cajon":"Cajon","Piano Trainee":"Piano Trainee"};
+const WO=["Worship Leader","Co-Worship Leader","Singer","Music Director","MD Trainee","Electric Guitar","Acoustic Guitar","Piano","Keys","Violin","Bass","Drums","Drum Tech","Cajon","Piano Trainee"];
 const PO=["FOH Sound","FOH Trainee","IEM Sound","IEM Trainee","Broadcast Sound","Broadcast Trainee","Lights PIC","Lights Trainer","Lights Trainee","Projection Service","Projection Sermon","Show D"];
 const MUS=ROLES.slice(3,13),OPT=["MD Trainee","Violin"].concat(ROLES.slice(21)),LV=["","Weak","Moderate","Strong"];
 const pad=n=>String(n).padStart(2,"0");
 const fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const dobj=s=>new Date(s+"T00:00");
 const lab=s=>dobj(s).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
-const DEF=()=>({events:[],maxWeak:1,deadline:"",slots:{"Worship Leader":1,"Co-Worship Leader":1,Singer:4,"Music Director":1,"MD Trainee":1,"Electric Guitar":2,"Acoustic Guitar":1,Piano:1,Keys:1,Violin:1,Bass:1,Drums:1,"Drum Tech":1,"FOH Sound":1,"IEM Sound":1,"Broadcast Sound":1,"Lights PIC":1,"Lights Trainer":1,"Projection Service":1,"Projection Sermon":1,"Show D":1,"FOH Trainee":0,"IEM Trainee":0,"Broadcast Trainee":0,"Lights Trainee":0}});
+const DEF=()=>({events:[],maxWeak:1,deadline:"",slots:{"Worship Leader":1,"Co-Worship Leader":1,Singer:4,"Music Director":1,"MD Trainee":1,"Electric Guitar":2,"Acoustic Guitar":1,Piano:1,Keys:1,Violin:1,Bass:1,Drums:1,"Drum Tech":1,"FOH Sound":1,"IEM Sound":1,"Broadcast Sound":1,"Lights PIC":1,"Lights Trainer":1,"Projection Service":1,"Projection Sermon":1,"Show D":1,"FOH Trainee":0,"IEM Trainee":0,"Broadcast Trainee":0,"Lights Trainee":0,"Cajon":0,"Piano Trainee":0}});
 let db=null,auth=null,mode="",failed=false,admin=false,adminBase=false,usesPw=false,adminEmail="",showLogin=false,tab="home",cfg=DEF(),pubM=[],people={},members=[],blocks={},draft={},published={},roster={},me=null,wa="";
 const pubS=[],admS=[],mineS=[],selfS=[],songS=[],breadS=[];
 let seenFor="",moreOpen=false,colS={},TSQ="",SNEW=false,user="",listed=null,allowedAll={},seenAll={},editor=false,TGBOT="",lk=null,lkMade="",songs=[],SQ="",SSP="",SCAT="",SFAV=false,SCS=false,SED="",SADD=false,SMSG="",songEd=false,breadOk=false,bread=[];
@@ -185,8 +185,13 @@ const emailOf=()=>{const o={};Object.keys(allowedAll).forEach(e=>{const m=allowe
 try{me=localStorage.getItem("me")}catch(e){}
 const dm=s=>dobj(s).toLocaleDateString("en-GB",{day:"numeric",month:"short"}),dow=s=>dobj(s).toLocaleDateString("en-GB",{weekday:"short"}).toUpperCase();
 const noRos=e=>/CNY ONLINE/i.test(e.n||"");
-const evc=e=>{const n=(e.n||"").toUpperCase();if(noRos(e))return"c-black";return /CTM/.test(n)?"c-ctm":/PRAYER/.test(n)?"c-pr":n==="LGS"?"c-lgs":"c-sp"};
-const evs=()=>(cfg.events||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
+const evc=e=>{const n=(e.n||"").toUpperCase();if(noRos(e))return"c-black";return /CTM/.test(n)?"c-ctm":/LEADERS?\s*MEET/.test(n)?"c-lm":/PRAYER/.test(n)?"c-pr":n==="LGS"?"c-lgs":"c-sp"};
+const isLM=e=>/LEADERS?\s*MEET/i.test((e&&e.n)||"");
+const LMS={"Worship Leader":1,"Co-Worship Leader":1,Singer:1,"Music Director":1,"Acoustic Guitar":2,Piano:1,"Piano Trainee":1,Cajon:1,"Lights PIC":1,"Projection Service":1,"FOH Sound":1};   // Leaders Meet line-up
+const slotN=(ev,r)=>ev&&isLM(ev)?(LMS[r]||0):(+cfg.slots[r]||0);
+let leaderOk=false;const canL=()=>adminBase||admin||editor||leaderOk;
+const evsAll=()=>(cfg.events||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
+const evs=()=>evsAll().filter(e=>!isLM(e)||canL());
 const mem=id=>members.find(m=>m.id===id);
 const isBlk=(id,d)=>{const b=blocks[id];if(!b)return false;return (b.periods||[]).some(p=>p.f<=d&&d<=p.t)||(b.dates||[]).includes(d)};
 const FAM={"Drums":"Drums","Drum Tech":"Drums","MD Trainee":"Music Director"};
@@ -194,11 +199,11 @@ const famOf=r=>FAM[r]||r;
 const SOUND=["FOH Sound","IEM Sound","Broadcast Sound","FOH Trainee","IEM Trainee","Broadcast Trainee"];
 const TR={"FOH Trainee":"FOH Sound","IEM Trainee":"IEM Sound","Broadcast Trainee":"Broadcast Sound","Lights Trainee":"Lights Trainer"};
 const isWeak=(m,r)=>MUS.includes(r)&&(r==="MD Trainee"||m.level<3||(m.weak||[]).includes(r));
-const can=(m,r,ev)=>{if(r==="Lights Trainer"&&m.level!==3)return false;if(r==="Projection Sermon"&&m.level<2)return false;return (m.roles||[]).includes(r)||(r==="Singer"&&ev.big&&(m.roles||[]).includes("Worship Leader"))};
-const slotsOf=(d,r)=>{const n=+cfg.slots[r]||0,a=((roster[d]||{})[r]||[]).slice(0,n);while(a.length<n)a.push("");return a};
+const can=(m,r,ev)=>{if(ev&&isLM(ev)&&!m.leader)return false;if(r==="Lights Trainer"&&m.level!==3)return false;if(r==="Projection Sermon"&&m.level<2)return false;return (m.roles||[]).includes(r)||(r==="Singer"&&ev.big&&(m.roles||[]).includes("Worship Leader"))};
+const slotsOf=(d,r)=>{const n=slotN(evsAll().find(e=>e.d===d),r),a=((roster[d]||{})[r]||[]).slice(0,n);while(a.length<n)a.push("");return a};
 function check(d){const ev0=evs().find(x=>x.d===d);if(ev0&&noRos(ev0))return[];const w=[];let weak=0,sv=0,sc=0,core=false,snd=false;const seen={},wf={},hold={};
  ROLES.forEach(r=>slotsOf(d,r).forEach(id=>{if(!id){if(!OPT.includes(r))w.push("Empty "+r);return}const m=mem(id);if(!m)return;
-  if(isBlk(id,d))w.push(m.name+" unavailable");if(seen[id])w.push(m.name+" double-booked");seen[id]=1;
+  if(isBlk(id,d))w.push(m.name+" unavailable");if(r!=="Music Director"){if(seen[id])w.push(m.name+" double-booked");seen[id]=1}
   hold[r]=hold[r]||m;if(SOUND.includes(r)){snd=true;if(m.core)core=true}
   if(r==="Projection Sermon"&&m.level<2)w.push(m.name+" is a weak projectionist (sermon)");
   if(isWeak(m,r)){weak++;wf[famOf(r)]=(wf[famOf(r)]||0)+1}if(r==="Singer"){sc++;if(m.level===3)sv++}}));
@@ -217,7 +222,7 @@ function generate(){const cnt={},last={},out={},mdc={};members.forEach(m=>cnt[m.
  evs().forEach((ev,di)=>{const d=ev.d;out[d]={};if(noRos(ev))return;const used=new Set();let weak=0;const sl=[];
   let coreHas=false,sm=0;const wfam={};const fixed={};if(/CTM/i.test(ev.n||"")){const h=members.find(m=>/^hauii\b/i.test(m.name));if(h&&!isBlk(h.id,d))fixed["Worship Leader"]=h}   // Hauii leads worship at every CTM
   
-  GORDER.forEach(r=>{out[d][r]=[];const n=+cfg.slots[r]||0;
+  GORDER.forEach(r=>{out[d][r]=[];const n=slotN(ev,r);
    if(r==="Music Director"){let pool=[...new Set(MDINS.flatMap(x=>out[d][x]||[]))].filter(id=>id&&mem(id)&&can(mem(id),r,ev)&&!isBlk(id,d));
     for(let i=0;i<n;i++){let best=null,bs=1e9;pool.forEach(id=>{const m=mem(id);let sc=(mdc[id]||0)*10+Math.random()*3+(isWeak(m,r)?1000:0);if(sc<bs){bs=sc;best=id}});
      if(best){mdc[best]=(mdc[best]||0)+1;pool=pool.filter(x=>x!==best);out[d][r].push(best);if(isWeak(mem(best),r)){weak++;wfam[famOf(r)]=(wfam[famOf(r)]||0)+1}}else out[d][r].push("")}
@@ -230,7 +235,7 @@ function generate(){const cnt={},last={},out={},mdc={};members.forEach(m=>cnt[m.
      if(["FOH Sound","IEM Sound","Broadcast Sound"].includes(r)&&!coreHas&&m.core)s-=500;
      if(r==="Lights PIC"&&m.level===3)s+=8;
      if(TR[r]){const h=mem((out[d][TR[r]]||[])[0]);if(m.level<3&&(!h||h.level<3))s+=1000}
-     if(r==="Singer"&&!m.male&&n-i<=Math.max(0,2-sm))s+=2000;   // keep at least 2 male singers per service
+     if(r==="Singer"&&n>=3&&!m.male&&n-i<=Math.max(0,2-sm))s+=2000;   // keep at least 2 male singers per service
      if(r==="Singer"&&i===n-1&&!sl.includes(3)&&m.level!==3)s+=40;
      if(s<bs){bs=s;best=m}});
     if(best&&OPT.includes(r)&&bs>=1000)best=null;
@@ -297,7 +302,7 @@ function exportRoster(){const E=evs();if(!E.length)return;
  const rng=mo(E[0].d)+(mo(E[0].d)===mo(E[W-1].d)?"":" - "+mo(E[W-1].d))+" "+dobj(E[W-1].d).getFullYear();
  const out=[],row=(l,f)=>out.push([l].concat(E.map(f)));
  const dates=()=>{row("DATE",(e,i)=>i===0||mo(e.d)!==mo(E[i-1].d)?mo(e.d):"");row("",e=>dobj(e.d).getDate());row("Day",e=>dow(e.d));row("Event",e=>e.n)};
- const roles=list=>list.forEach(r=>{const ns=+cfg.slots[r]||0,n=Math.max(1,ns);for(let i=0;i<n;i++){const lb=r==="Singer"?(i?"":LAB[r]):(n>1?LAB[r]+" "+(i+1):LAB[r]);row(lb,e=>{if(!ns||noRos(e))return"";const m=mem(slotsOf(e.d,r)[i]);return m?m.name:""})}});
+ const roles=list=>list.forEach(r=>{const ns=Math.max(0,...E.map(e=>slotN(e,r))),n=Math.max(1,ns);if(!ns&&(r==="Cajon"||r==="Piano Trainee"))return;for(let i=0;i<n;i++){const lb=r==="Singer"?(i?"":LAB[r]):(n>1?LAB[r]+" "+(i+1):LAB[r]);row(lb,e=>{if(!slotN(e,r)||noRos(e))return"";const m=mem(slotsOf(e.d,r)[i]);return m?m.name:""})}});
  out.push(["LIFEGEN WORSHIP TEAM SCHEDULE "+rng]);out.push([]);dates();
  row("REHEARSAL DAY / TIME",e=>e.r||"");row("",e=>e.rdate||"");row("",e=>e.rt||"");row("VENUE",e=>e.v||"");
  roles(WO);out.push([]);out.push(["PRODUCTION TEAM SCHEDULE "+rng]);dates();roles(PO);
@@ -307,10 +312,10 @@ function vRosterTable(){const E=evs();if(!E.length||!members.length)return`<div 
  const hr=(t,f)=>`<tr class="hd"><td><b>${t}</b></td>${E.map((e,i)=>`<td class="${evc(e)}">`+f(e,i)+"</td>").join("")}</tr>`;
  const dateRows=()=>hr("DATE",e=>"<b>"+mo(e.d)+"</b>")+hr("",e=>"<b>"+dobj(e.d).getDate()+"</b>")+hr("DAY",e=>dow(e.d))+hr("EVENT",e=>esc(e.n).toUpperCase()+(e.big?" ★":""));
  const refRows=()=>hr("REHEARSAL DAY / TIME",e=>esc(e.r||""))+hr("",e=>esc(e.rdate||""))+hr("",e=>esc(e.rt||""))+hr("VENUE",e=>esc(e.v||""));
- const rows=list=>list.map(r=>{const ns=+cfg.slots[r]||0,n=Math.max(1,ns);let o="";
+ const rows=list=>list.map(r=>{const ns=Math.max(0,...E.map(e=>slotN(e,r))),n=Math.max(1,ns);let o="";if(!ns&&(r==="Cajon"||r==="Piano Trainee"))return"";
   for(let i=0;i<n;i++){const lb=r==="Singer"?(i?"":LAB[r]):(n>1?LAB[r]+" "+(i+1):LAB[r]);
-   o+=`<tr><td>${lb}</td>`+E.map(e=>{const id=ns?(slotsOf(e.d,r)[i]||""):"",m=mem(id);
-    if(!ns||noRos(e))return`<td class="${evc(e)}"></td>`;
+   o+=`<tr><td>${lb}</td>`+E.map(e=>{const ns=slotN(e,r),id=ns?(slotsOf(e.d,r)[i]||""):"",m=mem(id);
+    if(!ns||i>=ns||noRos(e))return`<td class="${evc(e)}"></td>`;
     if(!canR())return`<td class="${evc(e)}">${m?esc(m.name):""}</td>`;
     const op=members.filter(x=>can(x,r,e)||x.id===id).map(x=>`<option value="${x.id}" ${x.id===id?"selected":""}>${isBlk(x.id,e.d)?"✗ ":""}${esc(x.name)}</option>`).join("");
     return`<td class="${evc(e)}"><select data-slot="1" data-d="${e.d}" data-r="${r}" data-i="${i}"><option value="">—</option>${op}</select></td>`}).join("")+"</tr>"}
@@ -333,6 +338,8 @@ function vMine(){const E=evs();
 function vSetup(){const E=evs();
  let h=`<div class="card"><h2>Services this quarter (${E.length})</h2>
  <div class="svp"><b>Add every Sunday in a range</b><div class="row"><label class="f"><span>From</span><input type="date" id="rf"></label><label class="f"><span>To</span><input type="date" id="rt"></label><button data-sun="1">Add all Sundays as LGS</button></div></div>
+ <div class="row"><button data-addlm="1">Add Leaders Meet dates (8 Jan &amp; 12 Mar)</button><span class="sub">Leaders Meet is only visible to people ticked “Leader”.</span></div>
+ ${adminBase?`<div class="row"><textarea id="ldrtx" rows="3" style="width:100%" placeholder="Paste the leaders’ email addresses here (one per line), then press the button"></textarea><button data-setleaders="1">Set these people as Leaders</button></div>`:""}
  <div class="svp"><b>Add another service</b><div class="svg">
  <label class="f"><span>Date</span><input type="date" id="ed"></label>
  <label class="f w2"><span>Service</span><input type="text" id="en" placeholder="e.g. Good Friday"></label>
@@ -359,7 +366,7 @@ function vSetup(){const E=evs();
  <div class="card"><h2>Import / backup</h2><div class="row"><label>Import team &amp; services file: <input type="file" id="imp" accept=".json"></label></div><div class="row"><button data-exp="1">Download backup</button><span class="sub">Saves the team, services, roster and unavailable dates to your computer.</span></div></div>
  <div class="card"><h2>Who can sign in</h2><p class="sub">Only people whose email is on this list can open the app. Tick <b>Editor</b> next to a name to let them edit the draft roster (they can’t publish). ${Object.keys(emailOf()).filter(id=>mem(id)).length} of ${members.length} have an email. ${seenCount()} have signed in (updated every few hours).</p><textarea id="bulk" placeholder="Paste one per line:\nJane Tan, jane@email.com\nJohn Lee, john@email.com"></textarea><div class="row"><button class="pri" data-bulk="1">Add these emails</button><span class="sub">Names must match the team list. You can also type each email next to a name below.</span></div></div>
  <div class="card"><h2>Team members (${members.length})</h2><div class="row"><input type="text" id="nn" placeholder="Name"><button data-add="1">Add member</button></div><div class="row"><input type="search" id="tsq" placeholder="Search names…" style="flex:1;min-width:180px"></div>`;
- members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem" data-n="${esc(m.name.toLowerCase())}"><b>${esc(m.name)}</b> ${seenBadge(m.id)} <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <input type="email" data-em="${m.id}" value="${esc(emailOf()[m.id]||"")}" placeholder="email" style="width:190px"> <label title="Can edit the draft roster"><input type="checkbox" data-ed="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).role==="editor"?"checked":""}> Editor</label> <label title="Can add chord sheets and links"><input type="checkbox" data-sged="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).songs?"checked":""}> Chord sheets</label> <label title="Can see and edit the Team Bread tab"><input type="checkbox" data-bred="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).bread?"checked":""}> Bread</label> ${adminBase?`<label title="Allow this person to sign in with an email and password (create their account in Firebase first)"><input type="checkbox" data-pwl="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).pw?"checked":""}> Password login</label> <label title="Full Setup access: can change emails, team, services and permissions"><input type="checkbox" data-mgr="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).mgr?"checked":""}> Setup access</label>`:""} <button class="del" data-del="${m.id}">Remove</button>${(m.roles||[]).includes("Singer")?` <label><input type="checkbox" data-male="${m.id}" ${m.male?"checked":""}> Male</label>`:""}${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
+ members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem" data-n="${esc(m.name.toLowerCase())}"><b>${esc(m.name)}</b> ${seenBadge(m.id)} <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <input type="email" data-em="${m.id}" value="${esc(emailOf()[m.id]||"")}" placeholder="email" style="width:190px"> <label title="Can edit the draft roster"><input type="checkbox" data-ed="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).role==="editor"?"checked":""}> Editor</label> <label title="Can add chord sheets and links"><input type="checkbox" data-sged="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).songs?"checked":""}> Chord sheets</label> <label title="Can see and edit the Team Bread tab"><input type="checkbox" data-bred="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).bread?"checked":""}> Bread</label> ${adminBase?`<label title="Allow this person to sign in with an email and password (create their account in Firebase first)"><input type="checkbox" data-pwl="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).pw?"checked":""}> Password login</label> <label title="Full Setup access: can change emails, team, services and permissions"><input type="checkbox" data-mgr="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).mgr?"checked":""}> Setup access</label>`:""} <button class="del" data-del="${m.id}">Remove</button> <label title="Can see the Leaders Meet and be placed on it"><input type="checkbox" data-ldr="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).leader?"checked":""}> Leader</label>${(m.roles||[]).includes("Singer")?` <label><input type="checkbox" data-male="${m.id}" ${m.male?"checked":""}> Male</label>`:""}${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
 h+="</div>";
  if(!admin){const keep=h.split('<div class="card">').filter(p=>p.includes("Unavailable dates received")||p.includes("data-gen"));return keep.map(p=>'<div class="card">'+p).join("")}
  return h}
@@ -407,6 +414,7 @@ document.addEventListener("change",e=>{const t=e.target,D=t.dataset;
  else if(D.pwl)setPw(D.pwl,t.checked);
  else if(D.bd){const [i,k]=D.bd.split("|"),r=bread.slice();r[+i]=Object.assign({},r[+i],{[k]:t.value});saveBread(r)}
  else if(D.lv)wr("people/"+D.lv,{level:+t.value},"update");
+ else if(D.ldr){if(!emailOf()[D.ldr]){alert("Add this person’s email first.");render()}else setLeader(D.ldr,t.checked)}
  else if(D.core)wr("people/"+D.core,{core:t.checked},"update");
  else if(D.male)wr("people/"+D.male,{male:t.checked},"update");
  else if(D.role||D.weak){const k=D.role?"roles":"weak",[id,r]=(D.role||D.weak).split("|"),m=mem(id),s=new Set(m[k]||[]);t.checked?s.add(r):s.delete(r);wr("people/"+id,{[k]:[...s]},"update")}
@@ -546,6 +554,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  if(D.copylink){try{navigator.clipboard.writeText(location.href.split("#")[0]);t.textContent="Copied — paste it in Chrome or Safari"}catch(x){t.textContent="Copy the address from the top of the page"}}
  else if(D.bx==="1"){const add=[];evs().filter(e=>/^LGS$/i.test(e.n)&&!e.big).forEach(e=>{const m=String(e.rdate||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(!m)return;const y=+m[3]<100?2000+ +m[3]:+m[3],d=y+"-"+pad(+m[2])+"-"+pad(+m[1]);if(!bread.some(r=>r.d===d)&&!add.some(r=>r.d===d))add.push({d,sd:e.d,who:"",n:"For "+lab(e.d)})});
   if(!add.length){alert("No new Sunday service rehearsal dates found. Add the rehearsal dates in Setup first.");return}saveBread(bread.concat(add))}
+ else if(D.addlm){const yr=new Date().getMonth()>=6?new Date().getFullYear()+1:new Date().getFullYear(),add=[["01-08","8/1/"],["03-12","12/3/"]].map(([md,rd])=>({d:yr+"-"+md,n:"LEADERS MEET",big:false,r:"Same day",rdate:rd+String(yr).slice(2),rt:"7PM",v:"MPH"})).filter(a=>!(cfg.events||[]).some(x=>x.d===a.d));cfg.events=(cfg.events||[]).concat(add);saveCfg();render()}
+ else if(D.setleaders){markLeaders()}
  else if(D.bx==="3"){breadAuto()}
  else if(D.bx==="5"){resetBreadTeam()}
  else if(D.bx==="4"){if(bread.length&&confirm("Clear the whole Team Bread schedule ("+bread.length+" dates)? This cannot be undone.\n\nTip: download the .csv first if you want a copy."))saveBread([])}
@@ -574,12 +584,18 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="sgform")return;e.
 // ---------- who can sign in ----------
 const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 async function setEmail(id,val){const v=val.trim().toLowerCase(),old=emailOf()[id];if(v&&!okEmail(v)){alert("That doesn’t look like an email.");return}
- if(old&&old!==v)await db.doc("allowed/"+old).delete();if(v){const pv=allowedAll[old]||allowedAll[v]||{};await permSet(id,v,{role:pv.role,songs:pv.songs,bread:pv.bread,mgr:pv.mgr,pw:pv.pw})}}
-const permSet=(id,em,o)=>{const pv=allowedAll[em]||{},f=Object.assign({role:pv.role,songs:pv.songs,bread:pv.bread,mgr:pv.mgr,pw:pv.pw},o),d={memberId:id,name:(mem(id)||{}).name||""};if(f.role)d.role=f.role;if(f.songs)d.songs=true;if(f.bread)d.bread=true;if(f.mgr)d.mgr=true;if(f.pw)d.pw=true;return db.doc("allowed/"+em).set(d)};
+ if(old&&old!==v)await db.doc("allowed/"+old).delete();if(v){const pv=allowedAll[old]||allowedAll[v]||{};await permSet(id,v,{role:pv.role,songs:pv.songs,bread:pv.bread,mgr:pv.mgr,pw:pv.pw,leader:pv.leader})}}
+const permSet=(id,em,o)=>{const pv=allowedAll[em]||{},f=Object.assign({role:pv.role,songs:pv.songs,bread:pv.bread,mgr:pv.mgr,pw:pv.pw,leader:pv.leader},o),d={memberId:id,name:(mem(id)||{}).name||""};if(f.role)d.role=f.role;if(f.songs)d.songs=true;if(f.bread)d.bread=true;if(f.mgr)d.mgr=true;if(f.pw)d.pw=true;if(f.leader)d.leader=true;return db.doc("allowed/"+em).set(d)};
 async function setEditor(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{role:on?"editor":""})}
 async function setSongEd(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{songs:on})}
 async function setMgr(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{mgr:on})}
 async function setPw(id,on){const em=emailOf()[id];if(!em){alert("Add their email first.");render();return}await permSet(id,em,{pw:on})}
+let LEADER_EMAILS=new Set();
+const setLeader=(id,on)=>{const em=emailOf()[id];if(!em)return Promise.resolve();return Promise.all([permSet(id,em,{leader:on}),wr("people/"+id,{leader:on},"update")])};
+async function markLeaders(){if(!adminBase)return;const tx=document.getElementById("ldrtx");LEADER_EMAILS=new Set(((tx&&tx.value)||"").toLowerCase().match(/[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}/g)||[]);if(!LEADER_EMAILS.size){alert("Paste the leaders’ email addresses into the box first (one per line).");return}const em=emailOf(),have=new Set(Object.values(em).map(x=>(x||"").toLowerCase())),miss=[...LEADER_EMAILS].filter(e=>!have.has(e));
+ const on=members.filter(m=>em[m.id]&&LEADER_EMAILS.has(em[m.id].toLowerCase())),off=members.filter(m=>em[m.id]&&!LEADER_EMAILS.has(em[m.id].toLowerCase())&&(allowedAll[em[m.id]]||{}).leader);
+ if(!confirm("Mark "+on.length+" people as Leaders (they can see the Leaders Meet)."+(off.length?"\nRemove Leader from: "+off.map(m=>m.name).join(", ")+".":"")+(miss.length?"\n\n"+miss.length+" leaders in the sheet are not in your team list yet (no matching email) and will be skipped.":"")+"\n\nContinue?"))return;
+ toast("Setting leaders…","busy",0);for(const m of on)await setLeader(m.id,true);for(const m of off)await setLeader(m.id,false);toast("✓ Done. "+on.length+" leaders set.","ok",3500)}
 const BREAD_TEAM=["Cynthia","Darynn","Wei Han","Samson","Reuel"];
 async function resetBreadTeam(){if(!adminBase)return;const nm=x=>x.toLowerCase().replace(/\s+/g," ").trim(),em=emailOf(),pick=[],bad=[];
  BREAD_TEAM.forEach(t=>{const k=nm(t),hit=members.filter(m=>{const n=nm(m.name);return n===k||n.startsWith(k+" ")});if(hit.length!==1)bad.push(t+(hit.length?" (matches "+hit.map(m=>m.name).join(", ")+")":" (not found in the team list)"));else if(!em[hit[0].id])bad.push(hit[0].name+" (no email yet in Setup)");else pick.push(hit[0])});
@@ -679,8 +695,8 @@ function pubBar(){
 function vRoster(){
  if(!canR()&&!Object.keys(roster).length)return `<div class="card">The roster has not been published yet. Check back soon.</div>`;
  return pubBar()+vRosterTable()}
-async function publish(){if(!confirm("Publish this roster so the whole team can see it?"))return;toast("Publishing…","busy",0);await wr("published/roster",{assign:roster,at:Date.now()});toast("✓ Published. The team can see it now.","ok",3500)}
-async function unpublish(){if(!confirm("Hide the roster from the team?"))return;await wr("published/roster",{assign:{},at:Date.now()})}
+async function publish(){if(!confirm("Publish this roster so the whole team can see it?"))return;toast("Publishing…","busy",0);{const[a1,a2]=splitA(roster);await wr("published/roster",{assign:a1,at:Date.now()});await wr("published/leaders",{assign:a2,at:Date.now()})}toast("✓ Published. The team can see it now.","ok",3500)}
+async function unpublish(){if(!confirm("Hide the roster from the team?"))return;await wr("published/roster",{assign:{},at:Date.now()});await wr("published/leaders",{assign:{},at:Date.now()})}
 
 // ---------- export / import ----------
 function exportAll(){
@@ -728,7 +744,10 @@ const stop=a=>a.splice(0).forEach(u=>{try{u()}catch(e){}});
 const R=()=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.type==="text")return;render()};
 const bad=n=>e=>console.warn(n,e&&e.code||e);
 const merge=()=>{members=pubM.map(p=>Object.assign({level:2,roles:[],weak:[],core:false},people[p.id]||{},{id:p.id,name:p.name}))};
-const setRoster=()=>{roster=canR()?draft:(published.assign||{})};
+let pubL={};const leadS=[];
+const setRoster=()=>{roster=canR()?draft:Object.assign({},published.assign||{},pubL.assign||{})};
+function watchLead(){stop(leadS);pubL={};if(db&&user&&leaderOk&&!admin&&!adminBase&&!editor)leadS.push(db.doc("published/leaders").onSnapshot(s=>{pubL=s.exists?s.data():{};setRoster();R()},()=>{}));setRoster();R()}
+const splitA=a=>{const L=new Set(evsAll().filter(isLM).map(e=>e.d)),x={},y={};Object.keys(a||{}).forEach(d=>(L.has(d)?y:x)[d]=a[d]);return[x,y]};
 function startPub(){
  pubS.push(db.doc("config/main").onSnapshot(s=>{const o=s.exists?s.data():{};cfg=Object.assign(DEF(),o);cfg.slots=Object.assign(DEF().slots,o.slots||{});cfg.events=o.events||[];watchSongs();watchBread();R()},bad("config")));
  pubS.push(db.collection("members").onSnapshot(s=>{pubM=s.docs.map(d=>Object.assign({id:d.id},d.data()));merge();R()},bad("members")));
@@ -765,12 +784,12 @@ document.addEventListener("submit",async e=>{if(e.target.id==="ef"){e.preventDef
  db=A.db;auth=A.auth;mode=A.mode;
  auth.onChange(u=>{
   popDone=false;document.getElementById("pop")?.remove();
-  stop(pubS);stop(admS);stop(mineS);stop(selfS);stop(songS);songs=[];songEd=false;stop(breadS);bread=[];breadOk=false;
+  stop(pubS);stop(admS);stop(mineS);stop(selfS);stop(songS);songs=[];songEd=false;stop(breadS);bread=[];breadOk=false;leaderOk=false;stop(leadS);pubL={};
   user=u?u.email:"";usesPw=!!(u&&u.pw);adminBase=!!(u&&u.admin);admin=adminBase;editor=false;adminEmail=user;listed=null;
   draft={};people={};blocks={};published={};pubM=[];members=[];allowedAll={};cfg=DEF();me=null;setRoster();
   if(u){
    if(admin){try{me=localStorage.getItem("me")}catch(x){}}
-   selfS.push(db.doc("allowed/"+user.toLowerCase()).onSnapshot(s=>{listed=s.exists;if(s.exists&&seenFor!==user.toLowerCase()){seenFor=user.toLowerCase();try{db.doc("seen/"+seenFor).set({at:new Date().toISOString()}).catch(()=>{})}catch(x){}}if(s.exists&&s.data().memberId)me=s.data().memberId;if(!adminBase){const mg=s.exists&&s.data().mgr===true;if(mg!==admin){admin=mg;stop(admS);if(admin){startAdm();try{me=localStorage.getItem("me")||me}catch(x){}}setRoster();renderFoot()}}songEd=!admin&&s.exists&&s.data().songs===true;breadOk=!admin&&s.exists&&s.data().bread===true;const was=editor;editor=!admin&&s.exists&&s.data().role==="editor";if(editor!==was){stop(admS);if(editor)startAdm();setRoster()}watchMine();watchSongs();watchBread();R()},()=>{listed=false;R()}));
+   selfS.push(db.doc("allowed/"+user.toLowerCase()).onSnapshot(s=>{listed=s.exists;if(s.exists&&seenFor!==user.toLowerCase()){seenFor=user.toLowerCase();try{db.doc("seen/"+seenFor).set({at:new Date().toISOString()}).catch(()=>{})}catch(x){}}if(s.exists&&s.data().memberId)me=s.data().memberId;if(!adminBase){const mg=s.exists&&s.data().mgr===true;if(mg!==admin){admin=mg;stop(admS);if(admin){startAdm();try{me=localStorage.getItem("me")||me}catch(x){}}setRoster();renderFoot()}}songEd=!admin&&s.exists&&s.data().songs===true;breadOk=!admin&&s.exists&&s.data().bread===true;{const lo=s.exists&&s.data().leader===true;if(lo!==leaderOk){leaderOk=lo;watchLead()}}const was=editor;editor=!admin&&s.exists&&s.data().role==="editor";if(editor!==was){stop(admS);if(editor)startAdm();setRoster()}watchMine();watchSongs();watchBread();R()},()=>{listed=false;R()}));
    startPub();if(admin)startAdm();
    if(tab==="setup"&&!canR())tab="home"}
   renderFoot();render()});
