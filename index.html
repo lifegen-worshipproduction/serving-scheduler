@@ -270,8 +270,8 @@ const SCR=()=>matchMedia("(max-width:700px)").matches?document.querySelector("ma
 function render(){const sc=SCR(),y=sc.scrollTop,same=lastTab===tab,ae=document.activeElement,k=ae&&ae.dataset?Object.keys(ae.dataset).map(x=>x+"="+ae.dataset[x]).join("&"):"";if(lastTab&&lastTab!==tab)posWant=null;lastTab=tab;try{localStorage.setItem("lg_tab",tab)}catch(e){}const ins=[...document.querySelectorAll(".wrap,.mem,textarea,.more")].map(e=>[e.scrollLeft,e.scrollTop]);const wx=window.scrollX;
  render0();
  const back=()=>{if(!same)return;if(Math.abs(sc.scrollTop-y)>2)sc.scrollTop=y;if(sc===document.scrollingElement||sc===document.documentElement){if(Math.abs(window.scrollX-wx)>2)window.scrollTo(wx,y)}[...document.querySelectorAll(".wrap,.mem,textarea,.more")].forEach((e,i)=>{const o=ins[i];if(o){e.scrollLeft=o[0];e.scrollTop=o[1]}})};
- back();requestAnimationFrame(back);posRestore();if(posWant)setTimeout(render_posRetry,400)}
-function render_posRetry(){posRestore();if(posWant&&Date.now()<posWant.until)setTimeout(render_posRetry,400)}   // keep the page exactly where it was after a save
+ back();requestAnimationFrame(back);posRestore();if(posWant&&!posRT)posRT=setTimeout(render_posRetry,400)}
+let posRT=0;function render_posRetry(){posRT=0;posRestore();if(posWant&&Date.now()<posWant.until)posRT=setTimeout(render_posRetry,400)}   // keep the page exactly where it was after a save
 function render0(){
  const E=evs(),gate=!user?"login":(!admin&&listed===false)?"nolist":(!admin&&listed===null)?"wait":"";
  const tabs=[["home","Home"],["roster","Full roster"],["mine","Unavailable dates"]];if(songsVisible())tabs.splice(3,0,["songs","Chord sheets"]);if(canB())tabs.splice(2,0,["bread","Team Bread"]);if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
@@ -785,7 +785,7 @@ function useLocal(){
 
 // ---------- live data ----------
 const stop=a=>a.splice(0).forEach(u=>{try{u()}catch(e){}});
-const R=()=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.type==="text")return;render()};
+let rT=0;const R=()=>{clearTimeout(rT);rT=setTimeout(()=>{const a=document.activeElement;if(a&&a.tagName==="INPUT"&&a.type==="text")return;render()},120)};   // many listeners fire together on load: draw once, not once each
 const bad=n=>e=>console.warn(n,e&&e.code||e);
 const merge=()=>{members=pubM.map(p=>Object.assign({level:2,roles:[],weak:[],core:false},people[p.id]||{},{id:p.id,name:p.name}))};
 let pubL={};const leadS=[];
