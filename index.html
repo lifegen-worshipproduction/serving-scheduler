@@ -250,12 +250,17 @@ function generate(){const cnt={},last={},out={},mdc={};members.forEach(m=>cnt[m.
  undoPush("roster","generate",roster);roster=out;draft=out;save();render();undoBtn()}
 function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+(e.v?" ("+e.v+")":"")+(e.r?"\nRehearsal: "+e.r+(e.rdate?" "+e.rdate:"")+(e.rt?" "+e.rt:""):"")+"\n"+ROLES.map(r=>{const n=slotsOf(e.d,r).map(id=>(mem(id)||{}).name).filter(Boolean);return n.length?r+": "+n.join(", "):""}).filter(Boolean).join("\n")).join("\n\n")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-let lastTab="";
+let lastTab="",posWant=null;
+try{const t=localStorage.getItem("lg_tab");if(t&&/^(home|roster|bread|mine|songs|setup)$/.test(t))tab=t;const o=JSON.parse(localStorage.getItem("lg_pos")||"null");if(o&&o.tab===tab&&Date.now()-o.t<6*3600e3)posWant={y:o.y,until:Date.now()+10000}}catch(e){}   // reopen where you left off
+let posT=0;const posSave=()=>{clearTimeout(posT);posT=setTimeout(()=>{try{const sc=SCR();localStorage.setItem("lg_tab",tab);localStorage.setItem("lg_pos",JSON.stringify({tab,y:sc.scrollTop,t:Date.now()}))}catch(e){}},250)};
+addEventListener("scroll",()=>{if(!posWant)posSave()},true);
+function posRestore(){if(!posWant)return;if(Date.now()>posWant.until){posWant=null;return}const sc=SCR();if(sc.scrollHeight-sc.clientHeight>=posWant.y-2){sc.scrollTop=posWant.y;if(Math.abs(sc.scrollTop-posWant.y)<3)posWant=null}}
 const SCR=()=>matchMedia("(max-width:700px)").matches?document.querySelector("main"):document.scrollingElement||document.documentElement;
-function render(){const sc=SCR(),y=sc.scrollTop,same=lastTab===tab,ae=document.activeElement,k=ae&&ae.dataset?Object.keys(ae.dataset).map(x=>x+"="+ae.dataset[x]).join("&"):"";lastTab=tab;const ins=[...document.querySelectorAll(".wrap,.mem,textarea,.more")].map(e=>[e.scrollLeft,e.scrollTop]);const wx=window.scrollX;
+function render(){const sc=SCR(),y=sc.scrollTop,same=lastTab===tab,ae=document.activeElement,k=ae&&ae.dataset?Object.keys(ae.dataset).map(x=>x+"="+ae.dataset[x]).join("&"):"";if(lastTab&&lastTab!==tab)posWant=null;lastTab=tab;try{localStorage.setItem("lg_tab",tab)}catch(e){}const ins=[...document.querySelectorAll(".wrap,.mem,textarea,.more")].map(e=>[e.scrollLeft,e.scrollTop]);const wx=window.scrollX;
  render0();
  const back=()=>{if(!same)return;if(Math.abs(sc.scrollTop-y)>2)sc.scrollTop=y;if(sc===document.scrollingElement||sc===document.documentElement){if(Math.abs(window.scrollX-wx)>2)window.scrollTo(wx,y)}[...document.querySelectorAll(".wrap,.mem,textarea,.more")].forEach((e,i)=>{const o=ins[i];if(o){e.scrollLeft=o[0];e.scrollTop=o[1]}})};
- back();requestAnimationFrame(back)}   // keep the page exactly where it was after a save
+ back();requestAnimationFrame(back);posRestore();if(posWant)setTimeout(render_posRetry,400)}
+function render_posRetry(){posRestore();if(posWant&&Date.now()<posWant.until)setTimeout(render_posRetry,400)}   // keep the page exactly where it was after a save
 function render0(){
  const E=evs(),gate=!user?"login":(!admin&&listed===false)?"nolist":(!admin&&listed===null)?"wait":"";
  const tabs=[["home","Home"],["roster","Full roster"],["mine","Unavailable dates"]];if(songsVisible())tabs.splice(3,0,["songs","Chord sheets"]);if(canB())tabs.splice(2,0,["bread","Team Bread"]);if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
@@ -269,7 +274,7 @@ function render0(){
  chrome(gate);
 {const on=document.querySelector("#tabs .on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"})}
 if(!gate&&db&&!popDone)maybePop();
- document.getElementById("view").innerHTML=!db?(failed?`<div class="card">Could not connect to the database. Check firebase-config.js.</div>`:`<p class="sub">Loading…</p>`):gate==="login"?vLogin():gate==="nolist"?vNoList():gate==="wait"?`<p class="sub">Loading…</p>`:tab==="home"?vHome():tab==="roster"?vRoster():tab==="mine"?vMine():tab==="songs"?(songsVisible()?vSongs():vHome()):tab==="bread"?(canB()?vBread():vHome()):vSetup();if(tab==="songs"&&!gate&&songsVisible())drawSongs();if(tab==="setup"&&!gate)decorateSetup()}
+ document.getElementById("view").innerHTML=!db?(failed?`<div class="card">Could not connect to the database. Check firebase-config.js.</div>`:`<p class="sub">Loading…</p>`):gate==="login"?vLogin():gate==="nolist"?vNoList():gate==="wait"?`<p class="sub">Loading…</p>`:tab==="home"?vHome():tab==="roster"?vRoster():tab==="mine"?vMine():tab==="songs"?(songsVisible()?vSongs():vHome()):tab==="bread"?(canB()?vBread():vHome()):(canR()?vSetup():vHome());if(tab==="songs"&&!gate&&songsVisible())drawSongs();if(tab==="setup"&&!gate&&canR())decorateSetup()}
 const COLD={"Services this quarter":1,"Rules":1,"Import / backup":1,"Who can sign in":1};
 function filterMem(){const q=TSQ.trim().toLowerCase();document.querySelectorAll("#view .mem").forEach(r=>{r.style.display=!q||(r.dataset.n||"").includes(q)?"":"none"})}
 function decorateSetup(){document.querySelectorAll("#view .card").forEach(c=>{const h=c.firstElementChild;if(!h||h.tagName!=="H2")return;const k=h.textContent.replace(/\s*\(\d+\)\s*$/,"").trim(),closed=k in colS?colS[k]:!!COLD[k];h.classList.add("colh");h.dataset.k=k;h.setAttribute("role","button");h.setAttribute("tabindex","0");h.setAttribute("aria-expanded",closed?"false":"true");c.classList.toggle("col",closed)});
