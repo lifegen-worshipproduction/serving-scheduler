@@ -194,7 +194,9 @@ let leaderOk=false;const canL=()=>adminBase||admin||editor||leaderOk;
 const evsAll=()=>(cfg.events||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
 const evs=()=>evsAll().filter(e=>!isLM(e)||canL());
 const mem=id=>members.find(m=>m.id===id);
-const isBlk=(id,d)=>{const b=blocks[id];if(!b)return false;return (b.periods||[]).some(p=>p.f<=d&&d<=p.t)||(b.dates||[]).includes(d)};
+const rehISO=e=>{const m=String((e&&e.rdate)||"").match(/^\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(!m)return"";const y=+m[3]<100?2000+ +m[3]:+m[3];return y+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0")};
+const blkOn=(b,d)=>(b.periods||[]).some(p=>p.f<=d&&d<=p.t)||(b.dates||[]).includes(d);
+const isBlk=(id,d)=>{const b=blocks[id];if(!b)return false;if(blkOn(b,d))return true;const e=evsAll().find(x=>x.d===d),rd=rehISO(e);return !!rd&&rd!==d&&blkOn(b,rd)};   // unavailable on the service date OR its rehearsal date
 const FAM={"Drums":"Drums","Drum Tech":"Drums","MD Trainee":"Music Director"};
 const famOf=r=>FAM[r]||r;
 const SOUND=["FOH Sound","IEM Sound","Broadcast Sound","FOH Trainee","IEM Trainee","Broadcast Trainee"];
@@ -342,7 +344,7 @@ function vRosterTable(){const E=evs();if(!E.length||!members.length)return`<div 
 function vMine(){const E=evs();
  let h=`<div class="card">${admin?`<div class="row"><b>I am:</b><select id="me"><option value="">Select your name…</option>${members.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${m.id}" ${m.id===me?"selected":""}>${esc(m.name)}</option>`).join("")}</select></div>`:`<div class="row"><b>${esc((mem(me)||{}).name||"")}</b></div>`}`;
  if(!me||!mem(me))return h+`<p class="sub">${admin?"Choose a name to view or edit their dates.":"Your email isn’t linked to a name yet. Ask Cynthia."}</p></div>`;
- const per=(blocks[me]||{}).periods||[],has=isSub(me),E2=E.filter(e=>!noRos(e)),hit=p=>E2.filter(e=>e.d>=p.f&&e.d<=p.t),ce=canEdit();
+ const per=(blocks[me]||{}).periods||[],has=isSub(me),E2=E.filter(e=>!noRos(e)),hit=p=>E2.filter(e=>(e.d>=p.f&&e.d<=p.t)||(rehISO(e)&&rehISO(e)>=p.f&&rehISO(e)<=p.t)),ce=canEdit();
  h+=`<div class="card note" style="background:var(--pink);border-color:var(--pinkl);color:var(--pinkt)">${esc(noteTxt()).replace(/\n/g,"<br>")}</div>
  <p class="${ce?"sub":"warn"}"><b>${esc(winMsg())}</b>${admin&&winState()!=="open"?" (You can still edit as admin.)":""}</p><p>Add each date, or range of dates, that you <b>cannot</b> serve — with a reason. Add as many as you need. Saves automatically.</p>
  ${per.map((p,i)=>`<div class="rowi"><div class="dt" style="width:200px">${p.f===p.t?dl(p.f):dl(p.f)+" – "+dl(p.t)}</div><div class="tt"><b>${esc(p.r)}</b><div class="m">${hit(p).length?"Affects: "+hit(p).map(e=>lab(e.d)).join(", "):"No services in this period"}</div></div><button class="del" data-pdel="${i}" ${ce?"":"disabled"}>Remove</button></div>`).join("")||`<p class="sub">Nothing added yet.</p>`}
@@ -386,7 +388,7 @@ function vSetup(){const E=evs();
 h+="</div>";
  if(!admin){const keep=h.split('<div class="card">').filter(p=>p.includes("Unavailable dates received")||p.includes("data-gen"));return keep.map(p=>'<div class="card">'+p).join("")}
  return h}
-function savePeriods(per,free){if(!canEdit())return;free=!!free&&per.length===0;per=per.slice().sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0);const dates=[...new Set(per.flatMap(p=>evs().filter(e=>!noRos(e)&&e.d>=p.f&&e.d<=p.t).map(e=>e.d)))];const name=(mem(me)||{}).name||"";blocks[me]={dates,periods:per,free,name};render();wr("blocks/"+me,{dates,periods:per,free,name})}
+function savePeriods(per,free){if(!canEdit())return;free=!!free&&per.length===0;per=per.slice().sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:0);const dates=[...new Set(per.flatMap(p=>evs().filter(e=>!noRos(e)&&((e.d>=p.f&&e.d<=p.t)||(rehISO(e)&&rehISO(e)>=p.f&&rehISO(e)<=p.t))).map(e=>e.d)))];const name=(mem(me)||{}).name||"";blocks[me]={dates,periods:per,free,name};render();wr("blocks/"+me,{dates,periods:per,free,name})}
 const g=id=>document.getElementById(id);
 const dl=d=>dobj(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
 function winState(){const n=Date.now(),o=cfg.openAt||0,c=cfg.closeAt||0;return c&&n>c?"closed":o&&n<o?"notyet":"open"}
