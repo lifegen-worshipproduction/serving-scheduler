@@ -57,6 +57,7 @@ button.pri,.hero button{background:var(--card);color:var(--ink);border:2px solid
 html.xmas,html.xmas body,html.xmas main{cursor:var(--cur-def) 18 26,auto}html.xmas button,html.xmas a,html.xmas select,html.xmas label,html.xmas summary,html.xmas [data-tab],html.xmas input[type=checkbox],html.xmas input[type=file],html.xmas input[type=date]{cursor:var(--cur-ptr) 16 22,pointer}html.xmas input[type=text],html.xmas input[type=email],html.xmas input[type=password],html.xmas textarea{cursor:text}
 #pop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}.popc{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:26px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}.popc .pi{font-size:44px}.popc h3{margin:8px 0;font-size:22px;letter-spacing:-.02em}.popc p{color:var(--mut);margin:0 0 18px;line-height:1.5}
 #toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-80px);z-index:100;max-width:90vw;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;background:#1f1d1b;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.3);opacity:0;transition:transform .25s,opacity .25s;pointer-events:none}#toast.show{transform:translate(-50%,0);opacity:1}#toast.ok{background:#1d6b3a}#toast.err{background:#b3261e}#toast.busy::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:tsp .7s linear infinite}@keyframes tsp{to{transform:rotate(360deg)}}
+#undobtn{position:fixed;left:14px;bottom:16px;z-index:60;border-radius:999px;padding:8px 14px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.25)}@media (max-width:700px){#undobtn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 #snowbtn{position:fixed;right:14px;bottom:16px;z-index:60;border-radius:999px;padding:8px 14px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.25)}@media (max-width:700px){#snowbtn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}#snow i{position:absolute;top:-10px;border-radius:50%;background:#9db9e6;opacity:.7;animation:fall linear infinite}@keyframes fall{to{transform:translate(30px,105vh)}}
 #foot a{color:var(--mut)}
@@ -214,6 +215,12 @@ function check(d){const ev0=evs().find(x=>x.d===d);if(ev0&&noRos(ev0))return[];c
 let toastT=0;function toast(m,kind,ms){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.appendChild(t)}t.className="show "+(kind||"ok");t.textContent=m;clearTimeout(toastT);if(ms!==0)toastT=setTimeout(()=>{t.className=""},ms||2200)}
 const wr=(p,d,m)=>{toast("Saving…","busy",0);return db.doc(p)[m||"set"](d).then(r=>{toast("✓ Saved");return r}).catch(e=>{toast("Could not save","err",4000);alert("Could not save: "+(e.message||e))})};
 const save=()=>wr("drafts/roster",{assign:roster});
+const UNDO=[];
+function undoBtn(){let b=document.getElementById("undobtn");const show=UNDO.length&&user&&(canR()||canB());if(show){if(!b){b=document.createElement("button");b.id="undobtn";b.dataset.undo="1";document.body.appendChild(b)}b.textContent="↶ Undo "+UNDO[UNDO.length-1].label}else if(b)b.remove()}
+function undoPush(kind,label,data){UNDO.push({kind,label,data:JSON.stringify(data||{})});if(UNDO.length>30)UNDO.shift();undoBtn()}
+async function undo(){const u=UNDO.pop();if(!u)return;const d=JSON.parse(u.data);
+ if(u.kind==="roster"){roster=d;draft=d;await save()}else if(u.kind==="bread"){bread=Array.isArray(d)?d:[];await wr("bread/main",{rows:bread})}
+ toast("↶ Undone: "+u.label);undoBtn();render()}
 const saveCfg=()=>wr("config/main",cfg);
 const ORDER=ROLES.map(r=>r==="Projection Service"?"Projection Sermon":r==="Projection Sermon"?"Projection Service":r);
 const MDINS=["Electric Guitar","Acoustic Guitar","Piano","Keys","Violin","Bass","Drums"];
@@ -240,7 +247,7 @@ function generate(){const cnt={},last={},out={},mdc={};members.forEach(m=>cnt[m.
      if(s<bs){bs=s;best=m}});
     if(best&&OPT.includes(r)&&bs>=1000)best=null;
     if(best){used.add(best.id);cnt[best.id]++;last[best.id]=di;out[d][r].push(best.id);if(isWeak(best,r)){weak++;wfam[famOf(r)]=(wfam[famOf(r)]||0)+1}if(best.core&&SOUND.includes(r))coreHas=true;if(r==="Singer"){sl.push(best.level);if(best.male)sm++}}else out[d][r].push("")}})});
- roster=out;draft=out;save();render()}
+ undoPush("roster","generate",roster);roster=out;draft=out;save();render();undoBtn()}
 function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+(e.v?" ("+e.v+")":"")+(e.r?"\nRehearsal: "+e.r+(e.rdate?" "+e.rdate:"")+(e.rt?" "+e.rt:""):"")+"\n"+ROLES.map(r=>{const n=slotsOf(e.d,r).map(id=>(mem(id)||{}).name).filter(Boolean);return n.length?r+": "+n.join(", "):""}).filter(Boolean).join("\n")).join("\n\n")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 let lastTab="";
@@ -377,7 +384,8 @@ function winState(){const n=Date.now(),o=cfg.openAt||0,c=cfg.closeAt||0;return c
 const canEdit=()=>admin||winState()==="open";
 function winMsg(){const w=winState();return w==="closed"?`Unavailable dates closed on ${dl(cfg.closeD)}. Please message Cynthia if you need a change.`:w==="notyet"?`Unavailable dates open on ${dl(cfg.openD)}.`:cfg.closeD?`Open until ${dl(cfg.closeD)}.`:""}
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const D=t.dataset;
- if(D.more){moreOpen=!moreOpen;render()}
+ if(D.undo){undo()}
+ else if(D.more){moreOpen=!moreOpen;render()}
  else if(D.tab){tab=D.tab;moreOpen=false;render()}
  else if(D.submit)savePeriods([],true);
  else if(D.unsubmit)savePeriods([],false);
@@ -405,7 +413,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(D.evdel){cfg.events=cfg.events.filter(x=>x.d!==D.evdel);saveCfg();render()}});
 document.addEventListener("change",e=>{const t=e.target,D=t.dataset;
  if(t.id==="me"){me=t.value;try{localStorage.setItem("me",me)}catch(x){}watchMine();render()}
- else if(D.slot){const a=slotsOf(D.d,D.r);a[+D.i]=t.value;(roster[D.d]=roster[D.d]||{})[D.r]=a;save();render()}
+ else if(D.slot){undoPush("roster","change",roster);const a=slotsOf(D.d,D.r);a[+D.i]=t.value;(roster[D.d]=roster[D.d]||{})[D.r]=a;save();render()}
  else if(D.em)setEmail(D.em,t.value);
  else if(D.ed)setEditor(D.ed,t.checked);
  else if(D.sged)setSongEd(D.sged,t.checked);
@@ -448,7 +456,7 @@ const canB=()=>adminBase||breadOk;
 function watchBread(){const want=!!(db&&user&&canB());
  if(want&&!breadS.length)breadS.push(db.doc("bread/main").onSnapshot(s=>{bread=(s.exists&&s.data().rows)||[];if(tab==="bread")R()},()=>{stop(breadS)}));
  else if(!want&&breadS.length){stop(breadS);bread=[]}}
-const saveBread=r=>{bread=r.slice().sort((a,b)=>String(a.d||"9").localeCompare(String(b.d||"9")));return wr("bread/main",{rows:bread}).then(()=>render())};
+const saveBread=r=>{undoPush("bread","Team Bread change",bread);bread=r.slice().sort((a,b)=>String(a.d||"9").localeCompare(String(b.d||"9")));return wr("bread/main",{rows:bread}).then(()=>render())};
 const svcOf=r=>{const L=evs().filter(e=>/^LGS$/i.test(e.n)&&!e.big);return r.sd?L.find(e=>e.d===r.sd):L.find(e=>e.d>=r.d&&dobj(e.d)-dobj(r.d)<=6*864e5)};
 const servingSet=r=>{const e=svcOf(r);return e?new Set(ROLES.flatMap(x=>slotsOf(e.d,x)).filter(Boolean)):null};
 const breadPool=()=>members.filter(m=>(allowedAll[emailOf()[m.id]]||{}).bread);
@@ -786,7 +794,7 @@ document.addEventListener("submit",async e=>{if(e.target.id==="ef"){e.preventDef
   popDone=false;document.getElementById("pop")?.remove();
   stop(pubS);stop(admS);stop(mineS);stop(selfS);stop(songS);songs=[];songEd=false;stop(breadS);bread=[];breadOk=false;leaderOk=false;stop(leadS);pubL={};
   user=u?u.email:"";usesPw=!!(u&&u.pw);adminBase=!!(u&&u.admin);admin=adminBase;editor=false;adminEmail=user;listed=null;
-  draft={};people={};blocks={};published={};pubM=[];members=[];allowedAll={};cfg=DEF();me=null;setRoster();
+  UNDO.length=0;undoBtn();draft={};people={};blocks={};published={};pubM=[];members=[];allowedAll={};cfg=DEF();me=null;setRoster();
   if(u){
    if(admin){try{me=localStorage.getItem("me")}catch(x){}}
    selfS.push(db.doc("allowed/"+user.toLowerCase()).onSnapshot(s=>{listed=s.exists;if(s.exists&&seenFor!==user.toLowerCase()){seenFor=user.toLowerCase();try{db.doc("seen/"+seenFor).set({at:new Date().toISOString()}).catch(()=>{})}catch(x){}}if(s.exists&&s.data().memberId)me=s.data().memberId;if(!adminBase){const mg=s.exists&&s.data().mgr===true;if(mg!==admin){admin=mg;stop(admS);if(admin){startAdm();try{me=localStorage.getItem("me")||me}catch(x){}}setRoster();renderFoot()}}songEd=!admin&&s.exists&&s.data().songs===true;breadOk=!admin&&s.exists&&s.data().bread===true;{const lo=s.exists&&s.data().leader===true;if(lo!==leaderOk){leaderOk=lo;watchLead()}}const was=editor;editor=!admin&&s.exists&&s.data().role==="editor";if(editor!==was){stop(admS);if(editor)startAdm();setRoster()}watchMine();watchSongs();watchBread();R()},()=>{listed=false;R()}));
