@@ -250,7 +250,7 @@ function generate(scope){const keepR=r=>!!scope&&!scope.includes(r);const cnt={}
     members.filter(m=>can(m,r,ev)&&!used.has(m.id)&&!isBlk(m.id,d)).forEach(m=>{
      let s=cnt[m.id]*10+(last[m.id]===di-1?6:0)+Math.random()*3;
      if(isWeak(m,r)&&(wfam[famOf(r)]||0)>=1)s+=1000;
-     if(["FOH Sound","IEM Sound","Broadcast Sound"].includes(r)&&!coreHas&&m.core)s-=500;
+     if(SOUND.includes(r)&&!coreHas&&m.core)s-=500;   // any sound role will do: each date needs one Sound Trainer
      if(r==="Lights PIC"&&m.level===3)s+=8;
      if(TR[r]){const h=mem((out[d][TR[r]]||[])[0]);if(m.level<3&&(!h||h.level<3))s+=1000}
      if(r==="Singer"&&n>=3&&!m.male&&n-i<=Math.max(0,2-sm))s+=2000;   // keep at least 2 male singers per service
