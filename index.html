@@ -346,7 +346,7 @@ function vRosterTable(){const E=evs();if(!E.length||!members.length)return`<div 
    o+=`<tr><td>${lb}${canR()?` <span class="rb"><button class="lk" data-lockrow="1" data-r="${r}" data-i="${i}" title="Lock or unlock every name in this row">Lock row</button><button class="lk" data-clrrow="1" data-r="${r}" data-i="${i}" title="Clear this whole row (locked names stay)">Clear row</button></span>`:""}</td>`+E.map(e=>{const ns=slotN(e,r),id=ns?(slotsOf(e.d,r)[i]||""):"",m=mem(id);
     if(!ns||i>=ns||noRos(e))return`<td class="${evc(e)}"></td>`;
     if(!canR())return`<td class="${evc(e)}">${m?esc(m.name):""}</td>`;
-    const op=members.filter(x=>can(x,r,e)||x.id===id).map(x=>`<option value="${x.id}" ${x.id===id?"selected":""}>${isBlk(x.id,e.d)?"✗ ":""}${esc(x.name)}</option>`).join("");
+    const op=m?`<option value="${m.id}" selected>${esc(m.name)}</option>`:"";   // the full list of names is only built when the dropdown is opened (keeps the page light)
     return`<td class="${evc(e)}"><select data-slot="1" data-d="${e.d}" data-r="${r}" data-i="${i}"><option value="">—</option>${op}</select>${id?`<button class="lk${locks[e.d+"|"+r+"|"+i]?" on":""}" data-lock="1" data-d="${e.d}" data-r="${r}" data-i="${i}" title="${locks[e.d+"|"+r+"|"+i]?"Locked: Generate will not change this name. Tap to unlock":"Tap to lock this name so Generate keeps it"}" aria-pressed="${!!locks[e.d+"|"+r+"|"+i]}">${locks[e.d+"|"+r+"|"+i]?"🔒":"🔓"}</button>`:""}</td>`}).join("")+"</tr>"}
   return o}).join("");
  const rng=mo(E[0].d)+(mo(E[0].d)===mo(E[E.length-1].d)?"":" - "+mo(E[E.length-1].d))+" "+dobj(E[E.length-1].d).getFullYear();
@@ -413,6 +413,9 @@ const dl=d=>dobj(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year
 function winState(){const n=Date.now(),o=cfg.openAt||0,c=cfg.closeAt||0;return c&&n>c?"closed":o&&n<o?"notyet":"open"}
 const canEdit=()=>admin||winState()==="open";
 function winMsg(){const w=winState();return w==="closed"?`Unavailable dates closed on ${dl(cfg.closeD)}. Please message Cynthia if you need a change.`:w==="notyet"?`Unavailable dates open on ${dl(cfg.openD)}.`:cfg.closeD?`Open until ${dl(cfg.closeD)}.`:""}
+function fillSel(t){if(!t||!t.dataset||!t.dataset.slot||t.dataset.full)return;const r=t.dataset.r,ev=evsAll().find(x=>x.d===t.dataset.d);if(!ev)return;const cur=t.value;
+ t.innerHTML='<option value="">—</option>'+members.filter(x=>can(x,r,ev)||x.id===cur).map(x=>`<option value="${x.id}" ${x.id===cur?"selected":""}>${isBlk(x.id,ev.d)?"✗ ":""}${esc(x.name)}</option>`).join("");t.value=cur;t.dataset.full="1"}
+["pointerdown","focusin","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,e=>fillSel(e.target),{capture:true,passive:true}));
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const D=t.dataset;
  if(D.lockrow||D.clrrow){const r=D.r,i=+D.i,E=evs().filter(x=>!noRos(x));const ks=E.filter(x=>((roster[x.d]||{})[r]||[])[i]).map(x=>x.d+"|"+r+"|"+i);
   if(D.lockrow){const all=ks.length&&ks.every(k=>locks[k]);undoPush("roster",(all?"unlock":"lock")+" row",roster);ks.forEach(k=>{if(all)delete locks[k];else locks[k]=true});toast(ks.length?(all?"Row unlocked":"Row locked"):"Nothing to lock in this row");save();render()}
