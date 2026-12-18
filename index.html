@@ -211,10 +211,16 @@ const wr=(p,d,m)=>{toast("Saving…","busy",0);return db.doc(p)[m||"set"](d).the
 const save=()=>wr("drafts/roster",{assign:roster});
 const saveCfg=()=>wr("config/main",cfg);
 const ORDER=ROLES.map(r=>r==="Projection Service"?"Projection Sermon":r==="Projection Sermon"?"Projection Service":r);
-function generate(){const cnt={},last={},out={};members.forEach(m=>cnt[m.id]=0);
+const MDINS=["Electric Guitar","Acoustic Guitar","Piano","Keys","Violin","Bass","Drums"];
+const GORDER=(()=>{const o=ORDER.filter(r=>r!=="Music Director"&&r!=="MD Trainee"),i=o.indexOf("Drum Tech");o.splice((i<0?o.length:i+1),0,"Music Director","MD Trainee");return o})();   // the Music Director is chosen after the instruments, from the people playing that week
+function generate(){const cnt={},last={},out={},mdc={};members.forEach(m=>cnt[m.id]=0);
  evs().forEach((ev,di)=>{const d=ev.d;out[d]={};if(noRos(ev))return;const used=new Set();let weak=0;const sl=[];
   let coreHas=false;const wfam={};
-  ORDER.forEach(r=>{out[d][r]=[];const n=+cfg.slots[r]||0;
+  GORDER.forEach(r=>{out[d][r]=[];const n=+cfg.slots[r]||0;
+   if(r==="Music Director"){let pool=[...new Set(MDINS.flatMap(x=>out[d][x]||[]))].filter(id=>id&&mem(id)&&can(mem(id),r,ev)&&!isBlk(id,d));
+    for(let i=0;i<n;i++){let best=null,bs=1e9;pool.forEach(id=>{const m=mem(id);let sc=(mdc[id]||0)*10+Math.random()*3+(isWeak(m,r)?1000:0);if(sc<bs){bs=sc;best=id}});
+     if(best){mdc[best]=(mdc[best]||0)+1;pool=pool.filter(x=>x!==best);out[d][r].push(best);if(isWeak(mem(best),r)){weak++;wfam[famOf(r)]=(wfam[famOf(r)]||0)+1}}else out[d][r].push("")}
+    return}
    for(let i=0;i<n;i++){let best=null,bs=1e9;
     members.filter(m=>can(m,r,ev)&&!used.has(m.id)&&!isBlk(m.id,d)).forEach(m=>{
      let s=cnt[m.id]*10+(last[m.id]===di-1?6:0)+Math.random()*3;
