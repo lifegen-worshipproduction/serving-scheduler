@@ -215,7 +215,7 @@ const MDINS=["Electric Guitar","Acoustic Guitar","Piano","Keys","Violin","Bass",
 const GORDER=(()=>{const o=ORDER.filter(r=>r!=="Music Director"&&r!=="MD Trainee"),i=o.indexOf("Drum Tech");o.splice((i<0?o.length:i+1),0,"Music Director","MD Trainee");return o})();   // the Music Director is chosen after the instruments, from the people playing that week
 function generate(){const cnt={},last={},out={},mdc={};members.forEach(m=>cnt[m.id]=0);
  evs().forEach((ev,di)=>{const d=ev.d;out[d]={};if(noRos(ev))return;const used=new Set();let weak=0;const sl=[];
-  let coreHas=false;const wfam={};
+  let coreHas=false,sm=0;const wfam={};
   GORDER.forEach(r=>{out[d][r]=[];const n=+cfg.slots[r]||0;
    if(r==="Music Director"){let pool=[...new Set(MDINS.flatMap(x=>out[d][x]||[]))].filter(id=>id&&mem(id)&&can(mem(id),r,ev)&&!isBlk(id,d));
     for(let i=0;i<n;i++){let best=null,bs=1e9;pool.forEach(id=>{const m=mem(id);let sc=(mdc[id]||0)*10+Math.random()*3+(isWeak(m,r)?1000:0);if(sc<bs){bs=sc;best=id}});
@@ -228,10 +228,11 @@ function generate(){const cnt={},last={},out={},mdc={};members.forEach(m=>cnt[m.
      if(["FOH Sound","IEM Sound","Broadcast Sound"].includes(r)&&!coreHas&&m.core)s-=500;
      if(r==="Lights PIC"&&m.level===3)s+=8;
      if(TR[r]){const h=mem((out[d][TR[r]]||[])[0]);if(m.level<3&&(!h||h.level<3))s+=1000}
+     if(r==="Singer"&&!m.male&&n-i<=Math.max(0,2-sm))s+=2000;   // keep at least 2 male singers per service
      if(r==="Singer"&&i===n-1&&!sl.includes(3)&&m.level!==3)s+=40;
      if(s<bs){bs=s;best=m}});
     if(best&&OPT.includes(r)&&bs>=1000)best=null;
-    if(best){used.add(best.id);cnt[best.id]++;last[best.id]=di;out[d][r].push(best.id);if(isWeak(best,r)){weak++;wfam[famOf(r)]=(wfam[famOf(r)]||0)+1}if(best.core&&SOUND.includes(r))coreHas=true;if(r==="Singer")sl.push(best.level)}else out[d][r].push("")}})});
+    if(best){used.add(best.id);cnt[best.id]++;last[best.id]=di;out[d][r].push(best.id);if(isWeak(best,r)){weak++;wfam[famOf(r)]=(wfam[famOf(r)]||0)+1}if(best.core&&SOUND.includes(r))coreHas=true;if(r==="Singer"){sl.push(best.level);if(best.male)sm++}}else out[d][r].push("")}})});
  roster=out;draft=out;save();render()}
 function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+(e.v?" ("+e.v+")":"")+(e.r?"\nRehearsal: "+e.r+(e.rdate?" "+e.rdate:"")+(e.rt?" "+e.rt:""):"")+"\n"+ROLES.map(r=>{const n=slotsOf(e.d,r).map(id=>(mem(id)||{}).name).filter(Boolean);return n.length?r+": "+n.join(", "):""}).filter(Boolean).join("\n")).join("\n\n")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -356,7 +357,7 @@ function vSetup(){const E=evs();
  <div class="card"><h2>Import / backup</h2><div class="row"><label>Import team &amp; services file: <input type="file" id="imp" accept=".json"></label></div><div class="row"><button data-exp="1">Download backup</button><span class="sub">Saves the team, services, roster and unavailable dates to your computer.</span></div></div>
  <div class="card"><h2>Who can sign in</h2><p class="sub">Only people whose email is on this list can open the app. Tick <b>Editor</b> next to a name to let them edit the draft roster (they can’t publish). ${Object.keys(emailOf()).filter(id=>mem(id)).length} of ${members.length} have an email. ${seenCount()} have signed in (updated every few hours).</p><textarea id="bulk" placeholder="Paste one per line:\nJane Tan, jane@email.com\nJohn Lee, john@email.com"></textarea><div class="row"><button class="pri" data-bulk="1">Add these emails</button><span class="sub">Names must match the team list. You can also type each email next to a name below.</span></div></div>
  <div class="card"><h2>Team members (${members.length})</h2><div class="row"><input type="text" id="nn" placeholder="Name"><button data-add="1">Add member</button></div><div class="row"><input type="search" id="tsq" placeholder="Search names…" style="flex:1;min-width:180px"></div>`;
- members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem" data-n="${esc(m.name.toLowerCase())}"><b>${esc(m.name)}</b> ${seenBadge(m.id)} <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <input type="email" data-em="${m.id}" value="${esc(emailOf()[m.id]||"")}" placeholder="email" style="width:190px"> <label title="Can edit the draft roster"><input type="checkbox" data-ed="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).role==="editor"?"checked":""}> Editor</label> <label title="Can add chord sheets and links"><input type="checkbox" data-sged="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).songs?"checked":""}> Chord sheets</label> <label title="Can see and edit the Team Bread tab"><input type="checkbox" data-bred="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).bread?"checked":""}> Bread</label> ${adminBase?`<label title="Allow this person to sign in with an email and password (create their account in Firebase first)"><input type="checkbox" data-pwl="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).pw?"checked":""}> Password login</label> <label title="Full Setup access: can change emails, team, services and permissions"><input type="checkbox" data-mgr="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).mgr?"checked":""}> Setup access</label>`:""} <button class="del" data-del="${m.id}">Remove</button>${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
+ members.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{h+=`<div class="mem" data-n="${esc(m.name.toLowerCase())}"><b>${esc(m.name)}</b> ${seenBadge(m.id)} <select data-lv="${m.id}">${[1,2,3].map(l=>`<option value="${l}" ${m.level===l?"selected":""}>${LV[l]}</option>`).join("")}</select> <input type="email" data-em="${m.id}" value="${esc(emailOf()[m.id]||"")}" placeholder="email" style="width:190px"> <label title="Can edit the draft roster"><input type="checkbox" data-ed="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).role==="editor"?"checked":""}> Editor</label> <label title="Can add chord sheets and links"><input type="checkbox" data-sged="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).songs?"checked":""}> Chord sheets</label> <label title="Can see and edit the Team Bread tab"><input type="checkbox" data-bred="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).bread?"checked":""}> Bread</label> ${adminBase?`<label title="Allow this person to sign in with an email and password (create their account in Firebase first)"><input type="checkbox" data-pwl="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).pw?"checked":""}> Password login</label> <label title="Full Setup access: can change emails, team, services and permissions"><input type="checkbox" data-mgr="${m.id}" ${(allowedAll[emailOf()[m.id]]||{}).mgr?"checked":""}> Setup access</label>`:""} <button class="del" data-del="${m.id}">Remove</button>${(m.roles||[]).includes("Singer")?` <label><input type="checkbox" data-male="${m.id}" ${m.male?"checked":""}> Male</label>`:""}${ROLES.slice(13,16).some(r=>(m.roles||[]).includes(r))?` <label><input type="checkbox" data-core="${m.id}" ${m.core?"checked":""}> Sound core</label>`:""}<div>${ROLES.map(r=>{const on=(m.roles||[]).includes(r);return`<label><input type="checkbox" data-role="${m.id}|${r}" ${on?"checked":""}> ${r}${on&&MUS.includes(r)&&r!=="MD Trainee"?` <small class="warn"><input type="checkbox" data-weak="${m.id}|${r}" ${(m.weak||[]).includes(r)?"checked":""}>weak</small>`:""}</label>`}).join("")}</div></div>`});
 h+="</div>";
  if(!admin){const keep=h.split('<div class="card">').filter(p=>p.includes("Unavailable dates received")||p.includes("data-gen"));return keep.map(p=>'<div class="card">'+p).join("")}
  return h}
@@ -405,6 +406,7 @@ document.addEventListener("change",e=>{const t=e.target,D=t.dataset;
  else if(D.bd){const [i,k]=D.bd.split("|"),r=bread.slice();r[+i]=Object.assign({},r[+i],{[k]:t.value});saveBread(r)}
  else if(D.lv)wr("people/"+D.lv,{level:+t.value},"update");
  else if(D.core)wr("people/"+D.core,{core:t.checked},"update");
+ else if(D.male)wr("people/"+D.male,{male:t.checked},"update");
  else if(D.role||D.weak){const k=D.role?"roles":"weak",[id,r]=(D.role||D.weak).split("|"),m=mem(id),s=new Set(m[k]||[]);t.checked?s.add(r):s.delete(r);wr("people/"+id,{[k]:[...s]},"update")}
  else if(D.slotn){cfg.slots[D.slotn]=+t.value;saveCfg();render()}
  else if(D.evmv)moveEvent(D.evmv,t.value);
@@ -680,7 +682,7 @@ async function unpublish(){if(!confirm("Hide the roster from the team?"))return;
 
 // ---------- export / import ----------
 function exportAll(){
- const o={members:members.map(m=>({id:m.id,name:m.name,level:m.level,roles:m.roles||[],weak:m.weak||[],core:!!m.core})),settings:{events:cfg.events||[],slots:cfg.slots,deadline:cfg.deadline||""},draft:roster,published:published.assign||{},unavailable:blocks};
+ const o={members:members.map(m=>({id:m.id,name:m.name,level:m.level,roles:m.roles||[],weak:m.weak||[],core:!!m.core,male:!!m.male})),settings:{events:cfg.events||[],slots:cfg.slots,deadline:cfg.deadline||""},draft:roster,published:published.assign||{},unavailable:blocks};
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download="scheduler-backup-"+fmt(new Date())+".json";a.click()}
 async function importFile(f){
  if(!f)return;
@@ -688,7 +690,7 @@ async function importFile(f){
   if(Array.isArray(o.emails)){let n=0;for(const x of o.emails){const em=String(x.email||"").trim().toLowerCase();if(!x.id||!okEmail(em))continue;await permSet(x.id,em,Object.assign(x.bread?{bread:true}:{},x.pw?{pw:true}:{}));n++}
    if(!Array.isArray(o.members)){alert("Added "+n+" emails.");return}}
   if(!Array.isArray(o.members))throw new Error("This file has no team list");
-  await Promise.all(o.members.flatMap(m=>[wr("members/"+m.id,{name:m.name}),wr("people/"+m.id,{level:+m.level||2,roles:m.roles||[],weak:m.weak||[],core:!!m.core})]));
+  await Promise.all(o.members.flatMap(m=>[wr("members/"+m.id,{name:m.name}),wr("people/"+m.id,{level:+m.level||2,roles:m.roles||[],weak:m.weak||[],core:!!m.core,male:!!m.male})]));
   if(o.settings)await wr("config/main",{events:o.settings.events||[],slots:Object.assign(DEF().slots,o.settings.slots||{}),deadline:o.settings.deadline||"",openD:cfg.openD||"",closeD:cfg.closeD||"",openAt:cfg.openAt||0,closeAt:cfg.closeAt||0,maxWeak:1});
   if(o.draft&&Object.keys(o.draft).length)await wr("drafts/roster",{assign:o.draft});
   alert("Imported "+o.members.length+" people"+(o.settings?" and "+(o.settings.events||[]).length+" services":"")+".")}
