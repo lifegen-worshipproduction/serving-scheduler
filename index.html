@@ -189,7 +189,7 @@ const noRos=e=>/CNY ONLINE/i.test(e.n||"");
 const evc=e=>{const n=(e.n||"").toUpperCase();if(noRos(e))return"c-black";return /CTM/.test(n)?"c-ctm":/LEADERS?\s*MEET/.test(n)?"c-lm":/PRAYER/.test(n)?"c-pr":n==="LGS"?"c-lgs":"c-sp"};
 const isLM=e=>/LEADERS?\s*MEET/i.test((e&&e.n)||"");
 const LMS={"Worship Leader":1,"Co-Worship Leader":1,Singer:2,"Music Director":1,"Acoustic Guitar":2,Piano:1,"Piano Trainee":1,Cajon:1,"Lights PIC":1,"Lights Trainer":1,"Lights Trainee":1,"Projection Service":1,"FOH Sound":1};   // Leaders Meet line-up
-const slotN=(ev,r)=>ev&&isLM(ev)?(LMS[r]||0):(+cfg.slots[r]||0);
+const slotN=(ev,r)=>ev&&ev.slots&&ev.slots[r]!==undefined&&ev.slots[r]!==""?(+ev.slots[r]||0):ev&&isLM(ev)?(LMS[r]||0):(+cfg.slots[r]||0);
 let leaderOk=false;const canL=()=>adminBase||admin||editor||leaderOk;
 const evsAll=()=>(cfg.events||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
 const evs=()=>evsAll().filter(e=>!isLM(e)||canL());
@@ -360,6 +360,7 @@ function vSetup(){const E=evs();
  <label class="f w2"><span>Service</span><input type="text" data-evn="${e.d}" value="${esc(e.n)}"></label>
  <label class="f"><span>Rehearsal day</span><input type="text" data-evr="${e.d}" value="${esc(e.r)}" placeholder="e.g. THURS"></label>
  <label class="f"><span>Rehearsal date</span><input type="text" data-evd="${e.d}" value="${esc(e.rdate)}"></label>
+ <label class="f"><span>Singers (this service)</span><input type="number" min="0" max="10" data-evsn="${e.d}" value="${e.slots&&e.slots.Singer!==undefined?e.slots.Singer:""}" placeholder="${slotN(Object.assign({},e,{slots:null}),"Singer")}" style="width:90px"></label>
  <label class="f"><span>Time</span><input type="text" data-evt="${e.d}" value="${esc(e.rt)}" placeholder="7PM"></label>
  <label class="f"><span>Venue</span><input type="text" data-evv="${e.d}" value="${esc(e.v)}" placeholder="SMCC"></label>
  </div></div>`).join("")}</div>
@@ -431,6 +432,7 @@ document.addEventListener("change",e=>{const t=e.target,D=t.dataset;
  else if(D.evn){cfg.events.find(x=>x.d===D.evn).n=t.value;saveCfg()}
  else if(D.evr){cfg.events.find(x=>x.d===D.evr).r=t.value;saveCfg()}
  else if(D.evd){cfg.events.find(x=>x.d===D.evd).rdate=t.value;saveCfg()}
+ else if(D.evsn){const ev=cfg.events.find(x=>x.d===D.evsn);ev.slots=Object.assign({},ev.slots);if(t.value==="")delete ev.slots.Singer;else ev.slots.Singer=+t.value;saveCfg();render()}
  else if(D.evt){cfg.events.find(x=>x.d===D.evt).rt=t.value;saveCfg()}
  else if(D.evv){cfg.events.find(x=>x.d===D.evv).v=t.value;saveCfg()}
  else if(D.evb){cfg.events.find(x=>x.d===D.evb).big=t.checked;saveCfg();render()}
