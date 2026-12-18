@@ -210,7 +210,7 @@ const can=(m,r,ev)=>{if(ev&&isLM(ev)&&!m.leader)return false;if(r==="Lights Trai
 const slotsOf=(d,r)=>{const n=slotN(evsAll().find(e=>e.d===d),r),a=((roster[d]||{})[r]||[]).slice(0,n);while(a.length<n)a.push("");return a};
 function check(d){const ev0=evs().find(x=>x.d===d);if(ev0&&noRos(ev0))return[];const w=[];let weak=0,sv=0,sc=0,core=false,snd=false;const seen={},wf={},hold={};
  ROLES.forEach(r=>slotsOf(d,r).forEach(id=>{if(!id){if(!OPT.includes(r))w.push("Empty "+r);return}const m=mem(id);if(!m)return;
-  if(isBlk(id,d))w.push(m.name+" unavailable");if(r!=="Music Director"){if(seen[id])w.push(m.name+" double-booked");seen[id]=1}
+  if(isBlk(id,d))w.push(m.name+" unavailable");if(r!=="Music Director"&&r!=="MD Trainee"){if(seen[id])w.push(m.name+" double-booked");seen[id]=1}
   hold[r]=hold[r]||m;if(SOUND.includes(r)){snd=true;if(m.core)core=true}
   if(r==="Projection Sermon"&&m.level<2)w.push(m.name+" is a weak projectionist (sermon)");
   if(isWeak(m,r)){weak++;wf[famOf(r)]=(wf[famOf(r)]||0)+1}if(r==="Singer"){sc++;if(m.level===3)sv++}}));
@@ -236,9 +236,9 @@ function generate(){const cnt={},last={},out={},mdc={};members.forEach(m=>cnt[m.
   let coreHas=false,sm=0;const wfam={};const fixed={};if(/CTM/i.test(ev.n||"")){const h=members.find(m=>/^hauii\b/i.test(m.name));if(h&&!isBlk(h.id,d))fixed["Worship Leader"]=h}   // Hauii leads worship at every CTM
   
   GORDER.forEach(r=>{out[d][r]=[];const n=slotN(ev,r);
-   if(r==="Music Director"){let pool=[...new Set(MDINS.flatMap(x=>out[d][x]||[]))].filter(id=>id&&mem(id)&&can(mem(id),r,ev)&&!isBlk(id,d));
-    for(let i=0;i<n;i++){let best=null,bs=1e9;pool.forEach(id=>{const m=mem(id);let sc=(mdc[id]||0)*10+Math.random()*3+(isWeak(m,r)?1000:0);if(sc<bs){bs=sc;best=id}});
-     if(best){mdc[best]=(mdc[best]||0)+1;pool=pool.filter(x=>x!==best);out[d][r].push(best);if(isWeak(mem(best),r)){weak++;wfam[famOf(r)]=(wfam[famOf(r)]||0)+1}}else out[d][r].push("")}
+   if(r==="Music Director"||r==="MD Trainee"){const tr=r==="MD Trainee",mdk=id=>(tr?"t":"")+id;let pool=[...new Set(MDINS.flatMap(x=>out[d][x]||[]))].filter(id=>id&&mem(id)&&can(mem(id),r,ev)&&!isBlk(id,d)&&!(tr&&(out[d]["Music Director"]||[]).includes(id)));   // MD and MD Trainee must both be playing that week
+    for(let i=0;i<n;i++){let best=null,bs=1e9;pool.forEach(id=>{const m=mem(id);let sc=(mdc[mdk(id)]||0)*10+Math.random()*3+(!tr&&isWeak(m,r)?1000:0);if(sc<bs){bs=sc;best=id}});
+     if(best){mdc[mdk(best)]=(mdc[mdk(best)]||0)+1;pool=pool.filter(x=>x!==best);out[d][r].push(best);if(!tr&&isWeak(mem(best),r)){weak++;wfam[famOf(r)]=(wfam[famOf(r)]||0)+1}}else out[d][r].push("")}
     return}
    let st=0;if(fixed[r]&&n>0){const h=fixed[r];used.add(h.id);cnt[h.id]++;last[h.id]=di;out[d][r].push(h.id);st=1}
    for(let i=st;i<n;i++){let best=null,bs=1e9;
