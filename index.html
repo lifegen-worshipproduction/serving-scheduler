@@ -318,7 +318,7 @@ try{setTheme(localStorage.getItem("theme")==="dark"?"dark":"light")}catch(e){set
 try{festiveCursor()}catch(e){}
 const csvCell=v=>{v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const dlCsv=(name,rows)=>{const b=new Blob(["\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
-function exportRoster(){const E=evs();if(!E.length)return;
+function buildRosterRows(E){if(!E.length)return null;
  const mo=x=>dobj(x).toLocaleDateString("en-GB",{month:"short"}).toUpperCase(),W=E.length,pad0=a=>a.concat(Array(Math.max(0,W-a.length)).fill(""));
  const rng=mo(E[0].d)+(mo(E[0].d)===mo(E[W-1].d)?"":" - "+mo(E[W-1].d))+" "+dobj(E[W-1].d).getFullYear();
  const out=[],row=(l,f)=>out.push([l].concat(E.map(f)));
@@ -327,7 +327,10 @@ function exportRoster(){const E=evs();if(!E.length)return;
  out.push(["LIFEGEN WORSHIP TEAM SCHEDULE "+rng]);out.push([]);dates();
  row("REHEARSAL DAY / TIME",e=>e.r||"");row("",e=>e.rdate||"");row("",e=>e.rt||"");row("VENUE",e=>e.v||"");
  roles(WO);out.push([]);out.push(["PRODUCTION TEAM SCHEDULE "+rng]);dates();roles(PO);
- dlCsv("LifeGen-Team-Schedule-"+rng.replace(/ /g,"")+".csv",out)}
+ const yy=String(dobj(E[W-1].d).getFullYear()).slice(2);return{rows:out,rng,tab:mo(E[0].d)+(mo(E[0].d)===mo(E[W-1].d)?"":" - "+mo(E[W-1].d))+" "+yy}}
+function exportRoster(){const b=buildRosterRows(evs());if(b)dlCsv("LifeGen-Team-Schedule-"+b.rng.replace(/ /g,"")+".csv",b.rows)}
+// the published roster is also written, as a ready-made table, for the job that keeps the Google Sheet tab up to date (Leaders Meet is never included)
+async function writeSheetDoc(){const b=buildRosterRows(evs().filter(e=>!isLM(e)));await wr("published/sheet",b?{tab:b.tab,json:JSON.stringify(b.rows),at:Date.now()}:{tab:"",json:"[]",at:Date.now()})}
 function vRosterTable(){const E=evs();if(!E.length||!members.length)return`<div class="card">${admin?"Add your team and service dates in Setup.":"The roster isn’t ready yet."}</div>`;
  const C1=E.length+1,mo=x=>dobj(x).toLocaleDateString("en-GB",{month:"short"}).toUpperCase();
  const hr=(t,f)=>`<tr class="hd"><td><b>${t}</b></td>${E.map((e,i)=>`<td class="${evc(e)}">`+f(e,i)+"</td>").join("")}</tr>`;
@@ -719,7 +722,7 @@ function pubBar(){
 function vRoster(){
  if(!canR()&&!Object.keys(roster).length)return `<div class="card">The roster has not been published yet. Check back soon.</div>`;
  return pubBar()+vRosterTable()}
-async function publish(){if(!confirm("Publish this roster so the whole team can see it?"))return;toast("Publishing…","busy",0);{const[a1,a2]=splitA(roster);await wr("published/roster",{assign:a1,at:Date.now()});await wr("published/leaders",{assign:a2,at:Date.now()})}toast("✓ Published. The team can see it now.","ok",3500)}
+async function publish(){if(!confirm("Publish this roster so the whole team can see it?"))return;toast("Publishing…","busy",0);{const[a1,a2]=splitA(roster);await wr("published/roster",{assign:a1,at:Date.now()});await wr("published/leaders",{assign:a2,at:Date.now()});await writeSheetDoc()}toast("✓ Published. The team can see it now.","ok",3500)}
 async function unpublish(){if(!confirm("Hide the roster from the team?"))return;await wr("published/roster",{assign:{},at:Date.now()});await wr("published/leaders",{assign:{},at:Date.now()})}
 
 // ---------- export / import ----------

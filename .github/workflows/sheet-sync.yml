@@ -1,0 +1,29 @@
+name: Sync roster to Google Sheet
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rewrite the tab even if nothing changed"
+        type: boolean
+        default: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install
+        run: npm init -y >/dev/null && npm install --no-audit --no-fund firebase-admin@12 google-auth-library
+      - name: Write published roster to the sheet
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SHEET_ID: 1DckINykbJZJreDRYaIJEarPpZArt54BXPCcW8tIv8PY
+          FORCE: ${{ inputs.force && '1' || '' }}
+        run: |
+          echo "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          export GCLOUD_PROJECT=serving-scheduler
+          node scripts/sheet-sync.mjs
