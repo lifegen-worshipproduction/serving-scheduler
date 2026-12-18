@@ -252,7 +252,10 @@ function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 let lastTab="";
 const SCR=()=>matchMedia("(max-width:700px)").matches?document.querySelector("main"):document.scrollingElement||document.documentElement;
-function render(){const sc=SCR(),y=sc.scrollTop,same=lastTab===tab,ae=document.activeElement,k=ae&&ae.dataset?Object.keys(ae.dataset).map(x=>x+"="+ae.dataset[x]).join("&"):"";lastTab=tab;render0();if(same&&Math.abs(sc.scrollTop-y)>2)sc.scrollTop=y}
+function render(){const sc=SCR(),y=sc.scrollTop,same=lastTab===tab,ae=document.activeElement,k=ae&&ae.dataset?Object.keys(ae.dataset).map(x=>x+"="+ae.dataset[x]).join("&"):"";lastTab=tab;const ins=[...document.querySelectorAll(".wrap,.mem,textarea,.more")].map(e=>[e.scrollLeft,e.scrollTop]);const wx=window.scrollX;
+ render0();
+ const back=()=>{if(!same)return;if(Math.abs(sc.scrollTop-y)>2)sc.scrollTop=y;if(sc===document.scrollingElement||sc===document.documentElement){if(Math.abs(window.scrollX-wx)>2)window.scrollTo(wx,y)}[...document.querySelectorAll(".wrap,.mem,textarea,.more")].forEach((e,i)=>{const o=ins[i];if(o){e.scrollLeft=o[0];e.scrollTop=o[1]}})};
+ back();requestAnimationFrame(back)}   // keep the page exactly where it was after a save
 function render0(){
  const E=evs(),gate=!user?"login":(!admin&&listed===false)?"nolist":(!admin&&listed===null)?"wait":"";
  const tabs=[["home","Home"],["roster","Full roster"],["mine","Unavailable dates"]];if(songsVisible())tabs.splice(3,0,["songs","Chord sheets"]);if(canB())tabs.splice(2,0,["bread","Team Bread"]);if(canR())tabs.push(["setup",admin?"Setup & generate":"Generate"]);
