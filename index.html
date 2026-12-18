@@ -194,7 +194,11 @@ let leaderOk=false;const canL=()=>adminBase||admin||editor||leaderOk;
 const evsAll=()=>(cfg.events||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
 const evs=()=>evsAll().filter(e=>!isLM(e)||canL());
 const mem=id=>members.find(m=>m.id===id);
-const rehISO=e=>{const m=String((e&&e.rdate)||"").match(/^\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(!m)return"";const y=+m[3]<100?2000+ +m[3]:+m[3];return y+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0")};
+const rehISO=e=>{const t=String((e&&e.rdate)||"").trim();if(!t)return"";const MN="jan feb mar apr may jun jul aug sep oct nov dec".split(" ");let d,mo,y,m;
+ if(m=t.match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*(\d{2,4}))?/)){d=+m[1];mo=+m[2];y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):0}
+ else if(m=t.match(/(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3})[a-z]*(?:\s+(\d{2,4}))?/)){d=+m[1];mo=MN.indexOf(m[2].toLowerCase())+1;y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):0}
+ if(!d||!mo||mo>12)return"";if(!y){const sd=e.d||"";y=+sd.slice(0,4)||new Date().getFullYear();if(sd&&`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`>sd)y--}
+ return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0")};
 const blkOn=(b,d)=>(b.periods||[]).some(p=>p.f<=d&&d<=p.t)||(b.dates||[]).includes(d);
 const isBlk=(id,d)=>{const b=blocks[id];if(!b)return false;if(blkOn(b,d))return true;const e=evsAll().find(x=>x.d===d),rd=rehISO(e);return !!rd&&rd!==d&&blkOn(b,rd)};   // unavailable on the service date OR its rehearsal date
 const FAM={"Drums":"Drums","Drum Tech":"Drums","MD Trainee":"Music Director"};
