@@ -199,7 +199,7 @@ const famOf=r=>FAM[r]||r;
 const SOUND=["FOH Sound","IEM Sound","Broadcast Sound","FOH Trainee","IEM Trainee","Broadcast Trainee"];
 const TR={"FOH Trainee":"FOH Sound","IEM Trainee":"IEM Sound","Broadcast Trainee":"Broadcast Sound","Lights Trainee":"Lights Trainer"};
 const isWeak=(m,r)=>MUS.includes(r)&&(r==="MD Trainee"||m.level<3||(m.weak||[]).includes(r));
-const can=(m,r,ev)=>{if(ev&&isLM(ev)&&!m.leader)return false;if(r==="Lights Trainer"&&m.level!==3)return false;if(r==="Projection Sermon"&&m.level<2)return false;return (m.roles||[]).includes(r)||(r==="Singer"&&ev.big&&(m.roles||[]).includes("Worship Leader"))};
+const can=(m,r,ev)=>{if(ev&&isLM(ev)&&!m.leader)return false;if(r==="Lights Trainer"&&m.level!==3)return false;if(r==="Projection Sermon"&&m.level<2)return false;if(r==="Cajon"&&((m.roles||[]).includes("Drums")||(m.roles||[]).includes("Drum Tech")))return true;return (m.roles||[]).includes(r)||(r==="Singer"&&ev.big&&(m.roles||[]).includes("Worship Leader"))};
 const slotsOf=(d,r)=>{const n=slotN(evsAll().find(e=>e.d===d),r),a=((roster[d]||{})[r]||[]).slice(0,n);while(a.length<n)a.push("");return a};
 function check(d){const ev0=evs().find(x=>x.d===d);if(ev0&&noRos(ev0))return[];const w=[];let weak=0,sv=0,sc=0,core=false,snd=false;const seen={},wf={},hold={};
  ROLES.forEach(r=>slotsOf(d,r).forEach(id=>{if(!id){if(!OPT.includes(r))w.push("Empty "+r);return}const m=mem(id);if(!m)return;
