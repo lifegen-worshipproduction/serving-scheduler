@@ -187,7 +187,7 @@ const dm=s=>dobj(s).toLocaleDateString("en-GB",{day:"numeric",month:"short"}),do
 const noRos=e=>/CNY ONLINE/i.test(e.n||"");
 const evc=e=>{const n=(e.n||"").toUpperCase();if(noRos(e))return"c-black";return /CTM/.test(n)?"c-ctm":/LEADERS?\s*MEET/.test(n)?"c-lm":/PRAYER/.test(n)?"c-pr":n==="LGS"?"c-lgs":"c-sp"};
 const isLM=e=>/LEADERS?\s*MEET/i.test((e&&e.n)||"");
-const LMS={"Worship Leader":1,"Co-Worship Leader":1,Singer:2,"Music Director":1,"Acoustic Guitar":2,Piano:1,"Piano Trainee":1,Cajon:1,"Lights PIC":1,"Projection Service":1,"FOH Sound":1};   // Leaders Meet line-up
+const LMS={"Worship Leader":1,"Co-Worship Leader":1,Singer:2,"Music Director":1,"Acoustic Guitar":2,Piano:1,"Piano Trainee":1,Cajon:1,"Lights PIC":1,"Lights Trainer":1,"Lights Trainee":1,"Projection Service":1,"FOH Sound":1};   // Leaders Meet line-up
 const slotN=(ev,r)=>ev&&isLM(ev)?(LMS[r]||0):(+cfg.slots[r]||0);
 let leaderOk=false;const canL=()=>adminBase||admin||editor||leaderOk;
 const evsAll=()=>(cfg.events||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
