@@ -15,7 +15,7 @@ button,select,input{font:inherit;color:inherit}button{background:var(--card);bor
 button.on,button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}button.del{color:var(--bad)}
 select,input[type=text],input[type=date],input[type=number],input[type=email],input[type=password]{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
-.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:5px;text-align:left;vertical-align:top;font-size:13px;min-width:112px}
+.wrap{overflow-x:auto}.rwrap{overflow:auto;max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px)}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:5px;text-align:left;vertical-align:top;font-size:13px;min-width:112px}
 th{font-size:12px;color:var(--mut);font-weight:600}th:first-child,td:first-child{position:sticky;left:0;background:var(--card);min-width:130px;z-index:1}
 td select{width:100%;margin-bottom:3px}tr.grp td{background:var(--bg);font-weight:700;color:var(--acc)}
 .hero{background:var(--acc);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}.hero small{opacity:.85}.hero .big{font-size:26px;font-weight:700;line-height:1.15;margin:2px 0 6px}.hero .when{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;padding:2px 10px;font-size:13px;margin-bottom:6px}.hero button{margin:8px 8px 0 0}
@@ -268,8 +268,9 @@ addEventListener("scroll",()=>{if(!posWant)posSave()},true);
 ["wheel","touchstart","pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{posWant=null},{capture:true,passive:true}));   // the moment you scroll yourself, stop pulling the page back to the old spot
 function posRestore(){if(!posWant)return;if(Date.now()>posWant.until){posWant=null;return}const sc=SCR();if(sc.scrollHeight-sc.clientHeight>=posWant.y-2){sc.scrollTop=posWant.y;if(Math.abs(sc.scrollTop-posWant.y)<3)posWant=null}}
 const SCR=()=>matchMedia("(max-width:700px)").matches?document.querySelector("main"):document.scrollingElement||document.documentElement;
+function freezeHead(){const t=document.querySelector(".rwrap table");if(!t)return;let top=0;for(const tr of t.rows){tr.querySelectorAll("td").forEach(td=>{td.style.position="sticky";td.style.top=top+"px";td.style.zIndex=td.cellIndex===0?"5":"3"});top+=tr.offsetHeight;const c=tr.cells[0];if(c&&c.textContent.trim()==="VENUE")break}}   // dates, events, rehearsal and venue rows stay in view while you scroll the roster
 function render(){const sc=SCR(),y=sc.scrollTop,same=lastTab===tab,ae=document.activeElement,k=ae&&ae.dataset?Object.keys(ae.dataset).map(x=>x+"="+ae.dataset[x]).join("&"):"";if(lastTab&&lastTab!==tab)posWant=null;lastTab=tab;try{localStorage.setItem("lg_tab",tab)}catch(e){}const ins=[...document.querySelectorAll(".wrap,.mem,textarea,.more")].map(e=>[e.scrollLeft,e.scrollTop]);const wx=window.scrollX;
- render0();
+ render0();freezeHead();
  const back=()=>{if(!same)return;if(Math.abs(sc.scrollTop-y)>2)sc.scrollTop=y;if(sc===document.scrollingElement||sc===document.documentElement){if(Math.abs(window.scrollX-wx)>2)window.scrollTo(wx,y)}[...document.querySelectorAll(".wrap,.mem,textarea,.more")].forEach((e,i)=>{const o=ins[i];if(o){e.scrollLeft=o[0];e.scrollTop=o[1]}})};
  back();requestAnimationFrame(back);posRestore();if(posWant&&!posRT)posRT=setTimeout(render_posRetry,400)}
 let posRT=0;function render_posRetry(){posRT=0;posRestore();if(posWant&&Date.now()<posWant.until)posRT=setTimeout(render_posRetry,400)}   // keep the page exactly where it was after a save
@@ -351,7 +352,7 @@ function vRosterTable(){const E=evs();if(!E.length||!members.length)return`<div 
     return`<td class="${evc(e)}"><select data-slot="1" data-d="${e.d}" data-r="${r}" data-i="${i}"><option value="">—</option>${op}</select>${`<button class="lk${locks[e.d+"|"+r+"|"+i]?" on":""}" data-lock="1" data-d="${e.d}" data-r="${r}" data-i="${i}" title="${locks[e.d+"|"+r+"|"+i]?"Locked: Generate will not change this slot. Tap to unlock":(id?"Tap to lock this name so Generate keeps it":"Tap to lock this slot as empty so Generate leaves it blank")}" aria-pressed="${!!locks[e.d+"|"+r+"|"+i]}">${locks[e.d+"|"+r+"|"+i]?"🔒":"🔓"}</button>`}</td>`}).join("")+"</tr>"}
   return o}).join("");
  const rng=mo(E[0].d)+(mo(E[0].d)===mo(E[E.length-1].d)?"":" - "+mo(E[E.length-1].d))+" "+dobj(E[E.length-1].d).getFullYear();
- let h=`<div class="wrap card"><table><tr class="grp"><td colspan="${C1}">LIFEGEN WORSHIP TEAM SCHEDULE ${rng}</td></tr>`+dateRows()+refRows()+rows(WO)+`<tr class="grp"><td colspan="${C1}">PRODUCTION TEAM SCHEDULE ${rng}</td></tr>`+dateRows()+rows(PO);
+ let h=`<div class="wrap card rwrap"><table><tr class="grp"><td colspan="${C1}">LIFEGEN WORSHIP TEAM SCHEDULE ${rng}</td></tr>`+dateRows()+refRows()+rows(WO)+`<tr class="grp"><td colspan="${C1}">PRODUCTION TEAM SCHEDULE ${rng}</td></tr>`+dateRows()+rows(PO);
  if(canR())h+=`<tr><td>Warnings</td>${E.map(e=>`<td class="warn">${noRos(e)?"":check(e.d).join("<br>")||"<span class='ok'>✓</span>"}</td>`).join("")}</tr>`;
  const cntCard=()=>{if(!canR())return"";const ms=[...new Set(E.map(e=>e.d.slice(0,7)))];
   const ml=k=>new Date(k+"-01T00:00:00").toLocaleString("en",{month:"short"})+" "+k.slice(2,4);
