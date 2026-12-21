@@ -209,6 +209,9 @@ const TR={"FOH Trainee":"FOH Sound","IEM Trainee":"IEM Sound","Broadcast Trainee
 const isWeak=(m,r)=>MUS.includes(r)&&(r==="MD Trainee"||m.level<3||(m.weak||[]).includes(r));
 const can=(m,r,ev)=>{if(ev&&isLM(ev)&&!m.leader)return false;if(r==="Lights Trainer"&&m.level!==3)return false;if(r==="Projection Sermon"&&m.level<2)return false;if(r==="Cajon"&&((m.roles||[]).includes("Drums")||(m.roles||[]).includes("Drum Tech")))return true;return (m.roles||[]).includes(r)||(r==="Singer"&&ev.big&&(m.roles||[]).includes("Worship Leader"))};
 const slotsOf=(d,r)=>{const n=slotN(evsAll().find(e=>e.d===d),r),a=((roster[d]||{})[r]||[]).slice(0,n);while(a.length<n)a.push("");return a};
+const wkIdx=d=>Math.floor((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5+3)/7);   // Monday-based week number
+const MAXRUN=3;   // most weeks in a row anyone should serve
+const runLen=(set,w)=>{let n=1;while(set&&set.has(w-n))n++;return n};
 function check(d){const ev0=evs().find(x=>x.d===d);if(ev0&&noRos(ev0))return[];const w=[];let weak=0,sv=0,sc=0,core=false,snd=false,pst=false;const seen={},wf={},hold={};
  ROLES.forEach(r=>slotsOf(d,r).forEach((id,ix)=>{if(!id){if(!OPT.includes(r)&&!locks[d+"|"+r+"|"+ix])w.push("Empty "+r);return}const m=mem(id);if(!m)return;
   if(isBlk(id,d))w.push(m.name+" unavailable");if(r!=="Music Director"&&r!=="MD Trainee"){if(seen[id])w.push(m.name+" double-booked");seen[id]=1}
@@ -218,6 +221,8 @@ function check(d){const ev0=evs().find(x=>x.d===d);if(ev0&&noRos(ev0))return[];c
  Object.keys(wf).forEach(f=>{if(wf[f]>1)w.push(wf[f]+" weaker musicians on "+f+" (max 1)")});
  {const ee=evsAll().find(x=>x.d===d);if(ee&&PO.some(r=>slotN(ee,r)>0)&&!pst)w.push("No strong member in Production this week");if(ee&&SOUND.some(r=>slotN(ee,r)>0)&&!core)w.push("No Sound Trainer this week (need 1)")}
  Object.keys(TR).forEach(t=>slotsOf(d,t).forEach(id=>{const m=mem(id);if(m&&m.level<3){const h=hold[TR[t]];if(!h||h.level<3)w.push(m.name+" (trainee) has no strong trainer on "+TR[t])}}));
+ {const W={};evs().forEach(e=>{if(noRos(e))return;const wi=wkIdx(e.d);ROLES.forEach(r=>slotsOf(e.d,r).forEach(id=>{if(id)(W[id]=W[id]||new Set).add(wi)}))});
+  const cw=wkIdx(d),dn={};ROLES.forEach(r=>slotsOf(d,r).forEach(id=>{const m=mem(id);if(!id||!m||dn[id])return;dn[id]=1;const n=runLen(W[id],cw);if(n>MAXRUN)w.push(m.name+" has served "+n+" weeks in a row (max "+MAXRUN+")")}))}
  if(sc>1&&!sv)w.push("No strong singer");return w}
 let toastT=0;function toast(m,kind,ms){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.appendChild(t)}t.className="show "+(kind||"ok");t.textContent=m;clearTimeout(toastT);if(ms!==0)toastT=setTimeout(()=>{t.className=""},ms||2200)}
 const wr=(p,d,m)=>{toast("Saving…","busy",0);return db.doc(p)[m||"set"](d).then(r=>{toast("✓ Saved");return r}).catch(e=>{toast("Could not save","err",4000);alert("Could not save: "+(e.message||e))})};
@@ -236,7 +241,7 @@ const saveCfg=()=>wr("config/main",cfg);
 const ORDER=ROLES.map(r=>r==="Projection Service"?"Projection Sermon":r==="Projection Sermon"?"Projection Service":r);
 const MDINS=["Electric Guitar","Acoustic Guitar","Piano","Keys","Violin","Bass","Drums"];
 const GORDER=(()=>{const o=ORDER.filter(r=>r!=="Music Director"&&r!=="MD Trainee"),i=o.indexOf("Drum Tech");o.splice((i<0?o.length:i+1),0,"Music Director","MD Trainee");return o})();   // the Music Director is chosen after the instruments, from the people playing that week
-function generate(scope){const keepR=r=>!!scope&&!scope.includes(r);const cnt={},last={},out={},mdc={};members.forEach(m=>cnt[m.id]=0);
+function generate(scope){const wkS={};const keepR=r=>!!scope&&!scope.includes(r);const cnt={},last={},out={},mdc={};members.forEach(m=>cnt[m.id]=0);
  evs().forEach((ev,di)=>{const d=ev.d;out[d]={};if(noRos(ev))return;const used=new Set();let weak=0;const sl=[];
   let sm0=0;const L={};if(scope)ROLES.forEach(r=>{if(!keepR(r))return;((roster[d]||{})[r]||[]).forEach((id,i)=>{if(id&&mem(id))(L[r]=L[r]||{})[i]=id})});Object.keys(locks).forEach(k=>{const[kd,kr,ki]=k.split("|");if(kd!==d||!locks[k]||keepR(kr))return;const id=((roster[d]||{})[kr]||[])[+ki]||"";if(!id||mem(id))(L[kr]=L[kr]||{})[+ki]=id});   // locked names stay exactly where they are
   Object.keys(L).forEach(kr=>Object.values(L[kr]).forEach(id=>{if(!id)return;const m=mem(id);if(kr==="Music Director"||kr==="MD Trainee")return;used.add(id);cnt[id]++;last[id]=di;if(kr==="Singer"){sl.push(m.level);if(m.male)sm0++}}));
@@ -252,6 +257,7 @@ function generate(scope){const keepR=r=>!!scope&&!scope.includes(r);const cnt={}
    for(let i=st;i<n;i++){if(L[r]&&(i in L[r])){out[d][r].push(L[r][i]);continue}let best=null,bs=1e9;
     members.filter(m=>can(m,r,ev)&&!used.has(m.id)&&!isBlk(m.id,d)).forEach(m=>{
      let s=cnt[m.id]*10+(last[m.id]===di-1?6:0)+Math.random()*3;
+     if(runLen(wkS[m.id],wkIdx(d))>MAXRUN)s+=300;   // would be a 4th week in a row
      if(isWeak(m,r)&&(wfam[famOf(r)]||0)>=1)s+=1000;
      if(PO.includes(r)&&!strongHas&&m.level===3)s-=400;   // Production: every week needs at least one strong member
      if(SOUND.includes(r)&&!coreHas&&m.core)s-=500;   // any sound role will do: each date needs one Sound Trainer
@@ -261,7 +267,7 @@ function generate(scope){const keepR=r=>!!scope&&!scope.includes(r);const cnt={}
      if(r==="Singer"&&i===n-1&&!sl.includes(3)&&m.level!==3)s+=40;
      if(s<bs){bs=s;best=m}});
     if(best&&OPT.includes(r)&&bs>=1000)best=null;
-    if(best){used.add(best.id);cnt[best.id]++;last[best.id]=di;out[d][r].push(best.id);if(isWeak(best,r)){weak++;wfam[famOf(r)]=(wfam[famOf(r)]||0)+1}if(best.core&&SOUND.includes(r))coreHas=true;if(best.level===3&&PO.includes(r))strongHas=true;if(r==="Singer"){sl.push(best.level);if(best.male)sm++}}else out[d][r].push("")}})});
+    if(best){used.add(best.id);cnt[best.id]++;last[best.id]=di;out[d][r].push(best.id);if(isWeak(best,r)){weak++;wfam[famOf(r)]=(wfam[famOf(r)]||0)+1}if(best.core&&SOUND.includes(r))coreHas=true;if(best.level===3&&PO.includes(r))strongHas=true;if(r==="Singer"){sl.push(best.level);if(best.male)sm++}}else out[d][r].push("")}});ROLES.forEach(r=>(out[d][r]||[]).forEach(id=>{if(id)(wkS[id]=wkS[id]||new Set).add(wkIdx(d))}))});
  undoPush("roster","generate"+(scope?(scope===WO?" worship":" production"):""),roster);roster=out;draft=out;save();render();undoBtn()}
 function waText(){return evs().filter(e=>!noRos(e)).map(e=>lab(e.d)+" – "+e.n+(e.v?" ("+e.v+")":"")+(e.r?"\nRehearsal: "+e.r+(e.rdate?" "+e.rdate:"")+(e.rt?" "+e.rt:""):"")+"\n"+ROLES.map(r=>{const n=slotsOf(e.d,r).map(id=>(mem(id)||{}).name).filter(Boolean);return n.length?r+": "+n.join(", "):""}).filter(Boolean).join("\n")).join("\n\n")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
