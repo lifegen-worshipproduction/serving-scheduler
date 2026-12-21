@@ -229,6 +229,8 @@ function undoPush(kind,label,data){UNDO.push({kind,label,data:JSON.stringify(dat
 async function undo(){const u=UNDO.pop();if(!u)return;const d=JSON.parse(u.data);
  if(u.kind==="roster"){roster=d;draft=d;await save()}else if(u.kind==="bread"){bread=Array.isArray(d)?d:[];await wr("bread/main",{rows:bread})}
  toast("↶ Undone: "+u.label);undoBtn();render()}
+document.addEventListener("keydown",e=>{if(!((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&(e.key==="z"||e.key==="Z")))return;const t=e.target,tn=t&&t.tagName;if(tn==="TEXTAREA"||(tn==="INPUT"&&!/^(checkbox|radio|button|file|date)$/.test(t.type)))return;   // typing keeps its own undo
+ if(UNDO.length&&user&&(canR()||canB())){e.preventDefault();undo()}});   // Cmd/Ctrl + Z = Undo
 const saveCfg=()=>wr("config/main",cfg);
 const ORDER=ROLES.map(r=>r==="Projection Service"?"Projection Sermon":r==="Projection Sermon"?"Projection Service":r);
 const MDINS=["Electric Guitar","Acoustic Guitar","Piano","Keys","Violin","Bass","Drums"];
