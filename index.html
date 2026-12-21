@@ -210,7 +210,7 @@ const isWeak=(m,r)=>MUS.includes(r)&&(r==="MD Trainee"||m.level<3||(m.weak||[]).
 const can=(m,r,ev)=>{if(ev&&isLM(ev)&&!m.leader)return false;if(r==="Lights Trainer"&&m.level!==3)return false;if(r==="Projection Sermon"&&m.level<2)return false;if(r==="Cajon"&&((m.roles||[]).includes("Drums")||(m.roles||[]).includes("Drum Tech")))return true;return (m.roles||[]).includes(r)||(r==="Singer"&&ev.big&&(m.roles||[]).includes("Worship Leader"))};
 const slotsOf=(d,r)=>{const n=slotN(evsAll().find(e=>e.d===d),r),a=((roster[d]||{})[r]||[]).slice(0,n);while(a.length<n)a.push("");return a};
 function check(d){const ev0=evs().find(x=>x.d===d);if(ev0&&noRos(ev0))return[];const w=[];let weak=0,sv=0,sc=0,core=false,snd=false;const seen={},wf={},hold={};
- ROLES.forEach(r=>slotsOf(d,r).forEach(id=>{if(!id){if(!OPT.includes(r))w.push("Empty "+r);return}const m=mem(id);if(!m)return;
+ ROLES.forEach(r=>slotsOf(d,r).forEach((id,ix)=>{if(!id){if(!OPT.includes(r)&&!locks[d+"|"+r+"|"+ix])w.push("Empty "+r);return}const m=mem(id);if(!m)return;
   if(isBlk(id,d))w.push(m.name+" unavailable");if(r!=="Music Director"&&r!=="MD Trainee"){if(seen[id])w.push(m.name+" double-booked");seen[id]=1}
   hold[r]=hold[r]||m;if(SOUND.includes(r)){snd=true;if(m.core)core=true}
   if(r==="Projection Sermon"&&m.level<2)w.push(m.name+" is a weak projectionist (sermon)");
@@ -235,18 +235,18 @@ const MDINS=["Electric Guitar","Acoustic Guitar","Piano","Keys","Violin","Bass",
 const GORDER=(()=>{const o=ORDER.filter(r=>r!=="Music Director"&&r!=="MD Trainee"),i=o.indexOf("Drum Tech");o.splice((i<0?o.length:i+1),0,"Music Director","MD Trainee");return o})();   // the Music Director is chosen after the instruments, from the people playing that week
 function generate(scope){const keepR=r=>!!scope&&!scope.includes(r);const cnt={},last={},out={},mdc={};members.forEach(m=>cnt[m.id]=0);
  evs().forEach((ev,di)=>{const d=ev.d;out[d]={};if(noRos(ev))return;const used=new Set();let weak=0;const sl=[];
-  let sm0=0;const L={};if(scope)ROLES.forEach(r=>{if(!keepR(r))return;((roster[d]||{})[r]||[]).forEach((id,i)=>{if(id&&mem(id))(L[r]=L[r]||{})[i]=id})});Object.keys(locks).forEach(k=>{const[kd,kr,ki]=k.split("|");if(kd!==d||!locks[k]||keepR(kr))return;const id=((roster[d]||{})[kr]||[])[+ki];if(id&&mem(id))(L[kr]=L[kr]||{})[+ki]=id});   // locked names stay exactly where they are
-  Object.keys(L).forEach(kr=>Object.values(L[kr]).forEach(id=>{const m=mem(id);if(kr==="Music Director"||kr==="MD Trainee")return;used.add(id);cnt[id]++;last[id]=di;if(kr==="Singer"){sl.push(m.level);if(m.male)sm0++}}));
+  let sm0=0;const L={};if(scope)ROLES.forEach(r=>{if(!keepR(r))return;((roster[d]||{})[r]||[]).forEach((id,i)=>{if(id&&mem(id))(L[r]=L[r]||{})[i]=id})});Object.keys(locks).forEach(k=>{const[kd,kr,ki]=k.split("|");if(kd!==d||!locks[k]||keepR(kr))return;const id=((roster[d]||{})[kr]||[])[+ki]||"";if(!id||mem(id))(L[kr]=L[kr]||{})[+ki]=id});   // locked names stay exactly where they are
+  Object.keys(L).forEach(kr=>Object.values(L[kr]).forEach(id=>{if(!id)return;const m=mem(id);if(kr==="Music Director"||kr==="MD Trainee")return;used.add(id);cnt[id]++;last[id]=di;if(kr==="Singer"){sl.push(m.level);if(m.male)sm0++}}));
   let coreHas=false,sm=sm0;const wfam={};const fixed={};if(/CTM/i.test(ev.n||"")){const h=members.find(m=>/^hauii\b/i.test(m.name));if(h&&!isBlk(h.id,d))fixed["Worship Leader"]=h}   // Hauii leads worship at every CTM
   
   GORDER.forEach(r=>{out[d][r]=[];const n=slotN(ev,r);
    if(keepR(r)){out[d][r]=((roster[d]||{})[r]||[]).slice(0,n);while(out[d][r].length<n)out[d][r].push("");return}
    if(r==="Music Director"||r==="MD Trainee"){const tr=r==="MD Trainee",mdk=id=>(tr?"t":"")+id;let pool=[...new Set(MDINS.flatMap(x=>out[d][x]||[]))].filter(id=>id&&mem(id)&&can(mem(id),r,ev)&&!isBlk(id,d)&&!(tr&&(out[d]["Music Director"]||[]).includes(id)));   // MD and MD Trainee must both be playing that week
-    for(let i=0;i<n;i++){if(L[r]&&L[r][i]){out[d][r].push(L[r][i]);pool=pool.filter(x=>x!==L[r][i]);continue}let best=null,bs=1e9;pool.forEach(id=>{const m=mem(id);let sc=(mdc[mdk(id)]||0)*10+Math.random()*3+(!tr&&isWeak(m,r)?1000:0);if(sc<bs){bs=sc;best=id}});
+    for(let i=0;i<n;i++){if(L[r]&&(i in L[r])){out[d][r].push(L[r][i]);pool=pool.filter(x=>x!==L[r][i]);continue}let best=null,bs=1e9;pool.forEach(id=>{const m=mem(id);let sc=(mdc[mdk(id)]||0)*10+Math.random()*3+(!tr&&isWeak(m,r)?1000:0);if(sc<bs){bs=sc;best=id}});
      if(best){mdc[mdk(best)]=(mdc[mdk(best)]||0)+1;pool=pool.filter(x=>x!==best);out[d][r].push(best);if(!tr&&isWeak(mem(best),r)){weak++;wfam[famOf(r)]=(wfam[famOf(r)]||0)+1}}else out[d][r].push("")}
     return}
-   let st=0;if(fixed[r]&&n>0&&!(L[r]&&L[r][0])){const h=fixed[r];used.add(h.id);cnt[h.id]++;last[h.id]=di;out[d][r].push(h.id);st=1}
-   for(let i=st;i<n;i++){if(L[r]&&L[r][i]){out[d][r].push(L[r][i]);continue}let best=null,bs=1e9;
+   let st=0;if(fixed[r]&&n>0&&!(L[r]&&(0 in L[r]))){const h=fixed[r];used.add(h.id);cnt[h.id]++;last[h.id]=di;out[d][r].push(h.id);st=1}
+   for(let i=st;i<n;i++){if(L[r]&&(i in L[r])){out[d][r].push(L[r][i]);continue}let best=null,bs=1e9;
     members.filter(m=>can(m,r,ev)&&!used.has(m.id)&&!isBlk(m.id,d)).forEach(m=>{
      let s=cnt[m.id]*10+(last[m.id]===di-1?6:0)+Math.random()*3;
      if(isWeak(m,r)&&(wfam[famOf(r)]||0)>=1)s+=1000;
@@ -348,7 +348,7 @@ function vRosterTable(){const E=evs();if(!E.length||!members.length)return`<div 
     if(!ns||i>=ns||noRos(e))return`<td class="${evc(e)}"></td>`;
     if(!canR())return`<td class="${evc(e)}">${m?esc(m.name):""}</td>`;
     const op=m?`<option value="${m.id}" selected>${esc(m.name)}</option>`:"";   // the full list of names is only built when the dropdown is opened (keeps the page light)
-    return`<td class="${evc(e)}"><select data-slot="1" data-d="${e.d}" data-r="${r}" data-i="${i}"><option value="">—</option>${op}</select>${id?`<button class="lk${locks[e.d+"|"+r+"|"+i]?" on":""}" data-lock="1" data-d="${e.d}" data-r="${r}" data-i="${i}" title="${locks[e.d+"|"+r+"|"+i]?"Locked: Generate will not change this name. Tap to unlock":"Tap to lock this name so Generate keeps it"}" aria-pressed="${!!locks[e.d+"|"+r+"|"+i]}">${locks[e.d+"|"+r+"|"+i]?"🔒":"🔓"}</button>`:""}</td>`}).join("")+"</tr>"}
+    return`<td class="${evc(e)}"><select data-slot="1" data-d="${e.d}" data-r="${r}" data-i="${i}"><option value="">—</option>${op}</select>${`<button class="lk${locks[e.d+"|"+r+"|"+i]?" on":""}" data-lock="1" data-d="${e.d}" data-r="${r}" data-i="${i}" title="${locks[e.d+"|"+r+"|"+i]?"Locked: Generate will not change this slot. Tap to unlock":(id?"Tap to lock this name so Generate keeps it":"Tap to lock this slot as empty so Generate leaves it blank")}" aria-pressed="${!!locks[e.d+"|"+r+"|"+i]}">${locks[e.d+"|"+r+"|"+i]?"🔒":"🔓"}</button>`}</td>`}).join("")+"</tr>"}
   return o}).join("");
  const rng=mo(E[0].d)+(mo(E[0].d)===mo(E[E.length-1].d)?"":" - "+mo(E[E.length-1].d))+" "+dobj(E[E.length-1].d).getFullYear();
  let h=`<div class="wrap card"><table><tr class="grp"><td colspan="${C1}">LIFEGEN WORSHIP TEAM SCHEDULE ${rng}</td></tr>`+dateRows()+refRows()+rows(WO)+`<tr class="grp"><td colspan="${C1}">PRODUCTION TEAM SCHEDULE ${rng}</td></tr>`+dateRows()+rows(PO);
@@ -418,7 +418,7 @@ function fillSel(t){if(!t||!t.dataset||!t.dataset.slot||t.dataset.full)return;co
  t.innerHTML='<option value="">—</option>'+members.filter(x=>can(x,r,ev)||x.id===cur).map(x=>`<option value="${x.id}" ${x.id===cur?"selected":""}>${isBlk(x.id,ev.d)?"✗ ":""}${esc(x.name)}</option>`).join("");t.value=cur;t.dataset.full="1"}
 ["pointerdown","focusin","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,e=>fillSel(e.target),{capture:true,passive:true}));
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const D=t.dataset;
- if(D.lockrow||D.clrrow){const r=D.r,i=+D.i,E=evs().filter(x=>!noRos(x));const ks=E.filter(x=>((roster[x.d]||{})[r]||[])[i]).map(x=>x.d+"|"+r+"|"+i);
+ if(D.lockrow||D.clrrow){const r=D.r,i=+D.i,E=evs().filter(x=>!noRos(x));const ks=E.filter(x=>D.lockrow?i<slotN(x,r):((roster[x.d]||{})[r]||[])[i]).map(x=>x.d+"|"+r+"|"+i);
   if(D.lockrow){const all=ks.length&&ks.every(k=>locks[k]);undoPush("roster",(all?"unlock":"lock")+" row",roster);ks.forEach(k=>{if(all)delete locks[k];else locks[k]=true});toast(ks.length?(all?"Row unlocked":"Row locked"):"Nothing to lock in this row");save();render()}
   else{const cl=ks.filter(k=>!locks[k]);if(!cl.length){toast("Nothing to clear (locked names stay)");return}undoPush("roster","clear row",roster);cl.forEach(k=>{const kd=k.split("|")[0];const a=slotsOf(kd,r);a[i]="";(roster[kd]=roster[kd]||{})[r]=a});toast("Row cleared");save();render()}
   return}
