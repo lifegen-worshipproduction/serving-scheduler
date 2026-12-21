@@ -225,9 +225,10 @@ let locks={};   // "date|role|index" -> true: names kept when you press Generate
 const save=()=>wr("drafts/roster",{assign:roster,locks});
 const UNDO=[];
 function undoBtn(){let b=document.getElementById("undobtn");const show=UNDO.length&&user&&(canR()||canB());if(show){if(!b){b=document.createElement("button");b.id="undobtn";b.dataset.undo="1";document.body.appendChild(b)}b.textContent="↶ Undo "+UNDO[UNDO.length-1].label}else if(b)b.remove()}
-function undoPush(kind,label,data){UNDO.push({kind,label,data:JSON.stringify(data||{})});if(UNDO.length>30)UNDO.shift();undoBtn()}
+function undoPush(kind,label,data){UNDO.push({kind,label,data:JSON.stringify(kind==="roster"?{__r:data||{},__l:locks}:(data||{}))});   // roster steps remember the locks too
+ if(UNDO.length>30)UNDO.shift();undoBtn()}
 async function undo(){const u=UNDO.pop();if(!u)return;const d=JSON.parse(u.data);
- if(u.kind==="roster"){roster=d;draft=d;await save()}else if(u.kind==="bread"){bread=Array.isArray(d)?d:[];await wr("bread/main",{rows:bread})}
+ if(u.kind==="roster"){roster=d.__r||{};draft=roster;locks=d.__l||{};await save()}else if(u.kind==="bread"){bread=Array.isArray(d)?d:[];await wr("bread/main",{rows:bread})}
  toast("↶ Undone: "+u.label);undoBtn();render()}
 document.addEventListener("keydown",e=>{if(!((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&(e.key==="z"||e.key==="Z")))return;const t=e.target,tn=t&&t.tagName;if(tn==="TEXTAREA"||(tn==="INPUT"&&!/^(checkbox|radio|button|file|date)$/.test(t.type)))return;   // typing keeps its own undo
  if(UNDO.length&&user&&(canR()||canB())){e.preventDefault();undo()}});   // Cmd/Ctrl + Z = Undo
@@ -433,7 +434,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
   if(D.lockrow){const all=ks.length&&ks.every(k=>locks[k]);undoPush("roster",(all?"unlock":"lock")+" row",roster);ks.forEach(k=>{if(all)delete locks[k];else locks[k]=true});toast(ks.length?(all?"Row unlocked":"Row locked"):"Nothing to lock in this row");save();render()}
   else{const cl=ks.filter(k=>!locks[k]);if(!cl.length){toast("Nothing to clear (locked names stay)");return}undoPush("roster","clear row",roster);cl.forEach(k=>{const kd=k.split("|")[0];const a=slotsOf(kd,r);a[i]="";(roster[kd]=roster[kd]||{})[r]=a});toast("Row cleared");save();render()}
   return}
- if(D.lock){const k=D.d+"|"+D.r+"|"+D.i;undoPush("roster","lock",roster);if(locks[k])delete locks[k];else locks[k]=true;save();render();return}
+ if(D.lock){const k=D.d+"|"+D.r+"|"+D.i;undoPush("roster",locks[k]?"unlock":"lock",roster);if(locks[k])delete locks[k];else locks[k]=true;save();render();return}
  if(D.undo){undo()}
  else if(D.more){moreOpen=!moreOpen;render()}
  else if(D.tab){tab=D.tab;moreOpen=false;render()}
@@ -463,7 +464,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(D.evdel){cfg.events=cfg.events.filter(x=>x.d!==D.evdel);saveCfg();render()}});
 document.addEventListener("change",e=>{const t=e.target,D=t.dataset;
  if(t.id==="me"){me=t.value;try{localStorage.setItem("me",me)}catch(x){}watchMine();render()}
- else if(D.slot){undoPush("roster","change",roster);const a=slotsOf(D.d,D.r);a[+D.i]=t.value;(roster[D.d]=roster[D.d]||{})[D.r]=a;save();render()}
+ else if(D.slot){undoPush("roster","change "+(LAB[D.r]||D.r),roster);const a=slotsOf(D.d,D.r);a[+D.i]=t.value;(roster[D.d]=roster[D.d]||{})[D.r]=a;save();render()}
  else if(D.em)setEmail(D.em,t.value);
  else if(D.ed)setEditor(D.ed,t.checked);
  else if(D.sged)setSongEd(D.sged,t.checked);
