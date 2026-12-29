@@ -686,7 +686,7 @@ async function markLeaders(){if(!adminBase)return;const tx=document.getElementBy
  toast("Setting leaders…","busy",0);for(const m of on)await setLeader(m.id,true);for(const m of off)await setLeader(m.id,false);toast("✓ Done. "+on.length+" leaders set.","ok",3500)}
 const BREAD_TEAM=["Cynthia","Darynn","Wei Han","Samson","Reuel"];
 async function resetBreadTeam(){if(!adminBase)return;const nm=x=>x.toLowerCase().replace(/\s+/g," ").trim(),em=emailOf(),pick=[],bad=[];
- BREAD_TEAM.forEach(t=>{const k=nm(t),hit=members.filter(m=>{const n=nm(m.name);return n===k||n.startsWith(k+" ")});if(hit.length!==1)bad.push(t+(hit.length?" (matches "+hit.map(m=>m.name).join(", ")+")":" (not found in the team list)"));else if(!em[hit[0].id])bad.push(hit[0].name+" (no email yet in Setup)");else pick.push(hit[0])});
+ BREAD_TEAM.forEach(t=>{const k=nm(t),hit=members.filter(m=>{const n=nm(m.name);return n===k||n.startsWith(k+" ")||n.endsWith(" "+k)});if(hit.length!==1)bad.push(t+(hit.length?" (matches "+hit.map(m=>m.name).join(", ")+")":" (not found in the team list)"));else if(!em[hit[0].id])bad.push(hit[0].name+" (no email yet in Setup)");else pick.push(hit[0])});
  if(bad.length){alert("Could not set the Bread team. Please fix first:\n\n"+bad.join("\n"));return}
  const ids=new Set(pick.map(m=>m.id)),drop=members.filter(m=>em[m.id]&&!ids.has(m.id)&&(allowedAll[em[m.id]]||{}).bread);
  if(!confirm("Only these people will see Team Bread and be chosen as PIC:\n\n"+pick.map(m=>m.name).join("\n")+(drop.length?"\n\nRemoved: "+drop.map(m=>m.name).join(", "):"")+"\n\nContinue?"))return;
