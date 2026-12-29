@@ -27,6 +27,7 @@ const api = async (method, path, body) => {
 
 // ---- Look of the tab: copied from the team's previous schedule tabs (NOV - DEC 26) ----
 const FONT = "Century Gothic", GREEN = { red: 0.851, green: 0.918, blue: 0.827 }, PINK = { red: 0.957, green: 0.8, blue: 0.8 };
+const YELLOW = { red: 1, green: 0.949, blue: 0.8 };   // prayer nights
 const BLACK = { red: 0, green: 0, blue: 0 }, WHITE = { red: 1, green: 1, blue: 1 };
 const BLACK_ROWS = /^(Worship Leader|Music Director|MD Trainee)/;
 const blank = r => !r || r.every(c => c === "" || c == null);
@@ -74,7 +75,8 @@ export function styleRequests(sid, g) {
     // columns that are not a Sunday (special events) are green all the way down; rehearsal rows are pink for Sundays
     for (let c = 1; c < W; c++) {
       if (!s.sun[c] && String(rows[s.day][c] || "") === "" && String(rows[s.event][c] || "") === "") continue;
-      if (!s.sun[c]) paint(rg(top, bottom, c, c + 1), { backgroundColor: GREEN }, "userEnteredFormat.backgroundColor");
+      if (/PRAYER/i.test(String(rows[s.event][c] || ""))) paint(rg(top, bottom, c, c + 1), { backgroundColor: YELLOW }, "userEnteredFormat.backgroundColor");
+      else if (!s.sun[c]) paint(rg(top, bottom, c, c + 1), { backgroundColor: GREEN }, "userEnteredFormat.backgroundColor");
       else if (s.rehearsal) paint(rg(s.event + 1, s.roleStart, c, c + 1), { backgroundColor: PINK }, "userEnteredFormat.backgroundColor");
     }
     if (s.rehearsal) paint(rg(s.event + 1, s.roleStart, 0, 1), { backgroundColor: PINK }, "userEnteredFormat.backgroundColor");
