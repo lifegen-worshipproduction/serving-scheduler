@@ -76,9 +76,9 @@ export function styleRequests(sid, g) {
     // columns that are not a Sunday (special events) are green all the way down; rehearsal rows are pink for Sundays
     for (let c = 1; c < W; c++) {
       if (!s.sun[c] && String(rows[s.day][c] || "") === "" && String(rows[s.event][c] || "") === "") continue;
-      if (/CTM|CREATIVE TEAM/i.test(String(rows[s.event][c] || ""))) paint(rg(top, bottom, c, c + 1), { backgroundColor: BLUE }, "userEnteredFormat.backgroundColor");
-      else if (/PRAYER/i.test(String(rows[s.event][c] || ""))) paint(rg(top, bottom, c, c + 1), { backgroundColor: YELLOW }, "userEnteredFormat.backgroundColor");
-      else if (!s.sun[c] || /EASTER|ANOINT/i.test(String(rows[s.event][c] || ""))) paint(rg(top, bottom, c, c + 1), { backgroundColor: GREEN }, "userEnteredFormat.backgroundColor");
+      if (/CTM|CREATIVE TEAM/i.test(String(rows[s.event][c] || ""))) paint(rg(top + 1, bottom, c, c + 1), { backgroundColor: BLUE }, "userEnteredFormat.backgroundColor");
+      else if (/PRAYER/i.test(String(rows[s.event][c] || ""))) paint(rg(top + 1, bottom, c, c + 1), { backgroundColor: YELLOW }, "userEnteredFormat.backgroundColor");
+      else if (!s.sun[c] || /EASTER|ANOINT/i.test(String(rows[s.event][c] || ""))) paint(rg(top + 1, bottom, c, c + 1), { backgroundColor: GREEN }, "userEnteredFormat.backgroundColor");
       else if (s.rehearsal) paint(rg(s.event + 1, s.roleStart, c, c + 1), { backgroundColor: PINK }, "userEnteredFormat.backgroundColor");
     }
     if (s.rehearsal) paint(rg(s.event + 1, s.roleStart, 0, 1), { backgroundColor: PINK }, "userEnteredFormat.backgroundColor");
