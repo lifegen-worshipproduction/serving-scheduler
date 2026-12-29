@@ -538,10 +538,12 @@ const saveBread=r=>{undoPush("bread","Team Bread change",bread);bread=r.slice().
 const svcOf=r=>{const L=evs().filter(e=>/^LGS$/i.test(e.n)&&!e.big);return r.sd?L.find(e=>e.d===r.sd):L.find(e=>e.d>=r.d&&dobj(e.d)-dobj(r.d)<=6*864e5)};
 const servingSet=r=>{const e=svcOf(r);return e?new Set(ROLES.flatMap(x=>slotsOf(e.d,x)).filter(Boolean)):null};
 const breadPool=()=>members.filter(m=>(allowedAll[emailOf()[m.id]]||{}).bread);
+const INSTR=["Electric Guitar","Acoustic Guitar","Piano","Piano Trainee","Keys","Violin","Bass","Drums","Drum Tech","Cajon"];
+const playsInstr=(r,name)=>{const e=svcOf(r),m=members.find(x=>x.name===name);return !!(e&&m&&INSTR.some(x=>slotsOf(e.d,x).includes(m.id)))};   // Lee Wei Han is only put on Team Bread in weeks he plays an instrument
 const breadElig=r=>{const ss=servingSet(r);return breadPool().filter(m=>!ss||ss.has(m.id)).map(m=>m.name).sort((a,b)=>a.localeCompare(b))};
 const breadNew=()=>{const add=[];evs().filter(e=>/^LGS$/i.test(e.n)&&!e.big).forEach(e=>{const m=String(e.rdate||"").match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(!m)return;const y=+m[3]<100?2000+ +m[3]:+m[3],d=y+"-"+pad(+m[2])+"-"+pad(+m[1]);if(!bread.some(r=>r.d===d)&&!add.some(r=>r.d===d))add.push({d,sd:e.d,who:"",n:"For "+lab(e.d)})});return add};   // Sunday service rehearsal dates not on the list yet
 function breadAuto(extra){const cnt={},rows=bread.concat(extra||[]).map(r=>Object.assign({},r)).sort((a,b)=>String(a.d||"9").localeCompare(String(b.d||"9")));rows.forEach(r=>{if(r.who)cnt[r.who]=(cnt[r.who]||0)+1});let n=0,none=0;
- rows.forEach((r,i)=>{if(r.who||(r.d&&r.d<fmt(today0())))return;const el=servingSet(r)?breadElig(r):[];if(!el.length){none++;return}const prev=i>0?rows[i-1].who:"";el.sort((a,b)=>((a===prev)-(b===prev))||(cnt[a]||0)-(cnt[b]||0)||a.localeCompare(b));r.who=el[0];cnt[el[0]]=(cnt[el[0]]||0)+1;n++});   // fewest turns first, and not the same person two weeks running when someone else can
+ rows.forEach((r,i)=>{if(r.who||(r.d&&r.d<fmt(today0())))return;const el=servingSet(r)?breadElig(r).filter(n=>!/^lee wei han$/i.test(n)||playsInstr(r,n)):[];if(!el.length){none++;return}const prev=i>0?rows[i-1].who:"";el.sort((a,b)=>((a===prev)-(b===prev))||(cnt[a]||0)-(cnt[b]||0)||a.localeCompare(b));r.who=el[0];cnt[el[0]]=(cnt[el[0]]||0)+1;n++});   // fewest turns first, and not the same person two weeks running when someone else can
  if(!n&&!(extra&&extra.length)){alert(none?"Nobody ticked “Bread” in Setup is serving in those weeks yet. Tick people under Setup → Team members, or fill in the roster first.":"Every upcoming date already has a PIC.");return}
  if(none)alert("Filled "+n+" dates. "+none+" had nobody serving that week and were left empty.");saveBread(rows)}
 function vBread(){
