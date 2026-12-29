@@ -78,7 +78,7 @@ export function styleRequests(sid, g) {
       if (!s.sun[c] && String(rows[s.day][c] || "") === "" && String(rows[s.event][c] || "") === "") continue;
       if (/^CTM|CREATIVE TEAM/i.test(String(rows[s.event][c] || ""))) paint(rg(top, bottom, c, c + 1), { backgroundColor: BLUE }, "userEnteredFormat.backgroundColor");
       else if (/PRAYER/i.test(String(rows[s.event][c] || ""))) paint(rg(top, bottom, c, c + 1), { backgroundColor: YELLOW }, "userEnteredFormat.backgroundColor");
-      else if (!s.sun[c]) paint(rg(top, bottom, c, c + 1), { backgroundColor: GREEN }, "userEnteredFormat.backgroundColor");
+      else if (!s.sun[c] || /EASTER|ANOINT/i.test(String(rows[s.event][c] || ""))) paint(rg(top, bottom, c, c + 1), { backgroundColor: GREEN }, "userEnteredFormat.backgroundColor");
       else if (s.rehearsal) paint(rg(s.event + 1, s.roleStart, c, c + 1), { backgroundColor: PINK }, "userEnteredFormat.backgroundColor");
     }
     if (s.rehearsal) paint(rg(s.event + 1, s.roleStart, 0, 1), { backgroundColor: PINK }, "userEnteredFormat.backgroundColor");
