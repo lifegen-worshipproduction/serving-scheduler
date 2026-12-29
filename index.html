@@ -645,6 +645,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  if(D.copylink){try{navigator.clipboard.writeText(location.href.split("#")[0]);t.textContent="Copied — paste it in Chrome or Safari"}catch(x){t.textContent="Copy the address from the top of the page"}}
  else if(D.bx==="1"){const add=breadNew();if(!add.length){alert("No new Sunday service rehearsal dates found. Add the rehearsal dates in Setup first.");return}saveBread(bread.concat(add))}
  else if(D.bx==="6"){breadAuto(breadNew())}
+ else if(D.bx==="5"){resetBreadTeam()}
+ else if(D.bx==="4"){if(bread.length&&confirm("Clear the whole Team Bread schedule ("+bread.length+" dates)? This cannot be undone.\n\nTip: download the .csv first if you want a copy."))saveBread([])}
  else if(D.bx==="2"){dlCsv("LifeGen-Team-Bread.csv",[["DATE","PIC","NOTE"]].concat(bread.map(r=>[r.d?dm(r.d):"",r.who||"",r.n||""])))}
  else if(D.xrost){exportRoster()}
  else if(D.bimp){const yr=+document.getElementById("byr").value||new Date().getFullYear(),MS3="jan feb mar apr may jun jul aug sep oct nov dec".split(" "),add=[];
